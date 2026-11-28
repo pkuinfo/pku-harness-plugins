@@ -30,7 +30,7 @@
       "noticeCard": { "type": "Card", "props": { "title": { "$state": "/t/notices" }, "subtitle": null }, "children": ["noticeList"], "visible": { "$state": "/n/notices/0" } },
       "noticeList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/n/notices", "key": "title" }, "children": ["noticeRow"] },
       "noticeRow": { "type": "ListItem", "props": { "title": { "$item": "title" }, "subtitle": { "$item": "date" }, "value": null, "icon": "bell" } },
-      "ask": { "type": "Button", "props": { "label": { "$state": "/t/ask" }, "variant": "primary" }, "on": { "press": { "action": "sendMessage", "params": { "text": { "$state": "/t/askPrompt" } } } } }
+      "ask": { "type": "Button", "props": { "label": { "$state": "/t/ask" }, "variant": "primary" }, "on": { "press": { "action": "ask", "params": { "text": { "$state": "/t/askPrompt" } } } } }
     },
     "state": { "crowd": null, "qdb": null, "ws": null, "n": null }
   }

@@ -18,7 +18,7 @@
       "vList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/v/appointments", "key": "sqxxid" }, "children": ["vRow"] },
       "vRow": { "type": "ListItem", "props": { "title": { "$template": "${visitor} · ${state}" }, "subtitle": { "$template": "${date} ${time} · ${gate}" }, "value": null, "icon": "location" } },
       "vNone": { "type": "Text", "props": { "text": { "$state": "/t/none" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/v/appointments/0", "eq": null } },
-      "vBook": { "type": "Button", "props": { "label": { "$state": "/t/book" }, "variant": "primary" }, "on": { "press": { "action": "sendMessage", "params": { "text": { "$state": "/t/bookPrompt" } } } } },
+      "vBook": { "type": "Button", "props": { "label": { "$state": "/t/book" }, "variant": "primary" }, "on": { "press": { "action": "ask", "params": { "text": { "$state": "/t/bookPrompt" } } } } },
       "eCard": { "type": "Card", "props": { "title": { "$state": "/t/gates" }, "subtitle": { "$state": "/e/applyHours" } }, "children": ["eOpen", "eApply"] },
       "eOpen": { "type": "ListItem", "props": { "title": { "$state": "/t/open" }, "subtitle": null, "value": { "$state": "/e/openCampusesText" }, "icon": "check" } },
       "eApply": { "type": "Button", "props": { "label": { "$state": "/t/apply" }, "variant": "secondary" }, "on": { "press": { "action": "callTool", "params": { "tool": "campus-access.openEntryForm", "input": { "target": "entryApply" } } } } },

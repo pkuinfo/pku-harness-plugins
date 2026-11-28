@@ -89,7 +89,7 @@
       "ask": {
         "type": "Button",
         "props": { "label": { "$state": "/t/ask" }, "variant": "primary" },
-        "on": { "press": { "action": "sendMessage", "params": { "text": { "$state": "/t/askPrompt" } } } }
+        "on": { "press": { "action": "ask", "params": { "text": { "$state": "/t/askPrompt" } } } }
       }
     },
     "state": { "o": null, "form": { "q": "" } }

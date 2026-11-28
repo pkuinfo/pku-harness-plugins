@@ -20,7 +20,7 @@
         "on": { "press": { "action": "navigate", "params": { "href": { "$item": "link" } } } }
       },
       "empty": { "type": "Text", "props": { "text": { "$state": "/t/empty" }, "tone": "muted", "size": "body" }, "visible": { "$state": "/l/total", "eq": 0 } },
-      "ask": { "type": "Button", "props": { "label": { "$state": "/t/ask" }, "variant": "primary" }, "on": { "press": { "action": "sendMessage", "params": { "text": { "$state": "/t/askPrompt" } } } } }
+      "ask": { "type": "Button", "props": { "label": { "$state": "/t/ask" }, "variant": "primary" }, "on": { "press": { "action": "ask", "params": { "text": { "$state": "/t/askPrompt" } } } } }
     },
     "state": { "l": null }
   }

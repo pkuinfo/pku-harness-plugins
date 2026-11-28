@@ -653,3 +653,14 @@ return: h
     expect(issues).toContain('poll.forever');
   });
 });
+
+describe('view actions', () => {
+  test('an action the app does not know is a load error', async () => {
+    const err = await doc({
+      'PLUGIN.md': md('network: [example.com]\ntools:\n  t: tools/t.yaml\nscreens:\n  home: screens/home.json'),
+      'tools/t.yaml': 'title: T\ndescription: A tool.\neffect: read\nreturn: "1"\n',
+      'screens/home.json': JSON.stringify({ title: 'Home', spec: { root: 'b', elements: { b: { type: 'Button', props: { label: 'Go', variant: null }, on: { press: { action: 'sendMessage', params: { text: 'hi' } } } } } } }),
+    }).catch((e) => e as PluginDocError);
+    expect((err as PluginDocError).issues.join('\n')).toContain("unknown action 'sendMessage'");
+  });
+});

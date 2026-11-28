@@ -76,6 +76,8 @@ const STEP_KEYS: Record<string, string[]> = {
   return: ['return'],
 };
 const KIND_ORDER = ['each', 'paginate', 'poll', 'extract', 'request', 'if', 'check', 'try', 'kv', 'cache', 'call', 'ability', 'value', 'return'];
+/** Actions a view may run: the app's catalog (src/genui/catalog.ts) plus json-render's state actions. */
+const VIEW_ACTIONS = ['submit', 'callTool', 'loadMore', 'smsCode', 'ask', 'open', 'navigate', 'setState', 'pushState', 'removeState'];
 const AS_MODES = ['json', 'text', 'html', 'response', 'image', 'sse'];
 const REQUEST_KEYS = new Set(['campus', 'url', 'method', 'query', 'headers', 'json', 'form', 'body', 'contentType', 'multipart', 'authIn', 'sign', 'followRedirects', 'timeout', 'maxSize']);
 
@@ -315,6 +317,12 @@ export async function loadDocument(read: ReadFile): Promise<PluginDocument> {
           for (const [id, el] of Object.entries(v.data.spec.elements)) {
             const e = el as { type?: unknown; props?: { value?: unknown } };
             if (e?.type === 'QRCode' && typeof e.props?.value === 'string') issues.push(`${path} › spec.elements.${id}: QRCode value must be bound ({ "$state": "/…" }), not text`);
+            const on = (el as { on?: Record<string, unknown> }).on ?? {};
+            for (const [event, a] of Object.entries(on))
+              for (const act of Array.isArray(a) ? a : [a]) {
+                const name = (act as { action?: unknown })?.action;
+                if (typeof name === 'string' && !VIEW_ACTIONS.includes(name)) issues.push(`${path} › spec.elements.${id}.on.${event}: unknown action '${name}' (${VIEW_ACTIONS.join(', ')})`);
+              }
           }
           for (const [ptr, b] of Object.entries(v.data.bindings ?? {})) {
             if (b.fn) {
