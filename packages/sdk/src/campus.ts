@@ -20,7 +20,8 @@ export type CampusService = 'card' | 'its' | 'treehole' | 'blackboard' | (string
 export type CampusRequest = {
   /** Absolute URL, or a path on the service's host (e.g. "/berserker-app/…"). */
   url: string;
-  method?: 'GET' | 'POST';
+  /** PUT and DELETE are for REST services (modules/campus-http sends them as given). */
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   headers?: Record<string, string>;
   body?: string;
   contentType?: string;

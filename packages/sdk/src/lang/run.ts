@@ -34,6 +34,9 @@ export const LIMITS = {
 /** The most a tool's own `limits:` may raise LIMITS to (crawls across all of a student's courses). */
 export const RAISED_MAX = { requests: 200, wallMs: 120_000 };
 
+/** REST APIs (饭小北 favourites, ratings) also use PUT and DELETE; campus requests only. */
+const METHODS = ['GET', 'POST', 'PUT', 'DELETE'];
+
 /** `poll`: at most this many attempts, waiting 0.5–30 s between them (default 2 s). */
 const POLL_MAX = 60;
 const POLL_EVERY = [500, 30_000] as const;
@@ -222,7 +225,8 @@ async function request(run: Run, raw: unknown, as: unknown, scope: Scope): Promi
   for (const k of Object.keys(req ?? {}) as (keyof RequestDoc)[]) if (req[k] == null) delete req[k];
   if (!req || typeof req.url !== 'string') throw new ToolFailure('request needs a url');
   const method = (req.method ?? (req.json !== undefined || req.form || req.body !== undefined ? 'POST' : 'GET')).toUpperCase();
-  if (method !== 'GET' && method !== 'POST') throw new ToolFailure(`method ${method} is not supported (GET or POST)`);
+  if (!METHODS.includes(method)) throw new ToolFailure(`method ${method} is not supported (${METHODS.join(', ')})`);
+  if (!req.campus && method !== 'GET' && method !== 'POST') throw new ToolFailure(`method ${method} is for campus requests only (public requests are GET or POST)`);
   const headers: Record<string, string> = {};
   for (const [k, v] of Object.entries(req.headers ?? {})) if (v != null) headers[k.toLowerCase()] = String(v);
   let body: string | undefined;
@@ -264,7 +268,7 @@ async function request(run: Run, raw: unknown, as: unknown, scope: Scope): Promi
               followRedirects,
               timeoutMs,
             }
-          : { url, method: method as 'GET' | 'POST', headers, body, contentType, followRedirects, timeoutMs, ...(as === 'image' ? { responseType: 'base64' as const } : {}) };
+          : { url, method: method as CampusRequest['method'], headers, body, contentType, followRedirects, timeoutMs, ...(as === 'image' ? { responseType: 'base64' as const } : {}) };
       res = await run.env.services.campus.request(req.campus, creq);
     } else {
       let u: URL;

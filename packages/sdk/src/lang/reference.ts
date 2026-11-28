@@ -10,7 +10,7 @@ tools as { "PLUGIN.md": "...", "tools/x.yaml": "..." }.
 
 ## PLUGIN.md frontmatter
 spec: 1 · id: kebab-case · name · description (4–200) · version: 1.0.0 · author
-optional: icon, homepage, shared: shared.yaml ({ constants, functions } every tool sees), campus: [card|its|treehole|blackboard|elective|cwfw|cwpay|bdkj|library|library-space]
+optional: icon, homepage, shared: shared.yaml ({ constants, functions } every tool sees), campus: [card|its|treehole|blackboard|elective|cwfw|cwpay|bdkj|library|library-space|mail|rec|xiaobei|zhixue|epe]
 (campus services called with the user's signed-in session), network: [host, *.host] (public
 HTTPS hosts), abilities: [verify|otp|todos|timetable|scheduler|browser|campusPage|sms|files|crypto|cloud],
 tools: { name: tools/name.yaml }, dataSources: { name: { tool, args?, ttl: 10m } },
@@ -25,6 +25,7 @@ constants: { NAME: data } · functions: { f: "(a, b) => expr" } · steps: [...] 
 ## Steps (run in order; \`let: name\` binds the result)
 - { let, value: expr }
 - { let, request: { campus?: service, url, method?, query?, headers?, json? | form? | body?+contentType? | multipart?, timeout?, maxSize? }, as: json|text|html|response|sse }
+  method: GET|POST (public); campus requests may also PUT|DELETE.
   sse: a text/event-stream read to its end (set timeout, up to the tool's seconds) → [{ event, id, data }], data parsed when JSON.
   campus url = path on that service; public url must be https on a network host. html → a node for select().
   authIn: form (campus): the host adds the session token to form; sign: { field, suffix?, case?: upper, exclude? } sets field = sha256 of the sorted non-empty k=v& pairs + suffix (the plugin never sees the token).
