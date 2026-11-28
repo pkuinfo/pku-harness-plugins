@@ -1,0 +1,7 @@
+tool: rate
+input: { key: B_iFifPnfPKSVYghTUc6q, stars: 5 }
+responses:
+  - match: /_api/fanxb/reactions/B_iFifPnfPKSVYghTUc6q
+    campus: rec
+    body: { ok: true }
+expect: { key: B_iFifPnfPKSVYghTUc6q, myRating: 5 }

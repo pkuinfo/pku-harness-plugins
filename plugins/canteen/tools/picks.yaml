@@ -1,0 +1,19 @@
+# 饭小北 GET /_api/fanxb/catalog/recommendations/now: the app's 今日推荐 for the current meal.
+title: 当餐推荐
+summary: 饭小北给出的当前餐别推荐菜（本周精选、同学推荐）
+description: "The Dining Center app's own picks for the current meal (about six dishes; `exclude` keys to get another batch). A starting point; for a personal recommendation filter canteen__menu instead."
+effect: read
+input:
+  exclude: { type: array, items: { type: string, max: 40 }, max: 30, default: [] }
+steps:
+  - let: res
+    request:
+      campus: rec
+      url: ${FXB}/recommendations/now
+      query: { exclude: "${input.exclude.length ? join(input.exclude, ',') : null}" }
+    as: response
+  - check: fxbErr(res) == null
+    error: ${fxbErr(res)}
+  - let: d
+    value: json(res.text)
+return: "{ meal: d.meal, dishes: map(d.items ?? [], dishOf), source: FXB_SOURCE }"

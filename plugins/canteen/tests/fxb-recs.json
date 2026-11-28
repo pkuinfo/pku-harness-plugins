@@ -1,0 +1,151 @@
+{
+ "date": "2026-11-28",
+ "meal": "dinner",
+ "items": [
+  {
+   "recipe_key": "ebfP0dmW_ZZCVvL9pJTny",
+   "name": "百香果煎鸡排",
+   "canteen": "家园四层",
+   "canteen_key": "GY9kADPTyEldfrGQF6a9H",
+   "stall": "家园西餐",
+   "meal_types": [
+    "dinner"
+   ],
+   "attributes": {
+    "dish_type": [
+     "副食"
+    ],
+    "recipe_grade": [
+     "高档"
+    ],
+    "meat_veg": [
+     "半荤"
+    ],
+    "cuisine": [
+     "其他"
+    ],
+    "special": [
+     "风味"
+    ],
+    "canteen_exclusive": [
+     "是"
+    ],
+    "meal_type": [
+     "午餐",
+     "晚餐"
+    ],
+    "taste": [
+     "咸",
+     "鲜",
+     "甜",
+     "酸"
+    ],
+    "ingredient_type": [
+     "禽肉类",
+     "蔬菜类",
+     "奶制品类"
+    ],
+    "spiciness": [
+     "不辣"
+    ],
+    "season": [
+     "春季",
+     "夏季",
+     "秋季",
+     "冬季"
+    ],
+    "portion_size": [
+     "大份"
+    ]
+   },
+   "honors": [],
+   "interaction": {
+    "favorited": false,
+    "my_rating": null
+   },
+   "community": {
+    "rating_count": 1,
+    "average_rating": null,
+    "distribution": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0
+    },
+    "favorite_count": 0,
+    "display_allowed": false
+   }
+  },
+  {
+   "recipe_key": "zaLCueBGMnBAqLyuX5dHm",
+   "name": "红焖羊排",
+   "canteen": "中关园食堂",
+   "canteen_key": "VqnAGV6a9RDd05z9XROKD",
+   "stall": "副食窗口",
+   "meal_types": [
+    "dinner"
+   ],
+   "attributes": {
+    "cuisine": [
+     "家常菜"
+    ],
+    "spiciness": [
+     "微辣"
+    ],
+    "dish_type": [
+     "副食"
+    ],
+    "special": [
+     "风味"
+    ],
+    "meat_veg": [
+     "半荤"
+    ],
+    "recipe_grade": [
+     "高档"
+    ],
+    "portion_size": [
+     "小份"
+    ],
+    "canteen_exclusive": [
+     "否"
+    ],
+    "meal_type": [
+     "午餐",
+     "晚餐"
+    ],
+    "taste": [
+     "咸",
+     "鲜",
+     "辣"
+    ],
+    "season": [
+     "冬季",
+     "秋季"
+    ],
+    "ingredient_type": [
+     "禽肉类"
+    ]
+   },
+   "honors": [],
+   "interaction": {
+    "favorited": false,
+    "my_rating": null
+   },
+   "community": {
+    "rating_count": 2,
+    "average_rating": null,
+    "distribution": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0
+    },
+    "favorite_count": 1,
+    "display_allowed": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+# 饭小北 GET /_api/fanxb/catalog/menus (pkucli docs/portal-apps-api.md §1.2): today's dishes across
+# every canteen, filtered on the server. `canteen` is a name here; the API wants its canteenKey, so
+# it is looked up in /canteens first.
+title: 今日菜单
+summary: 今天各食堂的菜品（可按菜名、餐别、食堂、口味、十佳等筛选）
+description: >-
+  Today's dishes from the Dining Center recipe library (饭小北, 3000+ a day): name, canteen, stall,
+  meals, cuisine, spiciness, meat/veg, taste, honours (十佳菜肴), community rating and favourites.
+  Filter with `query` (dish text, e.g. 牛肉面), `meal`, `canteen` (name, e.g. 农园一层 / 家园),
+  `spiciness` (不辣/微辣/中辣/特辣), `meatVeg` (荤/半荤/素), `taste` (酸/甜/咸/鲜/辣/清淡/浓郁),
+  `honored` (only 十佳菜肴), `favorites` (only the user's favourites); `sort` rating or favorites.
+  Use it to recommend: combine with canteen__crowd and canteen__openNow.
+effect: read
+input:
+  query: { type: string, optional: true, max: 30 }
+  meal: { enum: [ breakfast, lunch, dinner, 早餐, 午餐, 晚餐 ], optional: true }
+  canteen: { type: string, optional: true, max: 20 }
+  spiciness: { type: string, optional: true, max: 4 }
+  meatVeg: { type: string, optional: true, max: 4 }
+  taste: { type: string, optional: true, max: 4 }
+  honored: { type: boolean, default: false }
+  favorites: { type: boolean, default: false }
+  sort: { enum: [ default, rating, favorites ], default: default }
+  date: { type: string, optional: true, pattern: '^\d{4}-\d{2}-\d{2}$' }
+  limit: { type: number, default: 20, min: 1, max: 60 }
+  offset: { type: number, default: 0, min: 0 }
+steps:
+  - let: key
+    value: "null"
+  - let: canteenName
+    value: "trim(input.canteen ?? '')"
+  - if: canteenName
+    then:
+      - let: cr
+        request: { campus: rec, url: '${FXB}/canteens', query: { q: '${canteenName}' } }
+        as: response
+      - check: fxbErr(cr) == null
+        error: ${fxbErr(cr)}
+      - let: hits
+        value: "json(cr.text)?.items ?? []"
+      - check: hits.length > 0
+        error: 没有找到名字含「${canteenName}」的食堂
+      - let: key
+        value: "(find(hits, (c) => c.name == canteenName) ?? hits[0]).canteenKey"
+  - let: res
+    request:
+      campus: rec
+      url: ${FXB}/menus
+      query:
+        query: "${trim(input.query ?? '') || null}"
+        meal: "${input.meal ? MEALS[input.meal] : null}"
+        canteen: "${key}"
+        spiciness: "${input.spiciness ?? null}"
+        meat_veg: "${input.meatVeg ?? null}"
+        taste: "${input.taste ?? null}"
+        honored_only: "${input.honored ? 'true' : null}"
+        only_favorited: "${input.favorites ? 'true' : null}"
+        sort: "${input.sort == 'default' ? null : input.sort}"
+        date: "${input.date ?? null}"
+        limit: "${int(input.limit)}"
+        offset: "${int(input.offset)}"
+    as: response
+  - check: fxbErr(res) == null
+    error: ${fxbErr(res)}
+  - let: d
+    value: json(res.text)
+return: |
+  {
+    date: d.date,
+    total: d.total ?? d.items.length,
+    dishes: map(d.items ?? [], dishOf),
+    ...(d.next_offset != null && d.next_offset < (d.total ?? 0) ? { nextOffset: d.next_offset } : {}),
+    source: FXB_SOURCE,
+  }

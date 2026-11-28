@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "canteenKey": "VqnAGV6a9RDd05z9XROKD",
+   "name": "中关园食堂",
+   "status": "active",
+   "menuStatus": "available",
+   "hasMenuToday": true
+  },
+  {
+   "canteenKey": "Qt9aknvG1g7FV1WSRb6ZU",
+   "name": "农园一层",
+   "status": "active",
+   "menuStatus": "available",
+   "hasMenuToday": true
+  },
+  {
+   "canteenKey": "SnMdeD9dJu2KfPwsYn02h",
+   "name": "农园二层",
+   "status": "active",
+   "menuStatus": "available",
+   "hasMenuToday": true
+  }
+ ]
+}

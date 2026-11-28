@@ -1,0 +1,19 @@
+# 饭小北 POST /_api/fanxb/favorites {recipe_key} · DELETE /_api/fanxb/favorites/<key>.
+title: 收藏菜品
+summary: 收藏或取消收藏一道菜（同步到饭小北）
+description: "Favourite (`on: true`) or unfavourite a dish by `key`. Favourites show up in canteen__menu with favorites: true."
+effect: write
+input:
+  key: { type: string, max: 40 }
+  on: { type: boolean, default: true }
+steps:
+  - let: res
+    request:
+      campus: rec
+      url: "${input.on ? '/_api/fanxb/favorites' : '/_api/fanxb/favorites/' + encode(input.key)}"
+      method: "${input.on ? 'POST' : 'DELETE'}"
+      json: "${input.on ? { recipe_key: input.key } : null}"
+    as: response
+  - check: fxbErr(res) == null || res.status == 404 && !input.on
+    error: ${fxbErr(res)}
+return: "{ key: input.key, favorited: input.on }"

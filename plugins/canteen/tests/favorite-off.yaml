@@ -1,0 +1,9 @@
+# Unfavouriting something not favourited (404) is fine.
+tool: favorite
+input: { key: B_iFifPnfPKSVYghTUc6q, on: false }
+responses:
+  - match: /_api/fanxb/favorites/B_iFifPnfPKSVYghTUc6q
+    campus: rec
+    status: 404
+    body: { code: NOT_FOUND }
+expect: { key: B_iFifPnfPKSVYghTUc6q, favorited: false }

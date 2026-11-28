@@ -1,0 +1,11 @@
+tool: picks
+responses:
+  - match: /_api/fanxb/catalog/recommendations/now
+    campus: rec
+    file: fxb-recs.json
+expect:
+  meal: dinner
+  dishes:
+    - { key: ebfP0dmW_ZZCVvL9pJTny, name: 百香果煎鸡排, canteen: 家园四层, stall: 家园西餐, meals: [午餐, 晚餐], cuisine: 其他, spiciness: 不辣, meatVeg: 半荤, taste: [咸, 鲜, 甜, 酸], rating: null, ratings: 1, favorites: 0 }
+    - { key: zaLCueBGMnBAqLyuX5dHm, name: 红焖羊排, canteen: 中关园食堂, stall: 副食窗口, meals: [午餐, 晚餐], cuisine: 家常菜, spiciness: 微辣, meatVeg: 半荤, taste: [咸, 鲜, 辣], rating: null, ratings: 2, favorites: 1 }
+  source: { title: 饭小北（餐饮中心 × 计算中心）, url: 'https://rec.pku.edu.cn/menu' }

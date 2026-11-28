@@ -1,0 +1,8 @@
+# An unknown canteen name stops before the menu call.
+tool: menu
+input: { canteen: 火星食堂 }
+responses:
+  - match: /_api/fanxb/catalog/canteens
+    campus: rec
+    body: { items: [] }
+expectError: 没有找到名字含「火星食堂」的食堂

@@ -13,6 +13,32 @@ constants:
       date: 2026-09-07
       source: https://cyzx.pku.edu.cn/tzgg/9c8ea2435e134d4bad0a5f0f1b62eb8f.htm
   DESKTOP_UA: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36
+  # 饭小北 (rec.pku.edu.cn, campus service `rec`): the 餐饮中心 recipe library behind the app.
+  FXB: /_api/fanxb/catalog
+  FXB_SOURCE: { title: 饭小北（餐饮中心 × 计算中心）, url: 'https://rec.pku.edu.cn/menu' }
+  MEALS: { 早餐: breakfast, 午餐: lunch, 晚餐: dinner, breakfast: breakfast, lunch: lunch, dinner: dinner }
 functions:
   updatesFor: (name) => UPDATES.filter(u => !name || u.canteen.includes(name) || name.includes(replace(u.canteen, '食堂$', '')))
   httpMsg: (m) => replace(m, '^HTTP (\d+) from (\S+)$', '$2 返回 HTTP $1')
+  # 饭小北 Dish → what the agent needs (pkucli docs/portal-apps-api.md §1.2).
+  first1: "(l) => isList(l) && l.length ? l[0] : null"
+  dishOf: |
+    (d) => ({
+      key: d.recipe_key,
+      name: d.name,
+      canteen: d.canteen ?? null,
+      stall: d.stall || null,
+      meals: d.attributes?.meal_type ?? [],
+      cuisine: first1(d.attributes?.cuisine),
+      spiciness: first1(d.attributes?.spiciness),
+      meatVeg: first1(d.attributes?.meat_veg),
+      taste: d.attributes?.taste ?? [],
+      ...(d.attributes?.nutrition?.length ? { nutrition: d.attributes.nutrition } : {}),
+      ...(d.honors?.length ? { honors: map(d.honors, (h) => h.title + '（' + join(h.years, '、') + '）') } : {}),
+      rating: d.community?.display_allowed ? d.community?.average_rating ?? null : null,
+      ratings: d.community?.rating_count ?? 0,
+      favorites: d.community?.favorite_count ?? 0,
+      ...(d.interaction?.favorited ? { favorited: true } : {}),
+      ...(d.interaction?.my_rating ? { myRating: d.interaction.my_rating } : {}),
+    })
+  fxbErr: "(r) => r.status == 401 ? '饭小北登录已失效，请重新登录校园账号' : r.status >= 400 ? '饭小北返回 HTTP ' + r.status : null"

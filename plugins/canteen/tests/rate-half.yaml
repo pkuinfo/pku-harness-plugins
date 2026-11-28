@@ -1,0 +1,4 @@
+tool: rate
+input: { key: B_iFifPnfPKSVYghTUc6q, stars: 4.5 }
+responses: []
+expectError: 评分是 0–5 的整数

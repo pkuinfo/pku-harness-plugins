@@ -1,0 +1,58 @@
+# A canteen name is looked up to its canteenKey first; dishes come back compact.
+tool: menu
+input: { canteen: 农园一层, meal: 午餐, limit: 3 }
+responses:
+  - match: /_api/fanxb/catalog/canteens?q=%E5%86%9C%E5%9B%AD%E4%B8%80%E5%B1%82
+    campus: rec
+    file: fxb-canteens.json
+  - match: /_api/fanxb/catalog/menus?meal=lunch&canteen=Qt9aknvG1g7FV1WSRb6ZU&limit=3&offset=0
+    campus: rec
+    file: fxb-menus.json
+expect:
+  date: 2026-11-28
+  total: 3093
+  dishes:
+    - key: B_iFifPnfPKSVYghTUc6q
+      name: 鸡汤馄饨面
+      canteen: 农园一层
+      stall: 面条水饺
+      meals: [午餐, 晚餐]
+      cuisine: 粤菜
+      spiciness: 不辣
+      meatVeg: 荤
+      taste: []
+      nutrition: [少油, 少盐, 轻烹饪, 优质蛋白, 高纤维]
+      honors: [十佳菜肴（2023）]
+      rating: 4.8
+      ratings: 16
+      favorites: 9
+    - key: jsrKS4wuyS3j8Pv36K9jq
+      name: 肉蛋堡
+      canteen: 家园一层
+      stall: 北区主食
+      meals: [早餐]
+      cuisine: 其他
+      spiciness: 不辣
+      meatVeg: 半荤
+      taste: []
+      nutrition: [少盐, 低脂, 优质蛋白]
+      honors: [十佳菜肴（2025）]
+      rating: 4.7
+      ratings: 18
+      favorites: 5
+    - key: wqSoDkcyCTSYhzRWxEMm_
+      name: 宜宾燃面（荤）
+      canteen: 农园一层
+      stall: 燃面小面
+      meals: [午餐, 晚餐]
+      cuisine: 川菜
+      spiciness: 中辣
+      meatVeg: 半荤
+      taste: []
+      nutrition: [优质蛋白, 高纤维]
+      honors: [十佳菜肴（2025、2024、2023）]
+      rating: 3.7
+      ratings: 14
+      favorites: 4
+  nextOffset: 60
+  source: { title: 饭小北（餐饮中心 × 计算中心）, url: 'https://rec.pku.edu.cn/menu' }

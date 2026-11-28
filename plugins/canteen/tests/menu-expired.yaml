@@ -1,0 +1,9 @@
+# The adapter already retried the sign-in; a 401 left over means the account must sign in again.
+tool: menu
+input: { query: 牛肉 }
+responses:
+  - match: /_api/fanxb/catalog/menus?query=%E7%89%9B%E8%82%89
+    campus: rec
+    status: 401
+    body: { code: INVALID_TOKEN, data: { msg: Authentication required } }
+expectError: 饭小北登录已失效，请重新登录校园账号

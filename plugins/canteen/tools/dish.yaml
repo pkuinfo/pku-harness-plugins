@@ -1,0 +1,24 @@
+# 饭小北 GET /_api/fanxb/catalog/recipes/<key>: one dish in full (all attributes, rating spread).
+title: 菜品详情
+summary: 一道菜的完整信息（口味、营养标签、评分分布、荣誉）
+description: "One dish by `key` (from canteen__menu): every attribute (dish type, ingredients, nutrition tags, portion, season), honours and the rating distribution."
+effect: read
+input:
+  key: { type: string, max: 40 }
+steps:
+  - let: res
+    request: { campus: rec, url: '${FXB}/recipes/${encode(input.key)}' }
+    as: response
+  - check: res.status != 404
+    error: 没有这道菜（key 可能已失效，先用 canteen__menu 重新查）
+  - check: fxbErr(res) == null
+    error: ${fxbErr(res)}
+  - let: d
+    value: json(res.text)
+return: |
+  {
+    ...dishOf(d),
+    attributes: d.attributes ?? {},
+    ...(d.community?.display_allowed ? { distribution: d.community.distribution } : {}),
+    source: FXB_SOURCE,
+  }

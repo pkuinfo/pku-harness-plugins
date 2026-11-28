@@ -1,0 +1,15 @@
+# An empty month says why; today's 十佳 come from the honored-only menu.
+tool: top
+responses:
+  - match: /_api/fanxb/catalog/leaderboard/monthly
+    campus: rec
+    body: { month: 2026-10, min_raters: 20, champion: null, items: [], reason: insufficient_ratings }
+  - match: /_api/fanxb/catalog/menus?honored_only=true&sort=rating&limit=20
+    campus: rec
+    body: { date: 2026-11-28, items: [] }
+expect:
+  month: 2026-10
+  leaderboard: []
+  leaderboardNote: 本月评分人数还不够（每道菜至少 20 人评分）
+  topTenToday: []
+  source: { title: 饭小北（餐饮中心 × 计算中心）, url: 'https://rec.pku.edu.cn/menu' }

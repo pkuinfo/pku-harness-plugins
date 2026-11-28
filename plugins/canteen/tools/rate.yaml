@@ -1,0 +1,21 @@
+# 饭小北 PUT /_api/fanxb/reactions/<key> {kind: rating, rating} · DELETE clears it.
+title: 给菜评分
+summary: 给一道菜打 1–5 星（0 = 撤销），评分会公开计入社区均分
+description: "Rate a dish 1–5 stars by `key` (0 removes the user's rating). The rating counts toward the public average. Only when the user asks."
+effect: write
+input:
+  key: { type: string, max: 40 }
+  stars: { type: number, min: 0, max: 5 }
+steps:
+  - check: int(input.stars) == input.stars
+    error: 评分是 0–5 的整数
+  - let: res
+    request:
+      campus: rec
+      url: /_api/fanxb/reactions/${encode(input.key)}
+      method: "${input.stars == 0 ? 'DELETE' : 'PUT'}"
+      json: "${input.stars == 0 ? null : { kind: 'rating', rating: int(input.stars) }}"
+    as: response
+  - check: fxbErr(res) == null
+    error: ${fxbErr(res)}
+return: "{ key: input.key, myRating: input.stars == 0 ? null : int(input.stars) }"

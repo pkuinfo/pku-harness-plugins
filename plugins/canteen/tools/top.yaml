@@ -1,0 +1,28 @@
+# 饭小北 GET /_api/fanxb/catalog/leaderboard/monthly (+ the 十佳菜肴 on today's menu).
+title: 好评榜
+summary: 月度好评榜，以及今天菜单上的十佳菜肴
+description: "The monthly community leaderboard (needs at least 20 raters per dish; `reason` says why it is empty) and today's 十佳菜肴 sorted by rating."
+effect: read
+input:
+  month: { type: string, optional: true, pattern: '^\d{4}-\d{2}$' }
+steps:
+  - let: lb
+    request: { campus: rec, url: '${FXB}/leaderboard/monthly', query: { month: '${input.month ?? null}' } }
+    as: response
+  - check: fxbErr(lb) == null
+    error: ${fxbErr(lb)}
+  - let: board
+    value: json(lb.text)
+  - let: honored
+    request: { campus: rec, url: '${FXB}/menus', query: { honored_only: 'true', sort: rating, limit: '20' } }
+    as: response
+  - check: fxbErr(honored) == null
+    error: ${fxbErr(honored)}
+return: |
+  {
+    month: board.month,
+    leaderboard: map(board.items ?? [], (i) => ({ rank: i.rank, key: i.recipe_key, name: i.name, canteen: i.canteen, stall: i.stall, rating: i.average, ratings: i.rating_count })),
+    ...(board.items?.length ? {} : { leaderboardNote: board.reason == 'insufficient_ratings' ? '本月评分人数还不够（每道菜至少 ' + board.min_raters + ' 人评分）' : board.reason }),
+    topTenToday: map(json(honored.text).items ?? [], dishOf),
+    source: FXB_SOURCE,
+  }
