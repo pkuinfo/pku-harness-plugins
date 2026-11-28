@@ -1,0 +1,15 @@
+# Libraries sort 个人 → 其他 → 部门 → 自定义 → 知识库 → unknown types last; docid is the library id.
+tool: libraries
+responses:
+  - match: /api/efast/v1/entry-doc-lib
+    campus: disk
+    file: libraries.json
+expect:
+  total: 5
+  libraries:
+    - { name: 我的文档, docid: 'gns://00000000000000000000000000000003', type: user_doc_lib, label: 个人文档库, link: '/p/disk/folder?docid=gns%3A%2F%2F00000000000000000000000000000003&name=%E6%88%91%E7%9A%84%E6%96%87%E6%A1%A3' }
+    - { name: 张三的共享, docid: 'gns://00000000000000000000000000000004', type: shared_user_doc_lib, label: 其他文档库, link: '/p/disk/folder?docid=gns%3A%2F%2F00000000000000000000000000000004&name=%E5%BC%A0%E4%B8%89%E7%9A%84%E5%85%B1%E4%BA%AB' }
+    - { name: 物理学院, docid: 'gns://00000000000000000000000000000002', type: department_doc_lib, label: 部门文档库, link: '/p/disk/folder?docid=gns%3A%2F%2F00000000000000000000000000000002&name=%E7%89%A9%E7%90%86%E5%AD%A6%E9%99%A2' }
+    - { name: 知识库·量子力学, docid: 'gns://00000000000000000000000000000001', type: knowledge_doc_lib, label: 知识库, link: '/p/disk/folder?docid=gns%3A%2F%2F00000000000000000000000000000001&name=%E7%9F%A5%E8%AF%86%E5%BA%93%C2%B7%E9%87%8F%E5%AD%90%E5%8A%9B%E5%AD%A6' }
+    - { name: 新类型库, docid: 'gns://00000000000000000000000000000005', type: brand_new_lib, label: brand_new_lib, link: '/p/disk/folder?docid=gns%3A%2F%2F00000000000000000000000000000005&name=%E6%96%B0%E7%B1%BB%E5%9E%8B%E5%BA%93' }
+  source: { title: 北大网盘, url: 'https://disk.pku.edu.cn' }

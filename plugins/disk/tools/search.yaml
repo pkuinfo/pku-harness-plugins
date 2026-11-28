@@ -1,0 +1,18 @@
+# AnyShare's search API is not used by pkucli; filter a folder's names instead.
+title: 在文件夹里找
+summary: 按名字在某个文件夹（或文档库）里找文件
+description: "Find entries whose name contains `query` (case-insensitive) in one folder or library (`docid`). Only that level, not subfolders: to dig deeper, open the matching folders with disk__list. Use disk__libraries first to get a docid."
+effect: read
+untrusted: true
+input:
+  docid: { type: string, max: 300 }
+  query: { type: string, max: 80, trim: true }
+steps:
+  - let: all
+    call: list
+    input: "{ docid: input.docid }"
+  - let: q
+    value: "lower(input.query)"
+  - let: hits
+    value: "all.entries.filter(e => lower(e.name).includes(q))"
+return: "{ docid: input.docid, query: input.query, total: hits.length, matches: hits, searched: all.entries.length, source: SOURCE }"

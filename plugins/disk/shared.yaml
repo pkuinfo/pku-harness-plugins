@@ -1,0 +1,21 @@
+# 北大网盘 (disk.pku.edu.cn, Eisoo AnyShare 7; campus service `disk`; pkucli crates/disk).
+# The app's adapter signs in (IAAA app anyshare), sends the Bearer token and refreshes it;
+# plugins only name paths under /api/efast/v1/.
+constants:
+  # Library types in display order; unknown types are kept and sorted last.
+  LIB_TYPES:
+    user_doc_lib: { rank: 0, label: 个人文档库 }
+    shared_user_doc_lib: { rank: 1, label: 其他文档库 }
+    department_doc_lib: { rank: 2, label: 部门文档库 }
+    custom_doc_lib: { rank: 3, label: 自定义文档库 }
+    knowledge_doc_lib: { rank: 4, label: 知识库 }
+  SOURCE: { title: 北大网盘, url: 'https://disk.pku.edu.cn' }
+functions:
+  diskErr: "(r) => r.status == 401 ? '北大网盘登录已失效，请重新登录校园账号' : r.status >= 400 ? '北大网盘返回 HTTP ' + r.status + (json(r.text, null)?.message ? '：' + json(r.text, null).message : '') : null"
+  libRank: "(t) => LIB_TYPES[t]?.rank ?? 99"
+  libLabel: "(t) => LIB_TYPES[t]?.label ?? t"
+  # Size in the unit people read; folders have size -1.
+  sizeText: "(n) => n == null || n < 0 ? '' : n < 1024 ? n + ' B' : n < 1048576 ? fixed(n / 1024, 1) + ' KB' : n < 1073741824 ? fixed(n / 1048576, 1) + ' MB' : fixed(n / 1073741824, 2) + ' GB'"
+  # modified is a microsecond timestamp.
+  modText: "(us) => us == null ? '' : formatDate(floor(us / 1000), 'YYYY-MM-DD HH:mm')"
+  pageLink: "(path, docid, name) => '/p/disk/' + path + '?docid=' + encode(docid) + '&name=' + encode(name)"

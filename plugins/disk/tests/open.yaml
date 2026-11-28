@@ -1,0 +1,8 @@
+# The pre-signed address (http on diskasu:10002 in captures) is upgraded to https, handed to the browser, and never returned.
+tool: open
+input: { docid: 'gns://AAAA/DDDD', name: 量子力学讲义.pdf }
+responses:
+  - match: /api/efast/v1/file/osdownload
+    campus: disk
+    body: { authrequest: [GET, 'http://diskasu.pku.edu.cn:10002/bucket/obj?sign=abc&expires=1'] }
+expect: { opened: true, name: 量子力学讲义.pdf }

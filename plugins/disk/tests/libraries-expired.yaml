@@ -1,0 +1,7 @@
+tool: libraries
+responses:
+  - match: /api/efast/v1/entry-doc-lib
+    campus: disk
+    status: 401
+    body: { code: 401001001, message: token 已过期 }
+expectError: 北大网盘登录已失效，请重新登录校园账号

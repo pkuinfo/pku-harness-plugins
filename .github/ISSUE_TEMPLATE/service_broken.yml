@@ -22,6 +22,7 @@ body:
         - library
         - room-booking
         - sports
+        - disk
         - classrooms
         - canteen
         - xiaobei

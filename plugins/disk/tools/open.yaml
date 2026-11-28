@@ -1,0 +1,24 @@
+# POST /api/efast/v1/file/osdownload { docid, authtype: QUERY_STRING } → { authrequest: [method, url, ...headers] }.
+# The pre-signed URL goes straight to the browser and is never returned to the AI.
+title: 打开文件
+summary: 在手机上下载或预览网盘里的文件
+description: "Open a file (`docid` from disk__list/disk__search) in the phone's browser so it downloads or previews. Pass `name` (from the listing) so the answer can name the file. The download link is never returned."
+effect: write
+input:
+  docid: { type: string, max: 300 }
+  name: { type: string, optional: true, max: 200 }
+steps:
+  - let: res
+    request: { campus: disk, url: /api/efast/v1/file/osdownload, method: POST, json: { docid: '${input.docid}', authtype: QUERY_STRING } }
+    as: response
+  - check: diskErr(res) == null
+    error: ${diskErr(res)}
+  - let: auth
+    value: "json(res.text, {}).authrequest ?? []"
+  - let: url
+    value: "isList(auth) && auth.length > 1 ? replace(str(auth[1]), '^http://', 'https://') : ''"
+  - check: startsWith(url, 'https://')
+    error: 北大网盘没有返回下载地址
+  - ability: browser.open
+    args: "{ url: url }"
+return: "{ opened: true, name: input.name ?? null }"

@@ -39,6 +39,8 @@ export function replayEnv(doc: PluginDocument, responses: Recorded[], opts: { no
     return take(undefined, req.url);
   };
   const services = {
+    // Replays never open a real browser; tools that hand a page to the browser still run.
+    browser: { open: async () => {} },
     ...opts.services,
     campus: {
       ...(opts.services?.campus ?? {}),

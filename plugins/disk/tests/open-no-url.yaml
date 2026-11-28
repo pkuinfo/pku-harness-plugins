@@ -1,0 +1,7 @@
+tool: open
+input: { docid: 'gns://AAAA/DDDD' }
+responses:
+  - match: /api/efast/v1/file/osdownload
+    campus: disk
+    body: { authrequest: [] }
+expectError: 北大网盘没有返回下载地址

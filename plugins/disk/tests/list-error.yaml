@@ -1,0 +1,8 @@
+tool: list
+input: { docid: 'gns://NOPE' }
+responses:
+  - match: /api/efast/v1/dir/list
+    campus: disk
+    status: 404
+    body: { code: 404001001, message: 文件夹不存在 }
+expectError: 北大网盘返回 HTTP 404：文件夹不存在

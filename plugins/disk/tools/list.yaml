@@ -1,0 +1,21 @@
+# POST /api/efast/v1/dir/list { docid, sort, by } → { dirs: [...], files: [...] }.
+title: 文件夹内容
+summary: 列出网盘某个文件夹里的子文件夹和文件
+description: "List a folder or library by `docid` (from disk__libraries or an earlier disk__list). Folders come first, then files; each has name, docid, size and modified time. Open a file with disk__open."
+effect: read
+untrusted: true
+input:
+  docid: { type: string, max: 300, description: 'gns://… id of a library or folder' }
+steps:
+  - let: res
+    request: { campus: disk, url: /api/efast/v1/dir/list, method: POST, json: { docid: '${input.docid}', sort: asc, by: name } }
+    as: response
+  - check: diskErr(res) == null
+    error: ${diskErr(res)}
+  - let: d
+    value: "json(res.text, {})"
+  - let: folders
+    value: "(d.dirs ?? []).map(e => ({ kind: 'folder', name: e.name, docid: e.docid, modified: modText(e.modified), link: pageLink('folder', e.docid, e.name) }))"
+  - let: files
+    value: "(d.files ?? []).map(e => ({ kind: 'file', name: e.name, docid: e.docid, size: e.size, sizeText: sizeText(e.size), modified: modText(e.modified) }))"
+return: "{ docid: input.docid, folderCount: folders.length, fileCount: files.length, folders: folders, files: files, entries: folders.concat(files), source: SOURCE }"

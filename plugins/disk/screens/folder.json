@@ -1,0 +1,35 @@
+{
+  "title": "{name}",
+  "description": "网盘里的一个文件夹：子文件夹和文件。点文件夹进入，点文件在手机上下载或预览。打开方式：/p/disk/folder?docid=…&name=…",
+  "bindings": {
+    "/f": { "tool": "list", "args": { "docid": { "$param": "docid" } }, "ttlMinutes": 5 }
+  },
+  "strings": {
+    "zh-Hans": { "folders": "文件夹", "files": "文件", "empty": "这个文件夹是空的", "opened": "已在浏览器里打开" },
+    "en": { "folders": "Folders", "files": "Files", "empty": "This folder is empty", "opened": "Opened in the browser" }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "lg" }, "children": ["foldersCard", "filesCard", "empty", "result", "error"] },
+      "foldersCard": { "type": "Card", "props": { "title": { "$state": "/t/folders" }, "subtitle": null }, "children": ["folderList"], "visible": { "$state": "/f/folders/0" } },
+      "folderList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/f/folders", "key": "docid" }, "children": ["folderRow"] },
+      "folderRow": {
+        "type": "ListItem",
+        "props": { "title": { "$item": "name" }, "subtitle": { "$item": "modified" }, "value": null, "icon": "book" },
+        "on": { "press": { "action": "navigate", "params": { "href": { "$item": "link" } } } }
+      },
+      "filesCard": { "type": "Card", "props": { "title": { "$state": "/t/files" }, "subtitle": null }, "children": ["fileList"], "visible": { "$state": "/f/files/0" } },
+      "fileList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/f/files", "key": "docid" }, "children": ["fileRow"] },
+      "fileRow": {
+        "type": "ListItem",
+        "props": { "title": { "$item": "name" }, "subtitle": { "$item": "modified" }, "value": { "$item": "sizeText" }, "icon": null },
+        "on": { "press": { "action": "callTool", "params": { "tool": "disk.open", "input": { "docid": { "$item": "docid" }, "name": { "$item": "name" } }, "resultPath": "/result", "errorPath": "/error" } } }
+      },
+      "empty": { "type": "Text", "props": { "text": { "$state": "/t/empty" }, "tone": "muted", "size": "body" }, "visible": { "$state": "/f/entries/0", "eq": null } },
+      "result": { "type": "Text", "props": { "text": { "$state": "/t/opened" }, "tone": "up", "size": "small" }, "visible": { "$state": "/result" } },
+      "error": { "type": "Text", "props": { "text": { "$state": "/error" }, "tone": "down", "size": "body" }, "visible": { "$state": "/error" } }
+    },
+    "state": { "f": null, "result": null, "error": null }
+  }
+}

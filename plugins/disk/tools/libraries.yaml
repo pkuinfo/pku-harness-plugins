@@ -1,0 +1,19 @@
+# GET /api/efast/v1/entry-doc-lib: every top-level library the user can see.
+title: 文档库
+summary: 我的网盘里所有文档库：个人、他人共享、部门、自定义、知识库
+description: "List the top-level libraries (个人文档库, 其他文档库 = shared with me, 部门文档库, 自定义文档库, 知识库). `docid` is what disk__list takes to open one. Unknown library types are kept."
+effect: read
+untrusted: true
+steps:
+  - let: res
+    request: { campus: disk, url: /api/efast/v1/entry-doc-lib }
+    as: response
+  - check: diskErr(res) == null
+    error: ${diskErr(res)}
+  - let: raw
+    value: "json(res.text, [])"
+  - check: isList(raw)
+    error: 北大网盘没有返回文档库列表
+  - let: libs
+    value: "sortBy(sortBy(raw.map(l => ({ name: l.name, docid: l.id, type: l.type, label: libLabel(l.type), rank: libRank(l.type), link: pageLink('folder', l.id, l.name) })), l => l.name), l => l.rank)"
+return: "{ total: libs.length, libraries: libs.map(l => omit(l, ['rank'])), source: SOURCE }"

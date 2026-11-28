@@ -53,6 +53,7 @@ SDK, the plugin language, and the marketplace registry.
 | [`course-sync`](plugins/course-sync) | Sync this term's timetable into the schedule | Document |
 | [`room-booking`](plugins/room-booking) | Book seminar rooms in the teaching buildings | Document |
 | [`sports`](plugins/sports) | Free courts at the sports venues, live crowds, my bookings | Document |
+| [`disk`](plugins/disk) | Browse the PKU Cloud Disk (personal, shared, department, knowledge libraries), find files, open them on the phone | Document |
 | [`finance`](plugins/finance) | Stipends and income, tuition and housing fees, payment orders (read-only) | Document |
 | [`courses`](plugins/courses) | Blackboard: announcements, assignments and deadlines (synced to to-dos), submitting, grades, materials, lecture recordings | Document |
 | [`wallet`](plugins/wallet) | Campus Card balance, payment code and top-ups, transactions and monthly stats, network fee, bath card, payment platform | Document |

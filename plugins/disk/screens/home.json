@@ -1,0 +1,27 @@
+{
+  "title": "北大网盘",
+  "description": "网盘里的所有文档库：个人、他人共享、部门、自定义、知识库。点开一个浏览里面的文件夹和文件。",
+  "bindings": {
+    "/l": { "tool": "libraries", "ttlMinutes": 10 }
+  },
+  "strings": {
+    "zh-Hans": { "libs": "文档库", "empty": "没有找到文档库", "ask": "帮我找文件", "askPrompt": "帮我在北大网盘里找一个文件" },
+    "en": { "libs": "Libraries", "empty": "No libraries found", "ask": "Find a file for me", "askPrompt": "Help me find a file in my PKU Cloud Disk" }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "lg" }, "children": ["libsCard", "empty", "ask"] },
+      "libsCard": { "type": "Card", "props": { "title": { "$state": "/t/libs" }, "subtitle": null }, "children": ["libList"], "visible": { "$state": "/l/libraries/0" } },
+      "libList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/l/libraries", "key": "docid" }, "children": ["libRow"] },
+      "libRow": {
+        "type": "ListItem",
+        "props": { "title": { "$item": "name" }, "subtitle": { "$item": "label" }, "value": null, "icon": "book" },
+        "on": { "press": { "action": "navigate", "params": { "href": { "$item": "link" } } } }
+      },
+      "empty": { "type": "Text", "props": { "text": { "$state": "/t/empty" }, "tone": "muted", "size": "body" }, "visible": { "$state": "/l/total", "eq": 0 } },
+      "ask": { "type": "Button", "props": { "label": { "$state": "/t/ask" }, "variant": "primary" }, "on": { "press": { "action": "sendMessage", "params": { "text": { "$state": "/t/askPrompt" } } } } }
+    },
+    "state": { "l": null }
+  }
+}

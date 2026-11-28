@@ -554,6 +554,32 @@
       "verified": true
     },
     {
+      "id": "disk",
+      "name": "北大网盘",
+      "description": "北大网盘（爱数 AnyShare）：浏览个人、共享、部门和知识库文档库，按名字找文件，在手机上下载或预览。",
+      "i18n": {
+        "en": {
+          "name": "PKU Cloud Disk",
+          "description": "PKU Cloud Disk (AnyShare): browse your personal, shared, department and knowledge libraries, find files by name, and download or preview them on the phone."
+        }
+      },
+      "author": "pkuinfo",
+      "source": "https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/disk",
+      "kind": "builtin",
+      "icon": "cloud",
+      "requires": [
+        "campus-session"
+      ],
+      "scopes": [
+        "disk.pku.edu.cn"
+      ],
+      "tags": [
+        "official",
+        "campus"
+      ],
+      "verified": true
+    },
+    {
       "id": "memory",
       "name": "AI 记忆",
       "description": "记住你的偏好、习惯和长期信息，让 AI 越用越懂你。只保存在本机，可随时查看和删除。",

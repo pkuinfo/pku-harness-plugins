@@ -1,0 +1,10 @@
+{
+  "dirs": [
+    { "docid": "gns://AAAA/BBBB", "name": "课件", "size": -1, "modified": 1764316800000000 },
+    { "docid": "gns://AAAA/CCCC", "name": "实验数据", "size": -1 }
+  ],
+  "files": [
+    { "docid": "gns://AAAA/DDDD", "name": "量子力学讲义.pdf", "size": 5242880, "modified": 1764320400000000 },
+    { "docid": "gns://AAAA/EEEE", "name": "readme.txt", "size": 800, "modified": 1764320400000000 }
+  ]
+}

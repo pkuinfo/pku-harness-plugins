@@ -1,0 +1,15 @@
+# Case-insensitive name filter over one folder level.
+tool: search
+input: { docid: 'gns://AAAA', query: README }
+responses:
+  - match: /api/efast/v1/dir/list
+    campus: disk
+    file: listing.json
+expect:
+  docid: 'gns://AAAA'
+  query: README
+  total: 1
+  searched: 4
+  matches:
+    - { kind: file, name: readme.txt, docid: 'gns://AAAA/EEEE', size: 800, sizeText: 800 B, modified: 2025-11-28 17:00 }
+  source: { title: 北大网盘, url: 'https://disk.pku.edu.cn' }

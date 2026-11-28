@@ -1,0 +1,23 @@
+# Folders first, then files; size -1 / missing modified become empty text; modified is µs (Beijing time).
+tool: list
+input: { docid: 'gns://AAAA' }
+responses:
+  - match: /api/efast/v1/dir/list
+    campus: disk
+    file: listing.json
+expect:
+  docid: 'gns://AAAA'
+  folderCount: 2
+  fileCount: 2
+  folders:
+    - { kind: folder, name: 课件, docid: 'gns://AAAA/BBBB', modified: 2025-11-28 16:00, link: '/p/disk/folder?docid=gns%3A%2F%2FAAAA%2FBBBB&name=%E8%AF%BE%E4%BB%B6' }
+    - { kind: folder, name: 实验数据, docid: 'gns://AAAA/CCCC', modified: '', link: '/p/disk/folder?docid=gns%3A%2F%2FAAAA%2FCCCC&name=%E5%AE%9E%E9%AA%8C%E6%95%B0%E6%8D%AE' }
+  files:
+    - { kind: file, name: 量子力学讲义.pdf, docid: 'gns://AAAA/DDDD', size: 5242880, sizeText: 5.0 MB, modified: 2025-11-28 17:00 }
+    - { kind: file, name: readme.txt, docid: 'gns://AAAA/EEEE', size: 800, sizeText: 800 B, modified: 2025-11-28 17:00 }
+  entries:
+    - { kind: folder, name: 课件, docid: 'gns://AAAA/BBBB', modified: 2025-11-28 16:00, link: '/p/disk/folder?docid=gns%3A%2F%2FAAAA%2FBBBB&name=%E8%AF%BE%E4%BB%B6' }
+    - { kind: folder, name: 实验数据, docid: 'gns://AAAA/CCCC', modified: '', link: '/p/disk/folder?docid=gns%3A%2F%2FAAAA%2FCCCC&name=%E5%AE%9E%E9%AA%8C%E6%95%B0%E6%8D%AE' }
+    - { kind: file, name: 量子力学讲义.pdf, docid: 'gns://AAAA/DDDD', size: 5242880, sizeText: 5.0 MB, modified: 2025-11-28 17:00 }
+    - { kind: file, name: readme.txt, docid: 'gns://AAAA/EEEE', size: 800, sizeText: 800 B, modified: 2025-11-28 17:00 }
+  source: { title: 北大网盘, url: 'https://disk.pku.edu.cn' }

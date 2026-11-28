@@ -1,0 +1,15 @@
+# An empty folder may omit both groups.
+tool: list
+input: { docid: 'gns://EMPTY' }
+responses:
+  - match: /api/efast/v1/dir/list
+    campus: disk
+    body: {}
+expect:
+  docid: 'gns://EMPTY'
+  folderCount: 0
+  fileCount: 0
+  folders: []
+  files: []
+  entries: []
+  source: { title: 北大网盘, url: 'https://disk.pku.edu.cn' }
