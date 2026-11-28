@@ -1,0 +1,4 @@
+tool: repairs
+responses:
+  - { match: retrPrivateSheets.do, campus: repair, status: 401, body: '' }
+expectError: 报修系统登录已失效

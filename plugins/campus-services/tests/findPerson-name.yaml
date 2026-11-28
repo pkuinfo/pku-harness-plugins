@@ -1,0 +1,13 @@
+# Search by name only: no unit lookup.
+tool: findPerson
+input: { name: 张 }
+responses:
+  - { match: personQuery/query.do, campus: directory, file: query-physics.json }
+expect:
+  total: 319
+  people:
+    - { name: <name>, unit: 物理学院, category: 在职 }
+    - { name: <name2>, unit: 物理学院, category: 博士生 }
+  truncated: true
+  note: 学生账号只能看到姓名、单位和类别，看不到联系方式
+  source: { title: 人员查询, url: 'https://portal.pku.edu.cn/portal2017/util/portletRedir.do?portletId=personQuery' }

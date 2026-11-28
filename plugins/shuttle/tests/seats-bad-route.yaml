@@ -1,0 +1,4 @@
+tool: seats
+input: { routes: [99] }
+responses: []
+expectError: routes 只能是

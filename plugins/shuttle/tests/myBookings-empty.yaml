@@ -1,0 +1,7 @@
+tool: myBookings
+responses:
+  - { match: /site/reservation/my-list-time?p=1&page_size=10, campus: wproc, file: mine-empty.json }
+expect:
+  total: 0
+  bookings: []
+  source: { title: 新燕园班车预约, url: 'https://wproc.pku.edu.cn/v2/reserve/hallView?id=1' }

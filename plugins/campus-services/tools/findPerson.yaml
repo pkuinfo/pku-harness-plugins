@@ -1,0 +1,61 @@
+# GET util/retrDeptList.do (unit ids) + POST personQuery/query.do JSON { nameAbbr, deptId, deptName,
+# name, personType } (portal-services-api.md §6.1). Needs a name or a unit. For a student account
+# the answer is name, unit and category only: contact data is staff-only and not requested here.
+title: 查人员
+summary: 按姓名或单位查在校人员（姓名、单位、类别）
+description: >-
+  Look people up in the university directory by name and/or unit (院系/部门), optionally by category (在职, 离退, 博士后, 劳动合同制, 本专科学生, 硕士生, 博士生). Needs a name or a unit. Students get name, unit and category only, no phone or office. Many matches are common: at most 30 are returned, with the real total.
+effect: read
+input:
+  name: { type: string, trim: true, optional: true, max: 20, description: 'person name, or part of it' }
+  unit: { type: string, trim: true, optional: true, max: 30, description: 'unit, e.g. 物理学院 (name or short name)' }
+  category: { enum: [ 在职, 离退, 博士后, 劳动合同制, 本专科学生, 硕士生, 博士生 ], optional: true, description: person category }
+steps:
+  - let: name
+    value: "input.name ?? ''"
+  - let: unit
+    value: "input.unit ?? ''"
+  - check: name != '' || unit != ''
+    error: 要给出姓名或单位
+  - let: dept
+    value: "null"
+  - if: unit != ''
+    then:
+      - let: depts
+        request: { campus: directory, url: /publicQuery/ctrl/common/util/retrDeptList.do }
+        as: response
+      - check: dirErr(depts) == null
+        error: ${dirErr(depts)}
+      - let: found
+        value: "pickDept(json(depts.text).rows ?? [], unit)"
+      - check: found != null
+        error: 没有找到叫「${unit}」的单位，请换个说法（如全称）
+      - let: dept
+        value: found
+  - let: res
+    request:
+      campus: directory
+      url: /publicQuery/ctrl/common/personQuery/query.do
+      method: POST
+      json:
+        nameAbbr: ''
+        deptId: "${dept?.id ?? ''}"
+        deptName: "${dept?.name ?? ''}"
+        name: ${name}
+        personType: "${input.category ?? ''}"
+    as: response
+  - check: dirErr(res) == null
+    error: ${dirErr(res)}
+  - let: d
+    value: json(res.text)
+  - let: rows
+    value: "d.rows ?? []"
+return: |
+  {
+    total: num(d.results, rows.length),
+    people: rows.slice(0, 30).map(r => ({ name: r.personName, unit: r.deptName, category: r.personType })),
+    truncated: rows.length > 30 || num(d.results, 0) > rows.length,
+    unit: dept?.name,
+    note: '学生账号只能看到姓名、单位和类别，看不到联系方式',
+    source: DIRECTORY_SOURCE
+  }

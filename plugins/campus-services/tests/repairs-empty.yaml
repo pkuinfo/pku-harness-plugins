@@ -1,0 +1,8 @@
+tool: repairs
+responses:
+  - { match: /bxsp2020/ctrl/sheet/retrPrivateSheets.do?status=all, campus: repair, file: sheets-empty.json }
+expect:
+  total: 0
+  requests: []
+  truncated: false
+  source: { title: 我要报修, url: 'https://portal.pku.edu.cn/portal2017/util/portletRedir.do?portletId=repair' }

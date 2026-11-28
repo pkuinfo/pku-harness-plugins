@@ -1,0 +1,4 @@
+tool: repairs
+responses:
+  - { match: retrPrivateSheets.do, campus: repair, body: { success: false, msg: 系统繁忙 } }
+expectError: 报修系统：系统繁忙

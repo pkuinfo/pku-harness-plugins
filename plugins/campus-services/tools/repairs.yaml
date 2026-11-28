@@ -1,0 +1,25 @@
+# POST /bxsp2020/ctrl/sheet/retrPrivateSheets.do?personId=<xh>&status=all (portal-services-api.md §5).
+# SECURITY: the service answers for whatever personId the client sends. This tool never sends one:
+# the app's adapter puts the signed-in user's own id in, and ignores any personId a plugin tries.
+title: 我的报修
+summary: 我提交过的报修单和处理进度
+description: >-
+  The user's own repair requests (校园环境与后勤报修平台), newest first as the system returns them: request text, address, status and handling. Rows are passed through unchanged; the field names come from the service. Only the signed-in user's requests can be listed.
+effect: read
+input:
+  status: { type: string, optional: true, max: 20, pattern: '^[A-Za-z0-9_-]*$', description: 'status filter the page uses; default all' }
+steps:
+  - let: res
+    request:
+      campus: repair
+      url: /bxsp2020/ctrl/sheet/retrPrivateSheets.do
+      method: POST
+      query: { status: "${input.status || 'all'}" }
+    as: response
+  - check: repairErr(res) == null
+    error: ${repairErr(res)}
+  - let: d
+    value: json(res.text)
+  - let: rows
+    value: "d.rows ?? []"
+return: "{ total: num(d.results, rows.length), requests: rows.slice(0, 30), truncated: rows.length > 30, source: REPAIR_SOURCE }"

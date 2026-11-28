@@ -1,0 +1,30 @@
+# POST /site/reservation/single-time-cancel (form), mirrored from the wproc page's chunk-54437226
+# (`cancleReservation`): $appFetch({ url: 'cancleReservation', method: 'post',
+#   data: { appointment_id: row ? row.id : rowInfo.id, data_id: row ? [row.hall_appointment_data_id] : selectList } })
+# through chunk-common 6128 (qs.stringify, default array format): data_id[0]=…&data_id[1]=…
+# The adapter only lets the cancel through for an appointment in the user's own my-list-time.
+title: 取消班车预约
+summary: 取消一个已预约的班车
+description: >-
+  Cancel one of the user's own shuttle bookings. appointmentId = `id` of a row from myBookings; dataIds = that row's `hall_appointment_data_id` (or the `data_id` of each chosen slot in its `period_list`). Only after the user confirmed which booking to cancel.
+effect: write
+input:
+  appointmentId: { type: string, pattern: '^\d{1,12}$', description: 'id of the booking (myBookings)' }
+  dataIds: { type: array, min: 1, max: 20, description: 'hall_appointment_data_id / data_id values of the slots to cancel' }
+steps:
+  - check: input.dataIds.every(d => test(str(d), '^\d{1,12}$'))
+    error: dataIds 里是数字 id
+  - let: res
+    request:
+      campus: wproc
+      url: /site/reservation/single-time-cancel
+      method: POST
+      form: "${fromEntries(concat([['appointment_id', input.appointmentId]], input.dataIds.map((d, i) => ['data_id[' + i + ']', str(d)])))}"
+    as: response
+  - let: body
+    value: "json(res.text, null)"
+  - check: "res.status < 400 && body != null"
+    error: 班车预约没有给出明确结果，请用 shuttle__myBookings 确认是否已取消
+  - check: "num(body.e, 0) == 0"
+    error: "班车预约：${body.m || '取消失败'}"
+return: "{ cancelled: true, appointmentId: input.appointmentId, slots: input.dataIds.length, source: WPROC_SOURCE }"

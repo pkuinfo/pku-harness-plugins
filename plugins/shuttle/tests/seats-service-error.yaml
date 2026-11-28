@@ -1,0 +1,6 @@
+# The system's own message comes through.
+tool: seats
+input: { routes: [7] }
+responses:
+  - { match: resource-info-margin, campus: wproc, body: { e: 1, m: 资源不存在 } }
+expectError: 班车预约：资源不存在

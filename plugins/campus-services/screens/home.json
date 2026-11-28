@@ -1,0 +1,37 @@
+{
+  "title": "校园服务",
+  "description": "报修、我的报修单、人员查询。",
+  "bindings": {
+    "/mine": { "tool": "repairs", "ttlMinutes": 5 }
+  },
+  "strings": {
+    "zh-Hans": {
+      "repair": "报修", "repairHint": "告诉助手哪里坏了，它会问清手机号、地址和描述，你确认后才提交。", "repairBtn": "我要报修", "repairAsk": "我要报修。先问清楚我的手机号、详细地址和问题描述，给我看过确认后再提交",
+      "mine": "我的报修单", "mineCount": "共 ", "mineCount2": " 张", "mineBtn": "查看处理进度", "mineAsk": "看看我的报修单现在处理得怎么样了",
+      "person": "人员查询", "personHint": "按姓名查，学生账号只能看到姓名、单位和类别。", "namePlaceholder": "姓名", "search": "查询", "found": "共 ", "found2": " 人", "none": "没有结果"
+    },
+    "en": {
+      "repair": "Repairs", "repairHint": "Tell the assistant what is broken. It asks for your phone, address and details and files only after you confirm.", "repairBtn": "Report a repair", "repairAsk": "I need to report a repair. Ask me for my phone number, the exact address and what is wrong, show them to me and file it only after I confirm",
+      "mine": "My repair requests", "mineCount": "", "mineCount2": " requests", "mineBtn": "Check progress", "mineAsk": "Check how my repair requests are going",
+      "person": "People search", "personHint": "Search by name. A student account sees name, unit and category only.", "namePlaceholder": "Name", "search": "Search", "found": "", "found2": " found", "none": "No results"
+    }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "lg" }, "children": ["repairCard", "mineCard", "personCard"] },
+      "repairCard": { "type": "Card", "props": { "title": { "$state": "/t/repair" }, "subtitle": { "$state": "/t/repairHint" } }, "children": ["repairBtn"] },
+      "repairBtn": { "type": "Button", "props": { "label": { "$state": "/t/repairBtn" }, "variant": "primary" }, "on": { "press": { "action": "ask", "params": { "text": { "$state": "/t/repairAsk" } } } } },
+      "mineCard": { "type": "Card", "props": { "title": { "$state": "/t/mine" }, "subtitle": null }, "children": ["mineCount", "mineBtn"] },
+      "mineCount": { "type": "Text", "props": { "text": { "$template": "${/t/mineCount}${/mine/total}${/t/mineCount2}" }, "tone": "default", "size": "body" } },
+      "mineBtn": { "type": "Button", "props": { "label": { "$state": "/t/mineBtn" }, "variant": "secondary" }, "on": { "press": { "action": "ask", "params": { "text": { "$state": "/t/mineAsk" } } } } },
+      "personCard": { "type": "Card", "props": { "title": { "$state": "/t/person" }, "subtitle": { "$state": "/t/personHint" } }, "children": ["nameField", "searchBtn", "found", "people", "none"] },
+      "nameField": { "type": "TextField", "props": { "label": null, "placeholder": { "$state": "/t/namePlaceholder" }, "value": { "$bindState": "/form/name" }, "keyboard": "default", "returnKey": "search" }, "on": { "submit": { "action": "callTool", "params": { "tool": "campus-services.findPerson", "input": { "name": { "$state": "/form/name" } }, "resultPath": "/found", "errorPath": "/foundError" } } } },
+      "searchBtn": { "type": "Button", "props": { "label": { "$state": "/t/search" }, "variant": "secondary" }, "on": { "press": { "action": "callTool", "params": { "tool": "campus-services.findPerson", "input": { "name": { "$state": "/form/name" } }, "resultPath": "/found", "errorPath": "/foundError" } } } },
+      "found": { "type": "Text", "props": { "text": { "$template": "${/t/found}${/found/total}${/t/found2}" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/found/total", "neq": null } },
+      "people": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/found/people", "key": "name" }, "children": ["person"] },
+      "person": { "type": "ListItem", "props": { "title": { "$item": "name" }, "subtitle": { "$item": "unit" }, "value": { "$item": "category" }, "icon": null } },
+      "none": { "type": "Text", "props": { "text": { "$state": "/foundError" }, "tone": "down", "size": "small" }, "visible": { "$state": "/foundError", "neq": null } }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# e = 2: the system wants a second factor (the page opens a TOTP dialog).
+tool: book
+now: 2026-11-28 06:00
+input: { resourceId: 7, date: 2026-11-28, time: '07:00' }
+responses:
+  - { match: resource-info-margin, campus: wproc, file: margin-7.json }
+  - { match: /site/reservation/launch, campus: wproc, body: { e: 2, m: 需要验证 } }
+expectError: 需要额外验证

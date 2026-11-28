@@ -1,0 +1,4 @@
+tool: cancel
+input: { appointmentId: '4711', dataIds: ['9001; drop'] }
+responses: []
+expectError: 数字 id

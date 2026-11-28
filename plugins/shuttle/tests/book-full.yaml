@@ -1,0 +1,6 @@
+tool: book
+now: 2026-11-28 06:00
+input: { resourceId: 7, date: 2026-11-28, time: '17:30' }
+responses:
+  - { match: resource-info-margin, campus: wproc, file: margin-7.json }
+expectError: 已约满

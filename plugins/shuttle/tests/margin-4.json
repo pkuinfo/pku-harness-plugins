@@ -1,0 +1,28 @@
+{
+ "e": 0,
+ "m": "操作成功",
+ "d": {
+  "4": [
+   {
+    "time_id": 50,
+    "sub_id": 0,
+    "abscissa": "2026-11-28",
+    "yaxis": "18:00",
+    "row": {
+     "status": 0,
+     "total": "900",
+     "margin": 300,
+     "info": [],
+     "price": 0,
+     "is_sub": 0,
+     "close_time": 0,
+     "data": []
+    },
+    "is_sub": 0,
+    "lock_model": 1,
+    "local_time": "20:04:50",
+    "date": "2026-11-28"
+   }
+  ]
+ }
+}

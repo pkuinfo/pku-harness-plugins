@@ -1,0 +1,8 @@
+# The system refuses (e.g. too many missed check-ins): its message is shown.
+tool: book
+now: 2026-11-28 06:00
+input: { resourceId: 7, date: 2026-11-28, time: '07:00' }
+responses:
+  - { match: resource-info-margin, campus: wproc, file: margin-7.json }
+  - { match: /site/reservation/launch, campus: wproc, body: { e: 1, m: 您已被限制预约 } }
+expectError: 班车预约：您已被限制预约

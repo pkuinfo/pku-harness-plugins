@@ -1,0 +1,15 @@
+# Book 07:00 on route 7 tomorrow morning (the grid is looked up first, then launch).
+tool: book
+now: 2026-11-28 06:00
+input: { resourceId: 7, date: 2026-11-29, time: '07:00' }
+responses:
+  - { match: 'resource_id=7&start_time=2026-11-29&end_time=2026-11-29', campus: wproc, file: margin-7.json }
+  - { match: /site/reservation/launch, campus: wproc, body: { e: 0, m: 操作成功, d: { appointment_id: 4711, jump_list: 0 } } }
+expect:
+  booked: true
+  appointmentId: 4711
+  route: 燕园校区→新燕园校区
+  date: 2026-11-29
+  time: '07:00'
+  note: 乘车时在班车预约系统扫码签到；5 次未签到将不能预约
+  source: { title: 新燕园班车预约, url: 'https://wproc.pku.edu.cn/v2/reserve/hallView?id=1' }

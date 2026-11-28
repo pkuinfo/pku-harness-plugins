@@ -1,0 +1,5 @@
+tool: seats
+input: { routes: [7] }
+responses:
+  - { match: resource-info-margin, campus: wproc, status: 502, body: '' }
+expectError: 班车预约返回 HTTP 502

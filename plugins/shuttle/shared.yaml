@@ -477,3 +477,40 @@ constants:
           time: 21:00
         - stop: yangfang
         - stop: machikou
+  # 新燕园班车预约 (wproc.pku.edu.cn, campus service `wproc`; pkucli docs/portal-services-api.md §3.2):
+  # the 8 routes of hall 1 (`resource_id`), names as list-page returns them.
+  ROUTES:
+    '7': 燕园校区→新燕园校区
+    '4': 新燕园校区→燕园校区
+    '6': 燕园校区→新燕园校区→200号校区
+    '2': 200号校区→新燕园校区→燕园校区
+    '5': 燕园校区→肖家河→西二旗→新燕园校区→200号校区
+    '3': 200号校区→新燕园校区→西二旗→肖家河→燕园校区
+    '13': 新燕园校区→200号校区
+    '14': 200号校区→新燕园校区
+  ROUTE_IDS: [ 7, 4, 6, 2, 5, 3, 13, 14 ]
+  DATE_RE: '^\d{4}-\d{2}-\d{2}$'
+  TIME_RE: '^\d{1,2}:\d{2}$'
+  WPROC_SOURCE: { title: 新燕园班车预约, url: 'https://wproc.pku.edu.cn/v2/reserve/hallView?id=1' }
+functions:
+  # Answers are { e: 0, m, d }; e != 0 is an error with the message m (also e = 2: needs a second factor).
+  wprocErr: "(r) => r.status == 401 ? '班车预约登录已失效，请重新登录校园账号' : r.status >= 400 ? '班车预约返回 HTTP ' + r.status : json(r.text, null) == null ? '班车预约返回了无法识别的内容' : num(json(r.text, null).e, 0) != 0 ? '班车预约：' + (json(r.text, null).m || '请求失败') : null"
+  wprocData: "(r) => json(r.text).d"
+  # A calendar day text read back as itself (rejects 2026-02-30).
+  validDay: "(s) => test(s, DATE_RE) && formatDate(date(s), 'YYYY-MM-DD') == s"
+  # The seat grid of one route: d['7'] is a list of cells { time_id, date, yaxis: 'HH:mm', row: { total, margin } }.
+  cellsOf: "(d, id) => d?.[str(id)] ?? []"
+  # A departure the bus has already left today (Beijing time) can't be booked.
+  departed: "(cell, nowMs) => cell.date == formatDate(nowMs, 'YYYY-MM-DD') && minutesOf(cell.yaxis) <= minutesOf(nowMs)"
+  departure: |
+    (cell, id, nowMs) => ({
+      resourceId: id,
+      route: ROUTES[str(id)],
+      date: cell.date,
+      time: cell.yaxis,
+      timeId: cell.time_id,
+      seats: num(cell.row.margin, 0),
+      total: num(cell.row.total, 0),
+      departed: departed(cell, nowMs),
+      bookable: num(cell.row.margin, 0) > 0 && !departed(cell, nowMs)
+    })

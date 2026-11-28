@@ -1,0 +1,16 @@
+# Both main directions, today, at 06:00: 07:00 has 895 seats, 10:10 does not run, 17:30 is full.
+tool: seats
+now: 2026-11-28 06:00
+responses:
+  - { match: 'resource_id=7&start_time=2026-11-28&end_time=2026-11-28', campus: wproc, file: margin-7.json }
+  - { match: 'resource_id=4&start_time=2026-11-28&end_time=2026-11-28', campus: wproc, file: margin-4.json }
+input: {}
+expect:
+  from: 2026-11-28
+  to: 2026-11-28
+  departures:
+    - { resourceId: 7, route: 燕园校区→新燕园校区, date: 2026-11-28, time: '07:00', timeId: 39, seats: 895, total: 900, departed: false, bookable: true }
+    - { resourceId: 7, route: 燕园校区→新燕园校区, date: 2026-11-28, time: '17:30', timeId: 41, seats: 0, total: 900, departed: false, bookable: false }
+    - { resourceId: 4, route: 新燕园校区→燕园校区, date: 2026-11-28, time: '18:00', timeId: 50, seats: 300, total: 900, departed: false, bookable: true }
+  note: 座位数是预约系统此刻的余量；预约用 shuttle__book
+  source: { title: 新燕园班车预约, url: 'https://wproc.pku.edu.cn/v2/reserve/hallView?id=1' }

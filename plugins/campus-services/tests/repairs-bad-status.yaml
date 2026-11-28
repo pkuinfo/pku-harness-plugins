@@ -1,0 +1,5 @@
+# A status filter is a plain word; anything that could carry a query is refused.
+tool: repairs
+input: { status: 'all&personId=1' }
+responses: []
+expectError: invalid_format

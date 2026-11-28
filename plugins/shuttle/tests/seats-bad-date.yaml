@@ -1,0 +1,4 @@
+tool: seats
+input: { date: 2026-02-30 }
+responses: []
+expectError: YYYY-MM-DD

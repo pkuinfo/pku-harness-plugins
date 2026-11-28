@@ -1,0 +1,14 @@
+# Two days of route 7 at 08:00: the 07:00 bus has left (hidden by upcoming), tomorrow's has 120 seats.
+tool: seats
+now: 2026-11-28 08:00
+input: { routes: [7], days: 2, upcoming: true }
+responses:
+  - { match: 'resource_id=7&start_time=2026-11-28&end_time=2026-11-29', campus: wproc, file: margin-7.json }
+expect:
+  from: 2026-11-28
+  to: 2026-11-29
+  departures:
+    - { resourceId: 7, route: 燕园校区→新燕园校区, date: 2026-11-28, time: '17:30', timeId: 41, seats: 0, total: 900, departed: false, bookable: false }
+    - { resourceId: 7, route: 燕园校区→新燕园校区, date: 2026-11-29, time: '07:00', timeId: 39, seats: 120, total: 900, departed: false, bookable: true }
+  note: 座位数是预约系统此刻的余量；预约用 shuttle__book
+  source: { title: 新燕园班车预约, url: 'https://wproc.pku.edu.cn/v2/reserve/hallView?id=1' }

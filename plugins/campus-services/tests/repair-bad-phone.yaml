@@ -1,0 +1,4 @@
+tool: repair
+input: { phone: 'call me', address: 理科1号楼 304 室, description: 走廊的灯不亮了 }
+responses: []
+expectError: invalid_format

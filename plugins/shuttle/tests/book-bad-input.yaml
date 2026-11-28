@@ -1,0 +1,4 @@
+tool: book
+input: { resourceId: 7, date: 2026-11-29, time: noon }
+responses: []
+expectError: HH:mm

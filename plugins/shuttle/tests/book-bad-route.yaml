@@ -1,0 +1,4 @@
+tool: book
+input: { resourceId: 8, date: 2026-11-29, time: '07:00' }
+responses: []
+expectError: resourceId 只能是

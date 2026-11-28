@@ -1,0 +1,10 @@
+tool: repairs
+input: { status: all }
+responses:
+  - { match: retrPrivateSheets.do, campus: repair, file: sheets-rows.json }
+expect:
+  total: 1
+  requests:
+    - { sheetId: <sheet>, applyContent: 灯坏了, applyAddress: 理科1号楼 304, status: 处理中 }
+  truncated: false
+  source: { title: 我要报修, url: 'https://portal.pku.edu.cn/portal2017/util/portletRedir.do?portletId=repair' }

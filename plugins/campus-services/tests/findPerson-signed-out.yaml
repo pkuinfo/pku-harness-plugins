@@ -1,0 +1,5 @@
+tool: findPerson
+input: { name: 张 }
+responses:
+  - { match: query.do, campus: directory, status: 401, body: '' }
+expectError: 人员查询登录已失效

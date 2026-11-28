@@ -1,0 +1,15 @@
+# The unit is looked up in the unit list first; its id goes into the search.
+tool: findPerson
+input: { unit: 物理学院, category: 博士生 }
+responses:
+  - { match: retrDeptList.do, campus: directory, file: depts.json }
+  - { match: personQuery/query.do, campus: directory, file: query-physics.json }
+expect:
+  total: 319
+  people:
+    - { name: <name>, unit: 物理学院, category: 在职 }
+    - { name: <name2>, unit: 物理学院, category: 博士生 }
+  truncated: true
+  unit: 物理学院
+  note: 学生账号只能看到姓名、单位和类别，看不到联系方式
+  source: { title: 人员查询, url: 'https://portal.pku.edu.cn/portal2017/util/portletRedir.do?portletId=personQuery' }

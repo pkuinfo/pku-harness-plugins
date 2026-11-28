@@ -913,22 +913,55 @@
     {
       "id": "shuttle",
       "name": "校车",
-      "description": "燕园—新燕园通勤班车和快速公交时刻表，算出下一班车。",
+      "description": "燕园—新燕园通勤班车：时刻表、下一班车，以及查余座、预约和取消班车；另有快速公交时刻表。",
       "i18n": {
         "en": {
           "name": "Shuttle bus",
-          "description": "Timetables for the Yanyuan–Xinyanyuan (Changping) commuter shuttle and the Xinyanyuan–Bei’anhe metro express bus, with the next departure worked out for you."
+          "description": "Yanyuan–Xinyanyuan commuter shuttle: timetable, the next departure, and seats left, booking and cancelling; plus the express bus timetable."
         }
       },
       "author": "pkuinfo",
       "source": "https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/shuttle",
       "kind": "builtin",
       "icon": "bus",
-      "requires": [],
-      "scopes": [],
+      "requires": [
+        "campus-session",
+        "campus-network"
+      ],
+      "scopes": [
+        "wproc.pku.edu.cn",
+        "process.pku.edu.cn"
+      ],
       "tags": [
         "campus",
         "transport"
+      ],
+      "verified": true
+    },
+    {
+      "id": "campus-services",
+      "name": "校园服务",
+      "description": "后勤报修（提交报修单、查处理进度）和人员查询（按姓名或单位查在校人员）。",
+      "i18n": {
+        "en": {
+          "name": "Campus services",
+          "description": "Facilities repair requests (file one, follow its progress) and the university people directory (search by name or unit)."
+        }
+      },
+      "author": "pkuinfo",
+      "source": "https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/campus-services",
+      "kind": "builtin",
+      "icon": "house",
+      "requires": [
+        "campus-session"
+      ],
+      "scopes": [
+        "wxsp.pku.edu.cn",
+        "portal.pku.edu.cn"
+      ],
+      "tags": [
+        "official",
+        "campus"
       ],
       "verified": true
     },

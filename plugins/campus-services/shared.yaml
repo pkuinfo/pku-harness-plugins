@@ -1,0 +1,13 @@
+# 校园服务: 我要报修 (wxsp.pku.edu.cn/bxsp2020, campus service `repair`) and 人员查询
+# (portal.pku.edu.cn/publicQuery, campus service `directory`); pkucli docs/portal-services-api.md §5, §6.
+constants:
+  PERSON_TYPES: [ 在职, 离退, 博士后, 劳动合同制, 本专科学生, 硕士生, 博士生 ]
+  REPAIR_SOURCE: { title: 我要报修, url: 'https://portal.pku.edu.cn/portal2017/util/portletRedir.do?portletId=repair' }
+  DIRECTORY_SOURCE: { title: 人员查询, url: 'https://portal.pku.edu.cn/portal2017/util/portletRedir.do?portletId=personQuery' }
+  PHONE_RE: '^\+?[0-9][0-9 -]{4,18}$'
+functions:
+  # Repair answers { success, results, rows } (msg on failure).
+  repairErr: "(r) => r.status == 401 ? '报修系统登录已失效，请重新登录校园账号' : r.status >= 400 ? '报修系统返回 HTTP ' + r.status : json(r.text, null) == null ? '报修系统返回了无法识别的内容' : json(r.text, null).success != true ? '报修系统：' + (json(r.text, null).msg || json(r.text, null).message || '请求失败') : null"
+  dirErr: "(r) => r.status == 401 ? '人员查询登录已失效，请重新登录校园账号' : r.status >= 400 ? '人员查询返回 HTTP ' + r.status : json(r.text, null) == null ? '人员查询返回了无法识别的内容' : json(r.text, null).success != true ? '人员查询：' + (json(r.text, null).msg || '查询失败') : null"
+  # The unit the user meant: exact name, then abbreviation, then a name that contains the text.
+  pickDept: "(rows, q) => rows.find(r => r.name == q) ?? rows.find(r => q != '' && r.jc == q) ?? rows.find(r => indexOf(r.name, q) >= 0)"

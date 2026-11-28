@@ -1,0 +1,9 @@
+tool: cancel
+input: { appointmentId: '4711', dataIds: ['9001'] }
+responses:
+  - { match: /site/reservation/single-time-cancel, campus: wproc, body: { e: 0, m: 操作成功 } }
+expect:
+  cancelled: true
+  appointmentId: '4711'
+  slots: 1
+  source: { title: 新燕园班车预约, url: 'https://wproc.pku.edu.cn/v2/reserve/hallView?id=1' }

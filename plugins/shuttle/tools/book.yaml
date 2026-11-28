@@ -1,0 +1,78 @@
+# POST /site/reservation/launch (form), mirrored from the wproc page's chunk-181af70a (the launch
+# button handler, `$appFetch({ url: 'reservationLaunch', method: 'post', data: … })`), single-slot branch:
+#   o = { resource_id, code: yzmValue, remarks: lyValue, deduct_num: rsValue, data: JSON.stringify(n) }
+#   n = [{ date: cell.date, period: cell.time_id, sub_resource_id: cell.sub_resource_id || 0 }]
+#   data: { ...o, position_data: verifyInfo.param }
+# The page sends it through chunk-common 6128 `$appFetch`: form-urlencoded (qs.stringify), so an
+# empty value goes out as `key=` and an undefined one (deduct_num, not a team booking) is left out.
+# Shuttle routes have is_verify 0 / show_reason 0 / is_group 0 (§3.3): no code, remarks or deduct_num.
+# The page allows one launch per 5 s; the adapter keeps that gap.
+title: 预约班车
+summary: 预约一班校车（走预约系统，免费）
+description: >-
+  Book one shuttle departure for the signed-in user: resourceId (see seats), date YYYY-MM-DD, time HH:mm. Checks the seat grid first (the departure must exist, have seats and not have left). This really books; only call it after the user confirmed route, date and time. Cancel with `cancel`. Answers e = 2 when the system wants an extra verification step the app can't do.
+effect: write
+input:
+  resourceId: { type: integer, description: 'route, e.g. 7 燕园→新燕园, 4 新燕园→燕园' }
+  date: { type: string, description: 'YYYY-MM-DD' }
+  time: { type: string, description: 'departure HH:mm, e.g. 07:00' }
+steps:
+  - check: ROUTE_IDS.includes(input.resourceId)
+    error: "resourceId 只能是 ${ROUTE_IDS.join(', ')}"
+  - check: validDay(trim(input.date))
+    error: date 要写成 YYYY-MM-DD
+  - check: test(trim(input.time), TIME_RE)
+    error: time 要写成 HH:mm
+  - let: day
+    value: trim(input.date)
+  - let: at
+    value: "padStart(trim(input.time), 5, '0')"
+  - let: grid
+    request:
+      campus: wproc
+      url: /site/reservation/resource-info-margin
+      query: { resource_id: '${input.resourceId}', start_time: '${day}', end_time: '${day}' }
+    as: response
+  - check: wprocErr(grid) == null
+    error: ${wprocErr(grid)}
+  - let: cell
+    value: "cellsOf(wprocData(grid), input.resourceId).find(c => c.date == day && padStart(c.yaxis, 5, '0') == at && num(c.row.total, 0) > 0)"
+  - check: cell != null
+    error: "${ROUTES[str(input.resourceId)]} ${day} ${at} 没有这班车"
+  - check: "!departed(cell, now)"
+    error: "${day} ${at} 的车已经发出"
+  - check: num(cell.row.margin, 0) > 0
+    error: "${day} ${at} 已约满"
+  - let: res
+    request:
+      campus: wproc
+      url: /site/reservation/launch
+      method: POST
+      form:
+        resource_id: '${input.resourceId}'
+        code: ''
+        remarks: ''
+        # JSON.stringify of the page's array, key order date, period, sub_resource_id.
+        data: '[{"date":"${cell.date}","period":${cell.time_id},"sub_resource_id":0}]'
+        position_data: ''
+    as: response
+  - let: body
+    value: "json(res.text, null)"
+  - check: "res.status < 400 && body != null"
+    error: 班车预约没有给出明确结果，请用 shuttle__myBookings 看看是否已经预约上
+  - check: "num(body.e, 0) != 2"
+    error: 班车预约需要额外验证（手机令牌/验证码），请到办事大厅网页完成预约
+  - check: "num(body.e, 0) == 0"
+    error: "班车预约：${body.m || '预约失败'}"
+  - check: "body.d?.jump_list != 1"
+    error: 您选择的资源中包含未完成申请的预约，请先在办事大厅完成或取消后再预约
+return: |
+  {
+    booked: true,
+    appointmentId: body.d?.appointment_id,
+    route: ROUTES[str(input.resourceId)],
+    date: cell.date,
+    time: cell.yaxis,
+    note: '乘车时在班车预约系统扫码签到；5 次未签到将不能预约',
+    source: WPROC_SOURCE
+  }

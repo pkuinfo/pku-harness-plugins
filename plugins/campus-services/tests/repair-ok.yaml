@@ -1,0 +1,10 @@
+tool: repair
+input: { phone: '13800000000', address: 理科1号楼 304 室, description: 走廊的灯不亮了 }
+responses:
+  - { match: /bxsp2020/ctrl/sheet/submitPersonalApply.do, campus: repair, body: { success: true } }
+expect:
+  submitted: true
+  address: 理科1号楼 304 室
+  description: 走廊的灯不亮了
+  next: 用「我的报修」查看处理进度
+  source: { title: 我要报修, url: 'https://portal.pku.edu.cn/portal2017/util/portletRedir.do?portletId=repair' }

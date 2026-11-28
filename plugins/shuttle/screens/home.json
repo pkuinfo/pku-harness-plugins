@@ -1,0 +1,40 @@
+{
+  "title": "校车",
+  "description": "今天两个方向还剩的座位，我的班车预约，一键让 AI 帮你预约或取消。",
+  "bindings": {
+    "/xin": { "tool": "seats", "args": { "routes": [7], "upcoming": true }, "ttlMinutes": 2 },
+    "/yan": { "tool": "seats", "args": { "routes": [4], "upcoming": true }, "ttlMinutes": 2 },
+    "/mine": { "tool": "myBookings", "args": { "limit": 10 }, "ttlMinutes": 2 }
+  },
+  "strings": {
+    "zh-Hans": {
+      "toXin": "燕园 → 新燕园", "toYan": "新燕园 → 燕园", "seats": "余 ", "of": " / ", "left": " 座", "none": "今天没有可约的班次",
+      "mine": "我的预约", "mineCount": "共 ", "mineCount2": " 条预约", "ask": "帮我预约一班车", "askPrompt": "帮我订一班校车：先问我路线、日期和时间，确认后再预约", "cancel": "取消预约", "cancelPrompt": "看看我的班车预约，帮我取消其中一个（取消前先和我确认是哪一个）",
+      "note": "首次登录要在校园网内；乘车时扫码签到，5 次未签到将不能预约"
+    },
+    "en": {
+      "toXin": "Yanyuan → Xinyanyuan", "toYan": "Xinyanyuan → Yanyuan", "seats": "", "of": " / ", "left": " seats left", "none": "No bookable departures today",
+      "mine": "My bookings", "mineCount": "", "mineCount2": " bookings", "ask": "Book a shuttle for me", "askPrompt": "Book a shuttle for me: ask me for the route, date and time, and confirm before booking", "cancel": "Cancel a booking", "cancelPrompt": "Show my shuttle bookings and cancel one for me (confirm which one before cancelling)",
+      "note": "The first sign-in needs the campus network; scan the code on the bus to check in, 5 missed check-ins block booking"
+    }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "lg" }, "children": ["xinCard", "yanCard", "mineCard", "ask", "cancel", "note"] },
+      "xinCard": { "type": "Card", "props": { "title": { "$state": "/t/toXin" }, "subtitle": null }, "children": ["xinList", "xinNone"] },
+      "xinList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/xin/departures", "key": "timeId" }, "children": ["xinRow"] },
+      "xinRow": { "type": "ListItem", "props": { "title": { "$item": "time" }, "subtitle": { "$template": "${/t/seats}${seats}${/t/of}${total}" }, "value": { "$template": "${seats}${/t/left}" }, "icon": "clock" } },
+      "xinNone": { "type": "Text", "props": { "text": { "$state": "/t/none" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/xin/departures/0", "eq": null } },
+      "yanCard": { "type": "Card", "props": { "title": { "$state": "/t/toYan" }, "subtitle": null }, "children": ["yanList", "yanNone"] },
+      "yanList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/yan/departures", "key": "timeId" }, "children": ["yanRow"] },
+      "yanRow": { "type": "ListItem", "props": { "title": { "$item": "time" }, "subtitle": { "$template": "${/t/seats}${seats}${/t/of}${total}" }, "value": { "$template": "${seats}${/t/left}" }, "icon": "clock" } },
+      "yanNone": { "type": "Text", "props": { "text": { "$state": "/t/none" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/yan/departures/0", "eq": null } },
+      "mineCard": { "type": "Card", "props": { "title": { "$state": "/t/mine" }, "subtitle": null }, "children": ["mineCount"] },
+      "mineCount": { "type": "Text", "props": { "text": { "$template": "${/t/mineCount}${/mine/total}${/t/mineCount2}" }, "tone": "default", "size": "body" } },
+      "ask": { "type": "Button", "props": { "label": { "$state": "/t/ask" }, "variant": "primary" }, "on": { "press": { "action": "ask", "params": { "text": { "$state": "/t/askPrompt" } } } } },
+      "cancel": { "type": "Button", "props": { "label": { "$state": "/t/cancel" }, "variant": "secondary" }, "on": { "press": { "action": "ask", "params": { "text": { "$state": "/t/cancelPrompt" } } } } },
+      "note": { "type": "Text", "props": { "text": { "$state": "/t/note" }, "tone": "muted", "size": "small" } }
+    }
+  }
+}

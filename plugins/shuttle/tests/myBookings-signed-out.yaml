@@ -1,0 +1,4 @@
+tool: myBookings
+responses:
+  - { match: my-list-time, campus: wproc, status: 401, body: '' }
+expectError: 班车预约登录已失效

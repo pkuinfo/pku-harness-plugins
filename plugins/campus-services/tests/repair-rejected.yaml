@@ -1,0 +1,5 @@
+tool: repair
+input: { phone: '13800000000', address: 理科1号楼 304 室, description: 走廊的灯不亮了 }
+responses:
+  - { match: submitPersonalApply.do, campus: repair, body: { success: false, msg: 手机号格式不正确 } }
+expectError: 报修系统：手机号格式不正确

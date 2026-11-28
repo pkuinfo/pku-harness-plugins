@@ -1,0 +1,5 @@
+tool: findPerson
+input: { unit: 不存在学院 }
+responses:
+  - { match: retrDeptList.do, campus: directory, file: depts.json }
+expectError: 没有找到叫「不存在学院」的单位

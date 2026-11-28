@@ -1,0 +1,21 @@
+# GET /site/reservation/my-list-time?p=1&page_size=…&status=&sort_time=true&sort=&date_sta=&date_end=
+# (portal-services-api.md §3.2). Only the user's own bookings come back: the service scopes it to the session.
+title: 我的班车预约
+summary: 我已预约的班车
+description: >-
+  The user's own shuttle bookings, newest first, as the booking system returns them. Each row has `id` (the appointmentId `cancel` needs) and `hall_appointment_data_id`, or a `period_list` of slots each with its own `data_id` (cancel one slot with that id). Use before cancelling.
+effect: read
+input:
+  limit: { type: integer, min: 1, max: 30, optional: true, description: 'default 10' }
+steps:
+  - let: res
+    request:
+      campus: wproc
+      url: /site/reservation/my-list-time
+      query: { p: '1', page_size: '${input.limit ?? 10}', status: '', sort_time: 'true', sort: '', date_sta: '', date_end: '' }
+    as: response
+  - check: wprocErr(res) == null
+    error: ${wprocErr(res)}
+  - let: d
+    value: wprocData(res)
+return: "{ total: num(d?.total, 0), bookings: d?.data ?? [], source: WPROC_SOURCE }"

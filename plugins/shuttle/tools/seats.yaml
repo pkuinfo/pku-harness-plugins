@@ -1,0 +1,45 @@
+# GET /site/reservation/resource-info-margin?resource_id=&start_time=&end_time= (portal-services-api.md §3.2):
+# the seat grid d[<resourceId>] = cells { time_id, date, yaxis (departure), row: { total, margin } }.
+title: 班车余座
+summary: 班车预约系统里每班车还剩多少座位
+description: >-
+  Seats left on the Yanyuan–Xinyanyuan commuter shuttle, per departure, from the booking system (campus network needed to sign in). Routes (resourceId): 7 燕园→新燕园 (default), 4 新燕园→燕园 (default), 6 燕园→新燕园→200号, 2 200号→新燕园→燕园, 5 燕园→肖家河→西二旗→新燕园→200号, 3 200号→新燕园→西二旗→肖家河→燕园, 13 新燕园→200号, 14 200号→新燕园. Default: today, both main directions. Bookable up to 7 days ahead. Each departure has a timeId; `book` takes resourceId + date + time. Departures with total 0 do not run.
+effect: read
+dayScoped: true
+input:
+  routes: { type: array, optional: true, max: 8, description: 'resourceIds, default [7, 4]' }
+  date: { type: string, optional: true, description: 'YYYY-MM-DD (Beijing), default today' }
+  days: { type: integer, min: 1, max: 7, optional: true, description: 'consecutive days from date, default 1' }
+  upcoming: { type: boolean, optional: true, description: 'leave out departures that have already left today' }
+steps:
+  - let: ids
+    value: "input.routes ?? [7, 4]"
+  - check: ids.every(i => ROUTE_IDS.includes(i))
+    error: "routes 只能是 ${ROUTE_IDS.join(', ')}"
+  - let: start
+    value: "input.date ?? formatDate(now, 'YYYY-MM-DD')"
+  - check: validDay(start)
+    error: date 要写成 YYYY-MM-DD
+  - let: last
+    value: "formatDate(addDays(date(start), (input.days ?? 1) - 1), 'YYYY-MM-DD')"
+  - let: perRoute
+    each: ids
+    concurrency: 2
+    steps:
+      - let: res
+        request:
+          campus: wproc
+          url: /site/reservation/resource-info-margin
+          query: { resource_id: '${item}', start_time: '${start}', end_time: '${last}' }
+        as: response
+      - check: wprocErr(res) == null
+        error: ${wprocErr(res)}
+      - return: "cellsOf(wprocData(res), item).filter(c => c.date >= start && c.date <= last && num(c.row.total, 0) > 0).map(c => departure(c, item, now))"
+return: |
+  {
+    from: start,
+    to: last,
+    departures: sortBy(flat(perRoute).filter(d => !input.upcoming || !d.departed), (d) => d.date + ' ' + padStart(d.time, 5, '0') + ' ' + padStart(str(d.resourceId), 2, '0')),
+    note: '座位数是预约系统此刻的余量；预约用 shuttle__book',
+    source: WPROC_SOURCE
+  }
