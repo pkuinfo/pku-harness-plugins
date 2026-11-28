@@ -531,11 +531,11 @@
     {
       "id": "sports",
       "name": "体育场馆",
-      "description": "智慧场馆：羽毛球、篮球、乒乓球、网球、游泳等场地的余量，场馆实时人数，我的预约和场馆通知。",
+      "description": "智慧场馆：羽毛球、篮球、乒乓球、网球、游泳等场地的余量和预约（验证码你自己点），场馆实时人数，我的预约和场馆通知。",
       "i18n": {
         "en": {
           "name": "Sports venues",
-          "description": "Smart venues: free courts for badminton, basketball, table tennis, tennis, swimming and more, live venue crowds, my bookings and venue notices."
+          "description": "Smart venues: free courts and booking (you solve the captcha) for badminton, basketball, table tennis, tennis, swimming and more, live venue crowds, my bookings and venue notices."
         }
       },
       "author": "pkuinfo",

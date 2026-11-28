@@ -1,0 +1,36 @@
+{
+ "code": 200,
+ "data": {
+  "repCode": "0000",
+  "repMsg": null,
+  "repData": {
+   "captchaId": null,
+   "projectCode": null,
+   "captchaType": null,
+   "captchaOriginalPath": null,
+   "captchaFontType": null,
+   "captchaFontSize": null,
+   "secretKey": "FASjBGKhkaYRs3Yw",
+   "originalImageBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+   "point": null,
+   "jigsawImageBase64": null,
+   "wordList": [
+    "旁",
+    "直",
+    "题"
+   ],
+   "pointList": null,
+   "pointJson": null,
+   "token": "6dc2a7164f744bb6ae95c34ae165d07d",
+   "result": false,
+   "captchaVerification": null,
+   "clientUid": null,
+   "ts": null,
+   "browserInfo": null,
+   "lan": null
+  },
+  "success": true
+ },
+ "message": "OK",
+ "messageEn": null
+}

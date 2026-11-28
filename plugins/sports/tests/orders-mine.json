@@ -1,0 +1,15 @@
+{
+ "code": 200,
+ "message": "OK",
+ "data": {
+  "content": [
+   { "id": 902, "tradeNo": "T2026112900002", "venueName": "邱德拔体育馆", "siteName": "羽毛球场", "campusName": "本部", "reservationStartDate": "2026-11-29 08:00:00", "reservationEndDate": "2026-11-29 09:00:00", "reservationDateDetail": "2026-11-29 08:00-09:00", "orderDetailList": [{ "spaceName": "1号" }], "amountFee": 20, "payStatus": 1, "orderStatus": 1, "payType": null, "couponUseId": null, "expireTime": "2026-11-28 18:40:00", "orderType": 1 },
+   { "id": 880, "tradeNo": "T2026112500007", "venueName": "五四体育中心", "siteName": "羽毛球馆", "campusName": "本部", "reservationStartDate": "2026-11-26 19:00:00", "reservationEndDate": "2026-11-26 20:00:00", "orderDetailList": [{ "spaceName": "3号" }, { "spaceName": "3号" }], "amountFee": 20, "payStatus": 2, "orderStatus": 1, "payType": 1, "couponUseId": null, "expireTime": null, "orderType": 1 },
+   { "id": 870, "tradeNo": "T2026112000003", "venueName": "邱德拔体育馆", "siteName": "羽毛球场", "reservationStartDate": "2026-11-21 08:00:00", "reservationEndDate": "2026-11-21 09:00:00", "orderDetailList": [{ "venueSpaceName": "2号" }], "amountFee": 0, "payStatus": 2, "orderStatus": "2", "payType": null, "couponUseId": null, "orderType": 1 }
+  ],
+  "totalElements": 3,
+  "totalPages": 1,
+  "size": 20,
+  "number": 0
+ }
+}

@@ -1,0 +1,46 @@
+# The first taps miss: a new picture, the second taps pass, and the second captcha's answer is submitted.
+tool: book
+now: 2026-11-28 18:30
+input: { siteId: 60, date: 2026-11-29, court: 1号, time: '08:00' }
+captcha:
+  - { pointJson: MISS, captchaVerification: MISS-V }
+  - { pointJson: HIT, captchaVerification: HIT-V }
+responses:
+  - match: /api/reservation/day/info
+    campus: epe
+    file: book-dayinfo-free.json
+  - match: /api/captcha/get
+    campus: epe
+    file: captcha-get.json
+  - match: /api/captcha/check
+    campus: epe
+    body: { code: 200, message: OK, data: { repCode: '6111', repMsg: 验证失败 } }
+  - match: /api/captcha/get
+    campus: epe
+    body: { code: 200, message: OK, data: { repCode: '0000', repData: { originalImageBase64: iVBORw0KGgo=, wordList: [春, 夏, 秋], token: second-token, secretKey: aaaaBBBBccccDDDD } } }
+  - match: /api/captcha/check
+    campus: epe
+    body: { code: 200, message: OK, data: { repCode: '0000' } }
+  - match: /api/reservation/order/submit
+    campus: epe
+    body: { code: 200, message: OK, data: { tradeNo: T3, id: 903 } }
+  - match: /api/venue/finances/order/detail
+    campus: epe
+    body: { code: 200, message: OK, data: { payFee: 0 } }
+  - match: /api/venue/finances/order/pay
+    campus: epe
+    body: { code: 200, message: OK, data: {} }
+expect:
+  booked: true
+  paid: true
+  orderId: 903
+  tradeNo: T3
+  venue: 邱德拔体育馆
+  site: 羽毛球场
+  courts: [1号]
+  when: 2026-11-29 08:00–09:00
+  fee: 0
+  payUrl: null
+  payBy: null
+  message: 约好了：邱德拔体育馆 · 羽毛球场 · 1号 08:00–09:00，2026-11-29。入场码在「我的预约」里
+  source: { title: 智慧场馆, url: 'https://epe.pku.edu.cn/venue/home' }

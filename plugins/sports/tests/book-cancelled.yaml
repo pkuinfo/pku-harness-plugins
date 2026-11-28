@@ -1,0 +1,13 @@
+# The user closes the captcha: nothing is checked or submitted.
+tool: book
+now: 2026-11-28 18:30
+input: { siteId: 60, date: 2026-11-29, court: 1号, time: '08:00' }
+captcha: [null]
+responses:
+  - match: /api/reservation/day/info
+    campus: epe
+    file: book-dayinfo-free.json
+  - match: /api/captcha/get
+    campus: epe
+    file: captcha-get.json
+expect: { booked: false, cancelled: true, message: 已取消，没有预约 }

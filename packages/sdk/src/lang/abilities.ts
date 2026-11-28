@@ -27,6 +27,8 @@ export type AbilityDef = {
   description: string;
   /** Only a userOnly tool (a tap on a screen) may use it, never the agent. */
   userOnly?: boolean;
+  /** It waits for the user (a picker, a captcha): that time doesn't count against the run's limit. */
+  waitsForUser?: boolean;
   run: (args: Record<string, unknown>, env: AbilityEnv) => Promise<unknown>;
 };
 
@@ -91,6 +93,31 @@ async function treeholeSendCode(args: Record<string, unknown>, env: AbilityEnv) 
   return { sent: true, message: r.success ? '验证码已发送到绑定手机' : `之前的验证码还有效（${r.message}）` };
 }
 
+// ---------------------------------------------------------------- click captcha
+
+/**
+ * AJ-Captcha clickWord (../captcha.ts): the host shows the picture, the user taps the words, the
+ * host returns the encrypted answer. Arguments are checked here so every host gets clean input.
+ */
+async function clickWord(args: Record<string, unknown>, env: AbilityEnv) {
+  const svc = env.services.captcha;
+  if (!svc) throw new Error('this host can’t show a captcha (only the app can)');
+  const image = typeof args.image === 'string' ? args.image.replace(/^data:[^,]*,/, '').trim() : '';
+  if (!image) throw new Error('captcha.clickWord needs image (base64)');
+  const words = Array.isArray(args.words) ? args.words.map((w) => (typeof w === 'string' ? w.trim() : '')) : [];
+  if (words.length < 1 || words.length > 6 || words.some((w) => !w || w.length > 4)) throw new Error('captcha.clickWord needs words: 1–6 short strings');
+  const token = typeof args.token === 'string' ? args.token.trim() : '';
+  if (!token) throw new Error('captcha.clickWord needs token');
+  const secretKey = typeof args.secretKey === 'string' ? args.secretKey : '';
+  if (secretKey && ![16, 24, 32].includes(secretKey.length)) throw new Error('captcha.clickWord: secretKey must be 16, 24 or 32 characters');
+  const title = typeof args.title === 'string' && args.title.trim() ? args.title.trim().slice(0, 60) : undefined;
+  const size = args.size as { width?: unknown; height?: unknown } | undefined;
+  const w = Number(size?.width);
+  const h = Number(size?.height);
+  const box = w > 0 && h > 0 && w <= 2000 && h <= 2000 ? { width: w, height: h } : undefined;
+  return svc.clickWord({ image, words, secretKey, token, ...(title ? { title } : {}), ...(box ? { size: box } : {}) });
+}
+
 // ---------------------------------------------------------------- the table
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -123,7 +150,7 @@ export const ABILITIES: Record<string, AbilityDef> = {
   'browser.open': { effect: 'read', description: 'Open an https URL outside the app { url }', run: async (a, e) => e.services.browser.open(str(a.url)) },
   'campusPage.open': { effect: 'read', description: 'Open a campus site signed in { service }', run: async (a, e) => e.services.campus.openSignedIn(str(a.service)) },
   'sms.awaitCode': { effect: 'read', description: 'One-tap SMS code (user allows reading one SMS)', run: async (_a, e) => ({ code: await e.services.sms.awaitCode() }) },
-  'files.pick': { effect: 'read', userOnly: true, description: 'Let the user pick files { types?, multiple? } (userOnly tools)', run: async (a, e) => e.services.files.pick(a as never) },
+  'files.pick': { effect: 'read', userOnly: true, waitsForUser: true, description: 'Let the user pick files { types?, multiple? } (userOnly tools)', run: async (a, e) => e.services.files.pick(a as never) },
   'cloud.call': {
     effect: 'read',
     description: 'Call one of this plugin’s server functions { fn, input } (docs/CLOUD-FUNCTIONS.md)',
@@ -131,6 +158,13 @@ export const ABILITIES: Record<string, AbilityDef> = {
       if (!e.cloud) throw new Error('this plugin has no cloud connection (declare cloud: in PLUGIN.md)');
       return e.cloud.functions.invoke(str(a.fn), a.input ?? {});
     },
+  },
+  'captcha.clickWord': {
+    effect: 'read',
+    userOnly: true,
+    waitsForUser: true,
+    description: 'Show a click-word captcha (AJ-Captcha clickWord) for the user to solve by tapping { image: base64, words, secretKey, token, title?, size? } → { pointJson, captchaVerification } (AES-ECB with secretKey), or null if cancelled (userOnly tools)',
+    run: clickWord,
   },
   'crypto.sha256': { effect: 'read', description: 'SHA-256 hex of text { text }', run: async (a, e) => e.services.crypto.sha256(str(a.text)) },
 };

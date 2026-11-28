@@ -1,0 +1,13 @@
+# Two misses: no submit, and a clear message.
+tool: book
+input: { siteId: 60, date: 2026-11-29, court: 1号, time: '08:00' }
+captcha:
+  - { pointJson: MISS, captchaVerification: MISS-V }
+  - { pointJson: MISS, captchaVerification: MISS-V }
+responses:
+  - { match: /api/reservation/day/info, campus: epe, file: book-dayinfo-free.json }
+  - { match: /api/captcha/get, campus: epe, file: captcha-get.json }
+  - { match: /api/captcha/check, campus: epe, body: { code: 200, data: { repCode: '6111' } } }
+  - { match: /api/captcha/get, campus: epe, file: captcha-get.json }
+  - { match: /api/captcha/check, campus: epe, body: { code: 200, data: { repCode: '6111' } } }
+expectError: 验证码两次都没通过，没有预约。再点一次「预约」重试

@@ -664,3 +664,41 @@ describe('view actions', () => {
     expect((err as PluginDocError).issues.join('\n')).toContain("unknown action 'sendMessage'");
   });
 });
+
+describe('captcha.clickWord', () => {
+  const files = (steps: string, userOnly = true) => ({
+    'PLUGIN.md': md('abilities: [captcha]\ntools:\n  solve: tools/solve.yaml'),
+    'tools/solve.yaml': `title: 验证\ndescription: Solve a captcha.\neffect: read\n${userOnly ? 'userOnly: true\n' : ''}steps:\n${steps}\nreturn: a\n`,
+  });
+  const ask = `  - let: a
+    ability: captcha.clickWord
+    args: "{ image: 'data:image/png;base64,iVBORw0K', words: ['旁', '直', '题'], secretKey: 'FASjBGKhkaYRs3Yw', token: 't0', title: '  场馆  ' }"`;
+
+  test('hands clean arguments to the host and returns its answer', async () => {
+    const seen: unknown[] = [];
+    const d = await doc(files(ask));
+    const r = replayEnv(d, [], { services: { captcha: { clickWord: async (q: unknown) => (seen.push(q), { pointJson: 'P', captchaVerification: 'V' }) } } as never });
+    expect(await runTool(r.env, 'solve', {})).toEqual({ pointJson: 'P', captchaVerification: 'V' });
+    expect(seen).toEqual([{ image: 'iVBORw0K', words: ['旁', '直', '题'], secretKey: 'FASjBGKhkaYRs3Yw', token: 't0', title: '场馆' }]);
+  });
+
+  test('null when the user cancels; clear errors without a host or with bad input', async () => {
+    const d = await doc(files(ask));
+    expect(await runTool(replayEnv(d, [], { services: { captcha: { clickWord: async () => null } } as never }).env, 'solve', {})).toBeNull();
+    await expect(runTool(replayEnv(d, []).env, 'solve', {})).rejects.toThrow('can’t show a captcha');
+    const bad = await doc(files("  - let: a\n    ability: captcha.clickWord\n    args: \"{ image: 'x', words: [], token: 't' }\""));
+    await expect(runTool(replayEnv(bad, [], { services: { captcha: { clickWord: async () => null } } as never }).env, 'solve', {})).rejects.toThrow('words');
+  });
+
+  test('only a userOnly tool (a tap) may show one', async () => {
+    const err = await doc(files(ask, false)).then(() => '', (e: Error) => e.message);
+    expect(err).toContain('needs userOnly');
+  });
+
+  test('time the user spends tapping does not count against the run limit', async () => {
+    const d = await doc(files(`${ask}\n  - let: b\n    value: 1`));
+    const slow = { captcha: { clickWord: () => new Promise((res) => setTimeout(() => res({ pointJson: 'P', captchaVerification: 'V' }), 1200)) } };
+    const { env } = replayEnv(d, [], { services: slow as never });
+    expect(await runTool({ ...env, limits: { wallMs: 500 } }, 'solve', {})).toEqual({ pointJson: 'P', captchaVerification: 'V' });
+  });
+});

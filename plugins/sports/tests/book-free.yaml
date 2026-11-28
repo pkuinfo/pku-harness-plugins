@@ -1,0 +1,41 @@
+# A free court: day/info → captcha (the user's taps, stubbed) → check → submit → detail (fee 0) →
+# pay with no payType confirms it. The request bodies are checked in ../../sports-booking.test.ts.
+tool: book
+now: 2026-11-28 18:30
+kv: { 'doc:captchaClientUid': { v: point-11111111-2222-4333-8444-555555555555 } }
+input: { siteId: 60, date: 2026-11-29, court: 1号, time: '08:00' }
+captcha:
+  - { pointJson: CIPHER-POINTS, captchaVerification: CIPHER-VERIFY }
+responses:
+  - match: /api/reservation/day/info?venueSiteId=60&searchDate=2026-11-29&hasReserveInfo=1
+    campus: epe
+    file: book-dayinfo-free.json
+  - match: /api/captcha/get?captchaType=clickWord&clientUid=point-11111111-2222-4333-8444-555555555555
+    campus: epe
+    file: captcha-get.json
+  - match: /api/captcha/check
+    campus: epe
+    body: { code: 200, message: OK, data: { repCode: '0000', repMsg: null, repData: null, success: true } }
+  - match: /api/reservation/order/submit
+    campus: epe
+    body: { code: 200, message: OK, data: { tradeNo: T2026112900001, id: 901, reservationStartDate: '2026-11-29 08:00', reservationEndDate: '2026-11-29 09:00' } }
+  - match: /api/venue/finances/order/detail?venueTradeNo=T2026112900001
+    campus: epe
+    body: { code: 200, message: OK, data: { payFee: 0, remainSecond: 900, orderStatus: 1, payStatus: 1 } }
+  - match: /api/venue/finances/order/pay
+    campus: epe
+    body: { code: 200, message: OK, data: {} }
+expect:
+  booked: true
+  paid: true
+  orderId: 901
+  tradeNo: T2026112900001
+  venue: 邱德拔体育馆
+  site: 羽毛球场
+  courts: [1号]
+  when: 2026-11-29 08:00–09:00
+  fee: 0
+  payUrl: null
+  payBy: '18:45'
+  message: 约好了：邱德拔体育馆 · 羽毛球场 · 1号 08:00–09:00，2026-11-29。入场码在「我的预约」里
+  source: { title: 智慧场馆, url: 'https://epe.pku.edu.cn/venue/home' }

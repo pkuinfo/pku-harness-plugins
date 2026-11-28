@@ -1,7 +1,8 @@
-# GET /api/orders/mine?page=0&size=20: the user's bookings (预约记录).
+# GET /api/orders/mine?page=0&size=20: the user's bookings (预约记录), a Spring page { content: [Order] }.
+# Fields as the site's 我的预约 page (chunk-276e65d0) renders them; see shared.yaml orderRow.
 title: 我的预约
 summary: 我在智慧场馆的预约记录
-description: "The user's venue bookings, newest first (site, court, date and time, payment and order status)."
+description: "The user's venue bookings, newest first: orderId (for sports__cancel), venue, site, courts, when, fee, payStatus (未支付/已支付/退款中/已退款/退款失败), status (正常/已取消/占用), payBy (unpaid orders expire then) and cancellable."
 effect: read
 steps:
   - let: res
@@ -13,4 +14,4 @@ steps:
     value: dataOf(res)
   - let: rows
     value: "isList(d) ? d : d?.content ?? d?.list ?? d?.records ?? []"
-return: "{ total: d?.totalElements ?? d?.total ?? rows.length, orders: rows, source: SOURCE }"
+return: "{ total: d?.totalElements ?? d?.total ?? rows.length, orders: map(rows, orderRow), source: SOURCE }"

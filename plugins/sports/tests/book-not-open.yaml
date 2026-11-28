@@ -1,0 +1,6 @@
+# A day that hasn't opened yet.
+tool: book
+input: { siteId: 60, date: 2026-12-02, court: 1号, time: '08:00' }
+responses:
+  - { match: /api/reservation/day/info, campus: epe, file: book-dayinfo-free.json }
+expectError: 2026-12-02 现在约不了（可约：2026-11-29；新的一天 12:00 放号）

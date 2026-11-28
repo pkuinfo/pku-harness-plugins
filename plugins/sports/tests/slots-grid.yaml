@@ -5,15 +5,17 @@ responses:
     campus: epe
     file: dayinfo.json
 expect:
+  siteId: 60
   venue: 邱德拔体育馆
   site: 羽毛球场
   date: 2026-11-28
   bookableDates: [2026-11-28, 2026-11-29, 2026-11-30, 2026-12-01]
   advanceDays: 4
   opensAt: '12:00'
+  paid: false
   free:
-    - { time: 19:00–20:00, courts: [12号] }
-    - { time: 21:00–22:00, courts: [12号] }
+    - { time: 19:00–20:00, courts: [12号], court: 12号, fee: 0 }
+    - { time: 21:00–22:00, courts: [12号], court: 12号, fee: 0 }
   grid:
     - court: 11号
       slots: [{ time: 19:00–20:00, status: 已约满 }, { time: 20:00–21:00, status: 已约满 }, { time: 21:00–22:00, status: 已约满 }]

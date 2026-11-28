@@ -28,7 +28,7 @@ const relPathSchema = z
   .refine((p) => !/^[a-z]+:|^\/|(^|\/)\.\.(\/|$)|\\/.test(p), 'a relative path inside the plugin folder');
 
 export const capabilitySchema = z.enum(['network', 'campus-network', 'campus-session', 'notifications', 'background', 'cloud', 'ongoing', 'phone-control']);
-export const abilitySchema = z.enum(['verify', 'otp', 'todos', 'timetable', 'scheduler', 'browser', 'campusPage', 'sms', 'files', 'crypto', 'cloud']);
+export const abilitySchema = z.enum(['verify', 'otp', 'todos', 'timetable', 'scheduler', 'browser', 'campusPage', 'sms', 'files', 'crypto', 'cloud', 'captcha']);
 export type Ability = z.infer<typeof abilitySchema>;
 
 /** An input field of a tool (compiled to zod). */
@@ -234,6 +234,8 @@ export const testSchema = z.object({
   otp: z.string().optional(),
   /** What `files.pick` returns in this test (the user's choice of files). */
   picked: z.array(z.object({ name: z.string(), mime: z.string(), size: z.number().nullable().optional(), uri: z.string() }).strict()).optional(),
+  /** What each `captcha.clickWord` returns in this test, in order (the user's taps; null = cancelled). */
+  captcha: z.array(z.object({ pointJson: z.string(), captchaVerification: z.string() }).strict().nullable()).optional(),
   responses: z
     .array(
       z.object({

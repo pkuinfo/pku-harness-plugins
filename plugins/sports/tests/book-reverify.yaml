@@ -1,0 +1,11 @@
+# Submit answers NETWORK_AUTH (511): the page would show the captcha again; we stop and say so.
+tool: book
+input: { siteId: 60, date: 2026-11-29, court: 1号, time: '08:00' }
+captcha:
+  - { pointJson: P, captchaVerification: V }
+responses:
+  - { match: /api/reservation/day/info, campus: epe, file: book-dayinfo-free.json }
+  - { match: /api/captcha/get, campus: epe, file: captcha-get.json }
+  - { match: /api/captcha/check, campus: epe, body: { code: 200, data: { repCode: '0000' } } }
+  - { match: /api/reservation/order/submit, campus: epe, body: { code: 511, message: 请完成验证 } }
+expectError: 智慧场馆要求重新验证，没有预约。再点一次「预约」重试

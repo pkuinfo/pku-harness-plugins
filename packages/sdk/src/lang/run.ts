@@ -99,7 +99,7 @@ type Run = {
   lim: typeof LIMITS;
   ctx: EvalContext & { now: number };
   /** Counters shared by the whole run, `call`ed tools included (they are not a way around LIMITS). */
-  n: { steps: number; requests: number; inFlight: number };
+  n: { steps: number; requests: number; inFlight: number; /** ms spent waiting for the user (waitsForUser abilities): added to the deadline. */ waited: number };
   deadline: number;
   depth: number;
   effect: ToolEffect;
@@ -118,7 +118,7 @@ function hostAllowed(host: string, allowed: string[] = []) {
 
 function guard(run: Run) {
   if (run.env.signal?.aborted) throw new ToolFailure('cancelled');
-  if (Date.now() > run.deadline) throw new ToolFailure(`the tool took longer than ${run.lim.wallMs / 1000} s`);
+  if (Date.now() > run.deadline + run.n.waited) throw new ToolFailure(`the tool took longer than ${run.lim.wallMs / 1000} s`);
 }
 
 function encodeForm(form: Record<string, unknown>): string {
@@ -532,7 +532,7 @@ async function runStep(run: Run, step: StepDoc, scope: Scope): Promise<unknown> 
     for (let i = 0; i < max; i++) {
       if (i > 0) {
         if (run.env.signal?.aborted) throw new ToolFailure('cancelled');
-        if (Date.now() + every > run.deadline) break;
+        if (Date.now() + every > run.deadline + run.n.waited) break;
         await sleep(every);
       }
       s.set('attempt', i);
@@ -631,6 +631,7 @@ async function runStep(run: Run, step: StepDoc, scope: Scope): Promise<unknown> 
     if (effectRank(ab.effect) > effectRank(run.effect)) throw new ToolFailure(`ability ${id} needs effect '${ab.effect}' or stronger`);
     if (ab.userOnly && !run.userOnly) throw new ToolFailure(`ability ${id} runs only from a userOnly tool (a tap on a screen)`);
     const args = step.args === undefined ? {} : expr(run, step.args, scope);
+    const started = Date.now();
     const out = await ab.run(args as Record<string, unknown>, {
       services: run.env.services,
       kv: run.env.kv,
@@ -638,6 +639,8 @@ async function runStep(run: Run, step: StepDoc, scope: Scope): Promise<unknown> 
       call: (fn, fnArgs) => run.ctx.call(fn, fnArgs),
       cloud: run.env.cloud,
     });
+    // Time spent waiting for the user (a picker, a captcha) doesn't use up the run's time limit.
+    if (ab.waitsForUser) run.n.waited += Date.now() - started;
     if (id === 'files.pick' && Array.isArray(out)) for (const f of out as { uri?: unknown; name?: unknown; mime?: unknown }[]) if (typeof f?.uri === 'string') run.picked.set(f.uri, { name: String(f.name ?? 'file'), mime: String(f.mime ?? '') });
     return out;
   }
@@ -695,7 +698,7 @@ export async function runTool(env: RunEnv, name: string, input: Record<string, u
     now,
     call: (fn, args) => callFn(fn, args, ctx),
   };
-  const run: Run = { env, lim, ctx, n: { steps: 0, requests: 0, inFlight: 0 }, deadline: Date.now() + lim.wallMs, depth: 0, effect: tool.effect, picked: env.picked ?? new Map(), userOnly: !!tool.userOnly };
+  const run: Run = { env, lim, ctx, n: { steps: 0, requests: 0, inFlight: 0, waited: 0 }, deadline: Date.now() + lim.wallMs, depth: 0, effect: tool.effect, picked: env.picked ?? new Map(), userOnly: !!tool.userOnly };
   try {
     const out = plain(await execTool(run, tool, input));
     const size = JSON.stringify(out ?? null).length;

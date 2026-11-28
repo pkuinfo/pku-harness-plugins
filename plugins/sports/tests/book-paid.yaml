@@ -1,0 +1,41 @@
+# A paid court: order/pay with payType 1 (电子校园卡) returns schoolPayUrl, which opens in the browser;
+# the order stays unpaid until the user pays there.
+tool: book
+now: 2026-11-28 18:30
+kv: { 'doc:captchaClientUid': { v: point-11111111-2222-4333-8444-555555555555 } }
+input: { siteId: 60, date: 2026-11-29, slots: [{ court: '1', time: '08:00–09:00' }], buddies: [同伴甲, '2100000002'] }
+captcha:
+  - { pointJson: CIPHER-POINTS, captchaVerification: CIPHER-VERIFY }
+responses:
+  - match: /api/reservation/day/info?venueSiteId=60&searchDate=2026-11-29
+    campus: epe
+    file: book-dayinfo-paid.json
+  - match: /api/captcha/get
+    campus: epe
+    file: captcha-get.json
+  - match: /api/captcha/check
+    campus: epe
+    body: { code: 200, message: OK, data: { repCode: '0000' } }
+  - match: /api/reservation/order/submit
+    campus: epe
+    body: { code: 200, message: OK, data: { tradeNo: T2026112900002, id: 902 } }
+  - match: /api/venue/finances/order/detail?venueTradeNo=T2026112900002
+    campus: epe
+    body: { code: 200, message: OK, data: { payFee: 20, remainSecond: 600, payStatus: 1 } }
+  - match: /api/venue/finances/order/pay
+    campus: epe
+    body: { code: 200, message: OK, data: { schoolPayUrl: 'https://bdcard.pku.edu.cn/pay/cashier?orderNo=X1', payFee: 20 } }
+expect:
+  booked: true
+  paid: false
+  orderId: 902
+  tradeNo: T2026112900002
+  venue: 邱德拔体育馆
+  site: 羽毛球场
+  courts: [1号]
+  when: 2026-11-29 08:00–09:00
+  fee: 20
+  payUrl: 'https://bdcard.pku.edu.cn/pay/cashier?orderNo=X1'
+  payBy: '18:40'
+  message: 已占场，待付款 ¥20：在打开的校园卡支付页里付款，18:40 前没付会自动取消
+  source: { title: 智慧场馆, url: 'https://epe.pku.edu.cn/venue/home' }

@@ -1,0 +1,224 @@
+# Book courts on 智慧场馆 (pkucli docs/portal-services-api.md §1). Every write payload below mirrors
+# the PC booking page's JavaScript (venue bundles: chunk-1114c466 = step one, captcha and submit;
+# chunk-a384c9a6 = pay; chingo.*.js = emitAjax and its form encoding). They were read from the JS
+# only, never sent while writing this plugin; tests/book-*.yaml and ../sports-booking.test.ts replay
+# them. The click captcha is always solved by the user, by tapping in the app (captcha.clickWord).
+title: 预约场地
+summary: 预约选好的场和时段：验证码由你自己点，收费场地在浏览器里付款
+description: "Book courts of one site. Taps only: from the sports screen, or from a confirm card you render with a Button whose on.press is callTool sports.book (never claim a booking before it returns booked: true). The user solves the venue's click captcha in the app; nothing is solved automatically. Input: siteId (sports__sites), date (YYYY-MM-DD, bookable per sports__slots), court + time (e.g. 12号, 19:00) or slots: [{ court, time }], optional buddies (names or 学号 from the user's 常用同伴) and phone. Free sites are confirmed at once; on paid sites the campus payment page opens and the user pays there. Returns booked, orderId, tradeNo, courts, when, fee, payUrl, message; cancelled: true if the user closed the captcha."
+effect: money
+userOnly: true
+limits: { requests: 20, seconds: 120 }
+input:
+  siteId: { type: number }
+  date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+  court: { type: string, optional: true, max: 20 }
+  time: { type: string, optional: true, max: 20 }
+  slots: { type: array, optional: true, min: 1, max: 4, items: { type: object } }
+  buddies: { type: array, optional: true, max: 10, items: { type: string, max: 30, trim: true } }
+  phone: { type: string, optional: true, pattern: '^1\d{10}$' }
+functions:
+  # The JS's own client id for captchas (chunk-1114c466: "point-" + a v4 uuid, kept in localStorage).
+  uuidOf: "(h) => slice(h, 0, 8) + '-' + slice(h, 8, 12) + '-4' + slice(h, 13, 16) + '-8' + slice(h, 17, 20) + '-' + slice(h, 20, 32)"
+  captchaOf: "(r) => epeErr(r) == null && dataOf(r)?.repCode == '0000' && dataOf(r)?.repData?.originalImageBase64 ? dataOf(r).repData : null"
+  captchaErr: "(r) => epeErr(r) ?? '智慧场馆验证码没取到：' + (dataOf(r)?.repMsg || '请稍后再试')"
+  solved: "(r) => epeErr(r) == null && dataOf(r)?.repCode == '0000'"
+steps:
+  # ---- 1. A fresh grid for that day (day/info, hasReserveInfo=1 adds orderParamView) and the picks.
+  - let: wanted
+    value: "input.slots ?? (input.court != null && input.time != null ? [{ court: input.court, time: input.time }] : [])"
+  - check: wanted.length > 0
+    error: 先选场和时段（court + time，或 slots）
+  - let: res
+    request: { campus: epe, url: /api/reservation/day/info, query: { venueSiteId: '${input.siteId}', searchDate: '${input.date}', hasReserveInfo: '1' } }
+    as: response
+  - check: epeErr(res) == null
+    error: ${epeErr(res)}
+  - let: d
+    value: dataOf(res)
+  - check: "includes(d.reservationDateList ?? [], input.date)"
+    error: "${input.date} 现在约不了（可约：${join(d.reservationDateList ?? [], '、') || '无'}；新的一天 ${d.siteParam?.reservationHour ?? 12}:00 放号）"
+  - let: courts
+    value: "d.reservationDateSpaceInfo?.[input.date] ?? []"
+  - let: picks
+    value: |
+      map(wanted, (w) => ({
+        want: w,
+        c: find(courts, (c) => isCourt(c, w.court)),
+        t: find(d.spaceTimeInfo ?? [], (t) => t.beginTime == beginOf(w.time)),
+      }))
+  - check: "every(picks, (p) => p.c != null)"
+    error: "没有「${join(map(filter(picks, (p) => p.c == null), (p) => str(p.want.court)), '、')}」这块场；有：${join(map(courts, (c) => c.spaceName), '、')}"
+  - check: "every(picks, (p) => p.t != null)"
+    error: "没有 ${join(map(filter(picks, (p) => p.t == null), (p) => str(p.want.time)), '、')} 这个时段；有：${join(map(d.spaceTimeInfo ?? [], (t) => t.beginTime), '、')}"
+  - let: chosen
+    value: "map(picks, (p) => ({ court: p.c.spaceName, spaceId: str(p.c.id), timeId: str(p.t.id), time: p.t.beginTime + '–' + p.t.endTime, cell: p.c[str(p.t.id)], group: p.c.venueSpaceGroupId }))"
+  - check: "unique(map(chosen, (s) => s.spaceId + '_' + s.timeId)).length == chosen.length"
+    error: 同一个场和时段选了两次
+  - check: "every(chosen, (s) => s.cell?.reservationStatus == 1)"
+    error: "${join(map(filter(chosen, (s) => s.cell?.reservationStatus != 1), (s) => s.court + ' ' + s.time), '、')} 已经约不了了，换一个时段看看"
+  # chunk-1114c466 calculatePrice: the slots' fees added up (buddy fee rules aside); orderPrice is
+  # `price ? parseFloat(price) : null`.
+  - let: fee
+    value: "round(sum(map(chosen, (s) => num(s.cell?.orderFee, 0))), 2)"
+  # ---- 2. Buddies (reservationForm.beforeSubmit): ids of saved buddies; temporary ones (id < 0) go by uid.
+  - let: known
+    value: "d.orderParamView?.buddyList ?? []"
+  - let: mates
+    value: "map(input.buddies ?? [], (b) => ({ want: b, x: find(known, (k) => k.name == b || str(k.userUid) == b) }))"
+  - check: "every(mates, (m) => m.x != null)"
+    error: "「${join(map(filter(mates, (m) => m.x == null), (m) => m.want), '、')}」不在你的常用同伴里：先在智慧场馆网页的「常用同伴」里添加"
+  - check: "mates.length >= num(d.siteParam?.buddyNumMin, 0)"
+    error: 这个场地至少要 ${d.siteParam?.buddyNumMin} 位同伴
+  - check: "d.siteParam?.buddyNumMax == null || mates.length <= d.siteParam.buddyNumMax"
+    error: 这个场地最多 ${d.siteParam?.buddyNumMax} 位同伴
+  - let: phone
+    value: "input.phone ?? d.orderParamView?.phone ?? null"
+  - let: what
+    value: "d.siteParam?.venueName + ' · ' + d.siteParam?.siteName + ' · ' + join(map(chosen, (s) => s.court + ' ' + s.time), '、')"
+  # ---- 3. The click captcha (VerifyPoints in chunk-1114c466), when orderParamView.isCaptchaCheck == 1.
+  - let: pass
+    value: null
+  - if: "d.orderParamView?.isCaptchaCheck == 1"
+    then:
+      - let: uidKept
+        kv: get
+        key: captchaClientUid
+      - let: uid
+        value: "uidKept ?? 'point-' + uuidOf(sha256(randomId(16) + str(now)))"
+      - if: uidKept == null
+        then:
+          - kv: set
+            key: captchaClientUid
+            value: uid
+      # getPicture: GET /api/captcha/get { captchaType, clientUid: localStorage "point", ts: Date.now() }
+      - let: g1
+        request: { campus: epe, url: /api/captcha/get, query: { captchaType: clickWord, clientUid: '${uid}', ts: '${now}' } }
+        as: response
+      - let: c1
+        value: captchaOf(g1)
+      - check: c1 != null
+        error: ${captchaErr(g1)}
+      - let: a1
+        ability: captcha.clickWord
+        args: "{ image: c1.originalImageBase64, words: c1.wordList ?? [], secretKey: c1.secretKey ?? '', token: c1.token, title: what }"
+      - if: a1 == null
+        then:
+          - return: "{ booked: false, cancelled: true, message: '已取消，没有预约' }"
+      # canvasClick: POST /api/captcha/check { captchaType, pointJson: AES(points, secretKey), token }
+      - let: k1
+        request: { campus: epe, url: /api/captcha/check, method: POST, form: { captchaType: clickWord, pointJson: '${a1.pointJson}', token: '${c1.token}' } }
+        as: response
+      - if: solved(k1)
+        then:
+          - let: pass
+            value: "{ verification: a1.captchaVerification, token: c1.token }"
+        # A failed check gets a new picture (the JS refreshes too): one more try.
+        else:
+          - let: g2
+            request: { campus: epe, url: /api/captcha/get, query: { captchaType: clickWord, clientUid: '${uid}', ts: '${now + 1}' } }
+            as: response
+          - let: c2
+            value: captchaOf(g2)
+          - check: c2 != null
+            error: ${captchaErr(g2)}
+          - let: a2
+            ability: captcha.clickWord
+            args: "{ image: c2.originalImageBase64, words: c2.wordList ?? [], secretKey: c2.secretKey ?? '', token: c2.token, title: '没通过，换一张再点 · ' + what }"
+          - if: a2 == null
+            then:
+              - return: "{ booked: false, cancelled: true, message: '已取消，没有预约' }"
+          - let: k2
+            request: { campus: epe, url: /api/captcha/check, method: POST, form: { captchaType: clickWord, pointJson: '${a2.pointJson}', token: '${c2.token}' } }
+            as: response
+          - check: solved(k2)
+            error: 验证码两次都没通过，没有预约。再点一次「预约」重试
+          - let: pass
+            value: "{ verification: a2.captchaVerification, token: c2.token }"
+  # ---- 4. Submit (submitData + beforeSubmit + verifySuccess in chunk-1114c466): the body is
+  # Object.assign({ captchaVerification, captchaToken }, submitForm); emitAjax drops null/undefined
+  # values and keeps "" (chingo.*.js form encoder). reservationType is RESERVATION_TYPE.COMMON (-1),
+  # sent as is; weekStartDate and totalAmt are undefined/null on the day view. addBuddyType comes
+  # from a switch PKU's page shows only for family buddies, so it stays unset. orderPin is
+  # keySetPassword("<clientX>,<clientY>") of the click on 提交: the app's epe adapter fills the empty
+  # field (AES-CBC with the site's fixed key), plugins can't do AES.
+  - let: sub
+    request:
+      campus: epe
+      url: /api/reservation/order/submit
+      method: POST
+      form:
+        captchaVerification: '${pass?.verification ?? null}'
+        captchaToken: '${pass?.token ?? null}'
+        reservationOrderJson: "${str(map(chosen, (s) => s.group != null ? { spaceId: s.spaceId, timeId: s.timeId, venueSpaceGroupId: s.group } : { spaceId: s.spaceId, timeId: s.timeId }))}"
+        reservationDate: '${input.date}'
+        reservationType: '-1'
+        orderPrice: '${fee > 0 ? fee : null}'
+        orderPin: ''
+        venueSiteId: '${input.siteId}'
+        phone: '${phone}'
+        buddyUids: "${mates.length ? join(map(filter(mates, (m) => num(m.x.id, 0) < 0), (m) => m.x.userUid), ',') : null}"
+        buddyIds: "${mates.length ? join(map(filter(mates, (m) => num(m.x.id, 0) >= 0), (m) => m.x.id), ',') : null}"
+    as: response
+  # error code 511 (HTTP_STATUS.NETWORK_AUTH) → the page shows the captcha again.
+  - check: "(json(sub.text, null)?.code ?? 0) != 511"
+    error: 智慧场馆要求重新验证，没有预约。再点一次「预约」重试
+  - check: epeErr(sub) == null
+    error: ${epeErr(sub)}
+  - let: o
+    value: dataOf(sub) ?? {}
+  - check: "str(o.code) != '10001'"
+    error: "智慧场馆要先验证手机号${o.msg ? '：' + o.msg : ''}。请在智慧场馆网页完成验证后再约"
+  - check: o.tradeNo != null
+    error: 智慧场馆没有返回订单号，可能没约上：看看「我的预约」
+  # ---- 5. Pay step (chunk-a384c9a6): order/detail gives payFee; order/pay with payType null confirms
+  # a 0-fee order, payType 1 (电子校园卡) returns schoolPayUrl, which the user pays in the browser.
+  - let: det
+    request: { campus: epe, url: /api/venue/finances/order/detail, query: { venueTradeNo: '${o.tradeNo}' } }
+    as: response
+  - check: epeErr(det) == null
+    error: "已提交预约（订单 ${o.tradeNo}），但没查到付款信息（${epeErr(det)}）：到「我的预约」里看看，没付款的预约会自动取消"
+  - let: info
+    value: dataOf(det) ?? {}
+  - let: payFee
+    value: "num(info.payFee, fee)"
+  # submitData: { payType: payFee ? choosePayModel.payType : null, venueTradeNo, paySecret, cardNo, outTradeNo,
+  # couponId, amtEndDate, isApp: isChingoApp() ? 1 : 0, payRemark, isWeChat, openidKey, offlinePayType }
+  # (the rest are null for a student paying by campus card, so emitAjax leaves them out).
+  - let: pay
+    request: { campus: epe, url: /api/venue/finances/order/pay, method: POST, form: { payType: '${payFee > 0 ? 1 : null}', venueTradeNo: '${o.tradeNo}', isApp: '0' } }
+    as: response
+  - check: epeErr(pay) == null
+    error: "已提交预约（订单 ${o.tradeNo}），但${payFee > 0 ? '没拿到付款页' : '确认失败'}（${epeErr(pay)}）：到「我的预约」里看看"
+  - let: p
+    value: dataOf(pay) ?? {}
+  - let: payUrl
+    value: "payFee > 0 && startsWith(str(p.schoolPayUrl), 'https://') ? p.schoolPayUrl : null"
+  - if: payUrl != null
+    then:
+      - ability: browser.open
+        args: "{ url: payUrl }"
+  - let: payBy
+    value: "num(info.remainSecond, 0) > 0 ? formatDate(now + num(info.remainSecond, 0) * 1000, 'HH:mm') : null"
+  - let: when
+    value: "input.date + ' ' + join(unique(map(chosen, (s) => s.time)), '、')"
+return: |
+  {
+    booked: true,
+    paid: payFee == 0,
+    orderId: o.id ?? null,
+    tradeNo: o.tradeNo,
+    venue: d.siteParam?.venueName,
+    site: d.siteParam?.siteName,
+    courts: unique(map(chosen, (s) => s.court)),
+    when,
+    fee: payFee,
+    payUrl,
+    payBy,
+    message: payFee == 0
+      ? '约好了：' + what + '，' + input.date + '。入场码在「我的预约」里'
+      : payUrl != null
+        ? '已占场，待付款 ¥' + str(payFee) + '：在打开的校园卡支付页里付款' + (payBy ? '，' + payBy + ' 前' : '') + '没付会自动取消'
+        : '已占场，待付款 ¥' + str(payFee) + '：请在智慧场馆网页「我的预约」里付款' + (payBy ? '（' + payBy + ' 前）' : ''),
+    source: SOURCE,
+  }

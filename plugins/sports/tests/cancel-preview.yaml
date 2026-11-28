@@ -1,0 +1,12 @@
+# Without confirm: the order and the site's cancel notice, nothing changes.
+tool: cancel
+input: { orderId: 902 }
+responses:
+  - { match: /api/orders/902, campus: epe, file: order-902.json }
+  - { match: /api/orders/cancel_tip, campus: epe, body: { code: 200, data: { tip: 开场前 2 小时内取消计入违约 } } }
+expect:
+  cancelled: false
+  needsConfirm: true
+  order: { orderId: 902, tradeNo: T2026112900002, venue: 邱德拔体育馆, site: 羽毛球场, courts: [1号], start: '2026-11-29 08:00:00', end: '2026-11-29 09:00:00', when: 2026-11-29 08:00-09:00, fee: 20, payStatus: 未支付, status: 正常, payBy: '2026-11-28 18:40:00', cancellable: true }
+  tip: 开场前 2 小时内取消计入违约
+  next: 'Show the order and tip to the user; call again with confirm: true only after they agree.'

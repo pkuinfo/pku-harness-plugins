@@ -1,0 +1,145 @@
+{
+ "code": 200,
+ "data": {
+  "advanceReservationDays": 4,
+  "reservationTotalNum": 1,
+  "isTakeUp": 0,
+  "takeUpExplain": null,
+  "groupInfo": null,
+  "reservationDateList": [
+   "2026-11-29"
+  ],
+  "spaceTimeInfo": [
+   {
+    "id": 19431,
+    "beginTime": "08:00",
+    "endTime": "09:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19432,
+    "beginTime": "09:00",
+    "endTime": "10:00",
+    "limitRoles": null
+   }
+  ],
+  "reservationDateSpaceInfo": {
+   "2026-11-29": [
+    {
+     "19431": {
+      "tradeNo": null,
+      "orderId": null,
+      "reservationStatus": 1,
+      "orderFee": 0,
+      "startDate": "2026-11-29 08:00",
+      "endDate": "2026-11-29 09:00",
+      "useNum": 1,
+      "waitNum": 0,
+      "alreadyNum": 0,
+      "reservationSummary": null,
+      "adminTake": false,
+      "adminRemark": null,
+      "orderName": null,
+      "orderUid": null,
+      "orderRoleId": null,
+      "orderRoleIdStr": null,
+      "phone": null,
+      "sportTypeName": null,
+      "orderDetailId": null,
+      "orderType": 1,
+      "takeUp": false,
+      "takeUpExplain": null,
+      "buddyNum": null,
+      "gateInCount": null,
+      "isGateIn": null,
+      "spaceName": "1号",
+      "enSpaceName": "",
+      "isBuddyFee": null,
+      "totalFeeType": null,
+      "buddyChildPrice": null,
+      "payMaxRole": null,
+      "payType": null,
+      "feeRuleMap": null
+     },
+     "19432": {
+      "tradeNo": null,
+      "orderId": null,
+      "reservationStatus": 4,
+      "orderFee": null,
+      "startDate": "2026-11-29 09:00",
+      "endDate": "2026-11-29 10:00",
+      "useNum": 1,
+      "waitNum": 0,
+      "alreadyNum": 1,
+      "reservationSummary": null,
+      "adminTake": false,
+      "adminRemark": null,
+      "orderName": null,
+      "orderUid": null,
+      "orderRoleId": null,
+      "orderRoleIdStr": null,
+      "phone": null,
+      "sportTypeName": null,
+      "orderDetailId": null,
+      "orderType": 1,
+      "takeUp": false,
+      "takeUpExplain": null,
+      "buddyNum": null,
+      "gateInCount": null,
+      "isGateIn": null,
+      "spaceName": "1号",
+      "enSpaceName": "",
+      "isBuddyFee": null,
+      "totalFeeType": null,
+      "buddyChildPrice": null,
+      "payMaxRole": null,
+      "payType": null,
+      "feeRuleMap": null
+     },
+     "venueSpaceGroupId": null,
+     "spaceName": "1号",
+     "enSpaceName": null,
+     "id": 155,
+     "venueSiteId": 60
+    }
+   ]
+  },
+  "weekDisplay": false,
+  "token": "TOKEN",
+  "orderParamView": {
+   "phone": "13800000000",
+   "isForceBindMobile": 0,
+   "buddyList": [
+    {
+     "id": 31001,
+     "name": "同伴甲",
+     "userUid": "2100000001",
+     "userRoleId": 3,
+     "userId": 1001
+    },
+    {
+     "id": -1,
+     "name": "临时同伴",
+     "userUid": "2100000002",
+     "userRoleId": 3,
+     "userId": 1002
+    }
+   ],
+   "isCaptchaCheck": 1
+  },
+  "siteParam": {
+   "venueSiteId": 60,
+   "siteName": "羽毛球场",
+   "venueName": "邱德拔体育馆",
+   "campusName": "本部",
+   "buddyNumMax": 5,
+   "buddyNumMin": 0,
+   "buddyFamilyNumMax": 0,
+   "reservationHour": 12
+  },
+  "isFee": 0,
+  "notReserveType": null
+ },
+ "message": "OK",
+ "messageEn": null
+}

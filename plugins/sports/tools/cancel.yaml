@@ -1,0 +1,43 @@
+# Cancel one booking (pkucli docs/portal-services-api.md §1.6), mirroring the 我的预约 page's JS
+# (chunk-276e65d0 cancelPreCheck → cancel). Read from the JS only, never sent while writing this
+# plugin; tests/cancel-*.yaml replay it. Without confirm: true it only reads the order and the
+# site's cancel notice, so the user sees both before anything changes.
+title: 取消预约
+summary: 取消一个场馆预约（先看取消须知，确认后才取消）
+description: "Cancel a venue booking by orderId (from sports__orders). First call without confirm: returns the order and the site's cancel notice (tip) and changes nothing; show them to the user and call again with confirm: true only after they agree. Paid bookings that need a refund can't be cancelled here: the result says so and gives the page to do it on."
+effect: write
+input:
+  orderId: { type: integer, min: 1 }
+  confirm: { type: boolean, default: false }
+steps:
+  - let: res
+    request: { campus: epe, url: '/api/orders/${input.orderId}' }
+    as: response
+  - check: epeErr(res) == null
+    error: ${epeErr(res)}
+  - let: o
+    value: dataOf(res)
+  - check: o?.tradeNo != null
+    error: 没找到这个预约（${input.orderId}）
+  - check: "str(o.orderStatus) != '2'"
+    error: 这个预约已经取消了
+  # A paid order with a pay type or coupon goes to the refund page (ordersReturnCharge/<tradeNo>).
+  - if: needsRefund(o)
+    then:
+      - return: "{ cancelled: false, needsRefund: true, order: orderRow(o), refundUrl: 'https://epe.pku.edu.cn/venue/ordersReturnCharge/' + o.tradeNo, message: '这笔预约已经付款，要在智慧场馆网页里申请退款' }"
+  - check: canCancel(o)
+    error: 这个预约现在不能取消（${PAY_STATUS[str(o.payStatus)] ?? '状态未知'}）
+  - if: "!input.confirm"
+    then:
+      # GET /api/orders/cancel_tip → { tip }: the page shows it in window.confirm first.
+      - let: tipRes
+        request: { campus: epe, url: /api/orders/cancel_tip }
+        as: response
+      - return: "{ cancelled: false, needsConfirm: true, order: orderRow(o), tip: epeErr(tipRes) == null ? dataOf(tipRes)?.tip ?? null : null, next: 'Show the order and tip to the user; call again with confirm: true only after they agree.' }"
+  # cancel(e): POST /api/venue/finances/order/cancel { venueTradeNo, remark: "" } (the remark text is RUC's only).
+  - let: done
+    request: { campus: epe, url: /api/venue/finances/order/cancel, method: POST, form: { venueTradeNo: '${o.tradeNo}', remark: '' } }
+    as: response
+  - check: epeErr(done) == null
+    error: ${epeErr(done)}
+return: "{ cancelled: true, order: orderRow(o), message: '已取消：' + o.venueName + ' · ' + o.siteName + ' ' + orderRow(o).when, source: SOURCE }"

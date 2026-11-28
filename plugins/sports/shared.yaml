@@ -14,9 +14,38 @@ constants:
     排球: 176
     网球: 177
   STATUS: { '1': 可预约, '2': 不可预约, '3': 不可预约, '4': 已约满 }
+  # chingo.*.js config module: PAY_STATUS (ie) and ORDER_STATUS (ce) with their titles (ue, oe).
+  PAY_STATUS: { '1': 未支付, '2': 已支付, '3': 退款中, '4': 已退款, '5': 退款失败 }
+  ORDER_STATUS: { '1': 正常, '2': 已取消, '3': 占用 }
   BOOK_URL: https://epe.pku.edu.cn/venue/venue-reservation/
   SOURCE: { title: 智慧场馆, url: 'https://epe.pku.edu.cn/venue/home' }
 functions:
   epeErr: "(r) => r.status == 401 ? '智慧场馆登录已失效，请重新登录校园账号' : r.status >= 400 ? '智慧场馆返回 HTTP ' + r.status : (json(r.text, null)?.code ?? 0) != 200 ? '智慧场馆：' + (json(r.text, null)?.message || '请求失败') : null"
   dataOf: (r) => json(r.text).data
   sportCode: "(s) => SPORTS[trim(s ?? '')] ?? (num(s) || null)"
+  # '19:00', '19:00–20:00' or '9:00-10:00' → '19:00' / '09:00' (a slot's beginTime).
+  beginOf: "(t) => padStart(match(str(t), '(\\d{1,2}:\\d{2})', 1) ?? '', 5, '0')"
+  # A court as the user names it: '12号', '12' or the court's id.
+  isCourt: "(c, name) => c.spaceName == trim(str(name)) || str(c.id) == trim(str(name)) || replace(c.spaceName ?? '', '号$', '') == replace(trim(str(name)), '号$', '')"
+  timeOf: "(c) => slice(c?.startDate ?? '', 11, 16) + '–' + slice(c?.endDate ?? '', 11, 16)"
+  # One order of /api/orders/mine or /api/orders/<id> (chunk-276e65d0 renders these fields).
+  orderRow: |
+    (o) => ({
+      orderId: o.id,
+      tradeNo: o.tradeNo,
+      venue: o.venueName,
+      site: o.siteName,
+      courts: unique(filter(map(o.orderDetailList ?? [], (x) => x.spaceName ?? x.venueSpaceName), (x) => x != null)),
+      start: o.reservationStartDate,
+      end: o.reservationEndDate,
+      when: o.reservationDateDetail ?? (slice(o.reservationStartDate ?? '', 0, 16) + (o.reservationEndDate ? '–' + slice(o.reservationEndDate, 11, 16) : '')),
+      fee: o.amountFee ?? 0,
+      payStatus: PAY_STATUS[str(o.payStatus)] ?? null,
+      status: ORDER_STATUS[str(o.orderStatus)] ?? null,
+      payBy: o.expireTime ?? null,
+      cancellable: canCancel(o),
+    })
+  # chunk-276e65d0 `cancel(e)`: unpaid (payStatus 1), or paid with no pay type / coupon, or a 0-fee
+  # order → POST finances/order/cancel; paid with a pay type or coupon → the site's refund page.
+  canCancel: "(o) => str(o.orderStatus) != '2' && (str(o.payStatus) == '1' || (str(o.payStatus) == '2' && !o.payType && !o.couponUseId) || (str(o.payStatus) == '2' && num(o.amountFee, 0) == 0 && !o.couponUseId))"
+  needsRefund: "(o) => str(o.orderStatus) != '2' && str(o.payStatus) == '2' && !!(o.payType || o.couponUseId) && num(o.amountFee, 0) > 0"

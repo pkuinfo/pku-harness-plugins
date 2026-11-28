@@ -69,9 +69,21 @@ export function replayEnv(doc: PluginDocument, responses: Recorded[], opts: { no
 export async function runRecorded(doc: PluginDocument, t: TestDoc, files: Record<string, string> = {}) {
   const responses: Recorded[] = (t.responses ?? []).map((r) => (r.file ? { ...r, text: files[r.file] ?? '' } : r));
   const now = t.now === undefined ? undefined : typeof t.now === 'number' ? t.now : Date.parse(t.now.includes('T') || /[zZ+]/.test(t.now) ? t.now : `${t.now.replace(' ', 'T')}+08:00`);
+  const answers = [...(t.captcha ?? [])];
   const services = {
     ...(t.picked ? { files: { pick: async () => structuredClone(t.picked) } } : {}),
     ...(t.otp ? { campus: { otp: async () => ({ code: t.otp, remainingSeconds: 20 }) } } : {}),
+    // The user's answers to captcha.clickWord, one per captcha shown (a test never solves one).
+    ...(t.captcha
+      ? {
+          captcha: {
+            clickWord: async () => {
+              if (!answers.length) throw new Error('no recorded captcha answer left (captcha: [...])');
+              return structuredClone(answers.shift()!);
+            },
+          },
+        }
+      : {}),
   } as unknown as Partial<HostServices>;
   const { env, seen } = replayEnv(doc, responses, { now, kv: t.kv, account: t.account, services });
   // As if the user picked these earlier in the session (a screen picks in one tap, submits in the next).

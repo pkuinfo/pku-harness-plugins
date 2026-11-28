@@ -1,0 +1,11 @@
+# Paid by campus card: the site routes to its refund page, so we don't cancel.
+tool: cancel
+input: { orderId: 880, confirm: true }
+responses:
+  - { match: /api/orders/880, campus: epe, file: order-880.json }
+expect:
+  cancelled: false
+  needsRefund: true
+  order: { orderId: 880, tradeNo: T2026112500007, venue: 五四体育中心, site: 羽毛球馆, courts: [3号], start: '2026-11-26 19:00:00', end: '2026-11-26 20:00:00', when: 2026-11-26 19:00–20:00, fee: 20, payStatus: 已支付, status: 正常, payBy: null, cancellable: false }
+  refundUrl: https://epe.pku.edu.cn/venue/ordersReturnCharge/T2026112500007
+  message: 这笔预约已经付款，要在智慧场馆网页里申请退款

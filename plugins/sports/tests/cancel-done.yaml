@@ -1,0 +1,5 @@
+tool: cancel
+input: { orderId: 870, confirm: true }
+responses:
+  - { match: /api/orders/870, campus: epe, file: order-870.json }
+expectError: 这个预约已经取消了

@@ -1,0 +1,12 @@
+# My bookings, parsed into rows (fields as the 我的预约 page, chunk-276e65d0, renders them; the
+# shape follows pkucli docs/portal-services-api.md §1.6, values are made up).
+tool: orders
+responses:
+  - { match: /api/orders/mine?page=0&size=20, campus: epe, file: orders-mine.json }
+expect:
+  total: 3
+  orders:
+    - { orderId: 902, tradeNo: T2026112900002, venue: 邱德拔体育馆, site: 羽毛球场, courts: [1号], start: '2026-11-29 08:00:00', end: '2026-11-29 09:00:00', when: 2026-11-29 08:00-09:00, fee: 20, payStatus: 未支付, status: 正常, payBy: '2026-11-28 18:40:00', cancellable: true }
+    - { orderId: 880, tradeNo: T2026112500007, venue: 五四体育中心, site: 羽毛球馆, courts: [3号], start: '2026-11-26 19:00:00', end: '2026-11-26 20:00:00', when: 2026-11-26 19:00–20:00, fee: 20, payStatus: 已支付, status: 正常, payBy: null, cancellable: false }
+    - { orderId: 870, tradeNo: T2026112000003, venue: 邱德拔体育馆, site: 羽毛球场, courts: [2号], start: '2026-11-21 08:00:00', end: '2026-11-21 09:00:00', when: 2026-11-21 08:00–09:00, fee: 0, payStatus: 已支付, status: 已取消, payBy: null, cancellable: false }
+  source: { title: 智慧场馆, url: 'https://epe.pku.edu.cn/venue/home' }

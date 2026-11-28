@@ -2,7 +2,7 @@
 # Each court object maps slot ids to { reservationStatus, startDate, endDate }; 1 = free, 4 = taken.
 title: 场地余量
 summary: 某个场地某天每块场、每个时段还能不能约
-description: "Free courts for one site (`siteId` from sports__sites) on `date` (default today; booking opens up to `advanceDays` ahead, new days at `opensAt`). Returns the free slots grouped by time, and the full grid only with full: true. Booking itself is done by the user (sports__open)."
+description: "Free courts for one site (`siteId` from sports__sites) on `date` (default today; booking opens up to `advanceDays` ahead, new days at `opensAt`). Returns the free slots grouped by time, and the full grid only with full: true. Book with sports__book (the user taps and solves the captcha), or sports__open as a fallback."
 effect: read
 input:
   siteId: { type: number }
@@ -28,20 +28,27 @@ steps:
         court: c.spaceName,
         slots: map(times, (t) => ({ time: t.beginTime + '–' + t.endTime, status: STATUS[str(c[str(t.id)]?.reservationStatus ?? 2)] ?? '不可预约' })),
       }))
+  - let: openings
+    value: "map(times, (t) => ({ t: t, cs: filter(courts, (c) => c[str(t.id)]?.reservationStatus == 1) }))"
+  # court/fee: the first free court of that time, what a tap on the screen books (sports__book).
   - let: free
     value: |
-      filter(map(times, (t) => ({
-        time: t.beginTime + '–' + t.endTime,
-        courts: map(filter(courts, (c) => c[str(t.id)]?.reservationStatus == 1), (c) => c.spaceName),
-      })), (s) => s.courts.length > 0)
+      map(filter(openings, (s) => s.cs.length > 0), (s) => ({
+        time: s.t.beginTime + '–' + s.t.endTime,
+        courts: map(s.cs, (c) => c.spaceName),
+        court: s.cs[0].spaceName,
+        fee: num(s.cs[0][str(s.t.id)]?.orderFee, 0),
+      }))
 return: |
   {
+    siteId: input.siteId,
     venue: d.siteParam?.venueName,
     site: d.siteParam?.siteName,
     date,
     bookableDates: d.reservationDateList ?? [],
     advanceDays: d.advanceReservationDays,
     opensAt: d.siteParam?.reservationHour != null ? str(d.siteParam.reservationHour) + ':00' : null,
+    paid: d.isFee == 1,
     free,
     ...(input.full ? { grid } : {}),
     bookUrl: BOOK_URL + input.siteId,

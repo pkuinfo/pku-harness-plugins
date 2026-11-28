@@ -1,0 +1,6 @@
+# 09:00 is sold in the fresh grid: no captcha is shown at all.
+tool: book
+input: { siteId: 60, date: 2026-11-29, court: 1号, time: '09:00' }
+responses:
+  - { match: /api/reservation/day/info, campus: epe, file: book-dayinfo-free.json }
+expectError: 1号 09:00–10:00 已经约不了了，换一个时段看看

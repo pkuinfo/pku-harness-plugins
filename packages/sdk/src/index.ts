@@ -1,4 +1,5 @@
 export * from './campus';
+export * from './captcha';
 export * from './clock';
 export * from './cloud';
 export * from './dashboard';

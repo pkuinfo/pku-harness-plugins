@@ -1,0 +1,1 @@
+{"code": 200, "message": "OK", "data": {"id": 870, "tradeNo": "T2026112000003", "venueName": "邱德拔体育馆", "siteName": "羽毛球场", "reservationStartDate": "2026-11-21 08:00:00", "reservationEndDate": "2026-11-21 09:00:00", "orderDetailList": [{"venueSpaceName": "2号"}], "amountFee": 0, "payStatus": 2, "orderStatus": "2", "payType": null, "couponUseId": null, "orderType": 1}}
