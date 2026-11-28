@@ -21,7 +21,10 @@ export type PhoneReadiness = {
   sessionId: string | null;
   packages: string[];
   handedOver: boolean;
-  /** Handed over, but the app reloaded on its way to the user's screen and Copilot is tapping it back to its page there. */
+  /**
+   * The app is on the user's screen and Copilot acts on it there (the user has no control yet): a
+   * page that starts over when moved (a mini program), or one being brought back after a reload.
+   */
   restoring?: boolean;
   paused?: boolean;
 };
@@ -80,6 +83,8 @@ export type PhoneSnapshot = {
   changedDuringRead: boolean;
   elements: PhoneElement[];
   handoff: boolean | null;
+  /** The app is on the user's screen and Copilot acts on it there; a later handoff moves nothing. */
+  onUserScreen?: boolean;
 };
 export type PhoneResult = PhoneSnapshot | { ok: boolean; error?: string; hint?: string | null; changed?: boolean | null; screen: PhoneSnapshot };
 /**
@@ -132,7 +137,9 @@ export interface PhoneService {
   /**
    * Hand the app to the user and wait for Done. restarted: the app reloaded on its way to the user's
    * screen (nothing waited): bring it back to its page there, then call this again to give the user control.
+   * screen: the app stays on the user's screen (it would start over on its way back); this is its
+   * screen when the user tapped Done, read before PKU harness came to the front.
    */
-  handoffAndWait?(sessionId: string, note: string, timeoutMs: number, signal?: AbortSignal): Promise<{ handedBack: boolean; ended: boolean; timedOut?: boolean; restarted?: boolean }>;
+  handoffAndWait?(sessionId: string, note: string, timeoutMs: number, signal?: AbortSignal): Promise<{ handedBack: boolean; ended: boolean; timedOut?: boolean; restarted?: boolean; screen?: PhoneSnapshot }>;
   handback(sessionId: string): Promise<void>;
 }
