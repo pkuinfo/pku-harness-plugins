@@ -1,0 +1,4 @@
+{"code":1,"msg":"操作成功！","success":true,"row":{"pageNum":1,"pageSize":20,"pages":1,"total":3,"hasNextPage":false,"list":[
+ {"sqxxid":"a1","yyrq":"20261129","yysj":"09:30","yyxm":"南门","yysy":"父母探望","byyrxm":"测试一","byyrzjh":"110101199001010011","byyrlxdh":"13800000001","lxdh":"13900000000","tjbz":"y","shbz":"审核通过","sqrqf":"2026-11-27 20:00"},
+ {"sqxxid":"a2","yyrq":"20261130","yysj":"14:00","yyxm":"西侧门","yysy":"送交论文","byyrxm":"测试二","byyrzjh":"E12345678","byyrlxdh":"13800000002","lxdh":"13900000000","tjbz":"y","shbz":"未审核","sqrqf":"2026-11-28 08:00"},
+ {"sqxxid":"a3","yyrq":"20261120","yysj":"10:00","yyxm":"东南门","yysy":"聚餐","byyrxm":"测试三","byyrzjh":"E87654321","byyrlxdh":"13800000003","lxdh":"13900000000","tjbz":"y","shbz":"审核未通过","shyj":"事由不明确","sqrqf":"2026-11-18 09:00"}]}}

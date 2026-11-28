@@ -364,11 +364,11 @@
     {
       "id": "grades",
       "name": "成绩",
-      "description": "查询各学期成绩和绩点（GPA）。",
+      "description": "查询各学期成绩和绩点（GPA），以及英语四六级成绩。",
       "i18n": {
         "en": {
           "name": "Grades",
-          "description": "Your grades and GPA, semester by semester."
+          "description": "Your grades and GPA, semester by semester, and your CET-4/6 scores."
         }
       },
       "author": "pkuinfo",
@@ -380,7 +380,8 @@
         "network"
       ],
       "scopes": [
-        "treehole.pku.edu.cn"
+        "treehole.pku.edu.cn",
+        "simso.pku.edu.cn"
       ],
       "tags": [
         "official",
@@ -546,6 +547,33 @@
       ],
       "scopes": [
         "epe.pku.edu.cn"
+      ],
+      "tags": [
+        "official",
+        "campus"
+      ],
+      "verified": true
+    },
+    {
+      "id": "campus-access",
+      "name": "校园出入",
+      "description": "预约访客入校、查看出入校通行状态和申请记录、畅行清华授权状态；访客预约在对话里完成，出入校申请表（需上传材料）打开网页。",
+      "i18n": {
+        "en": {
+          "name": "Campus access",
+          "description": "Book visitors onto campus, see your gate status and 出入校 applications, and your 畅行清华 consent. Visitors are booked in the chat; the application forms that need uploads open on the web."
+        }
+      },
+      "author": "pkuinfo",
+      "source": "https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/campus-access",
+      "kind": "builtin",
+      "icon": "shield",
+      "requires": [
+        "campus-session"
+      ],
+      "scopes": [
+        "simso.pku.edu.cn",
+        "wyqqh.pku.edu.cn"
       ],
       "tags": [
         "official",

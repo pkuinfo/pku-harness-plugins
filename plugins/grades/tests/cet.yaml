@@ -1,0 +1,5 @@
+# Recorded 2026-11-28 (personal fields replaced): two written-exam rows, ID number not in the result.
+tool: cet
+responses:
+  - { match: /ec/cet46/stuScore/getStuBasicAndScoreInfo, campus: simso, file: cet46.json }
+expect: {"scores":[{"date":"2023-06","exam":"英语六级笔试","level":"CET-6","total":557,"listening":183,"reading":211,"writing":163,"oral":null},{"date":"2023-03","exam":"英语四级笔试","level":"CET-4","total":591,"listening":210,"reading":215,"writing":166,"oral":"B+"}],"count":2,"note":"该成绩仅供参考，最终成绩以证书为准","source":{"title":"考试中心成绩查询","url":"https://portal.pku.edu.cn/portal2017/"}}

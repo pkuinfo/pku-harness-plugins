@@ -1,0 +1,27 @@
+# GET /stuaffair/epiVisitorAppt/cancelSubmit?sqxxid= (bundle sadEpiVisitorAppt: P(sqxxid), ApplyEdit.cancelSubmit
+# after the 「是否确认取消该预约？」 confirm). The page offers it only when tjbz == 'y' && shbz == '未审核';
+# getSqxx?sqxxid= (z(sqxxid)) is read first to check that. The site has no way to delete a draft
+# or cancel an approved one.
+title: 取消访客预约
+summary: 取消已提交、还没审核的访客预约
+description: "Cancel (取消提交) a visitor appointment that was submitted and is still waiting for review (cancellable true in visitors). Approved, rejected or unsubmitted ones cannot be cancelled here. Confirm with the user which appointment first; confirmed must be true."
+effect: write
+input:
+  sqxxid: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$', description: the id from visitors }
+  confirmed: { type: boolean, description: true only after the user confirmed which appointment to cancel }
+steps:
+  - check: input.confirmed == true
+    error: 需要用户确认后才能取消：请先告诉用户要取消哪一条预约
+  - let: cur
+    request: { campus: simso, url: '${V}/getSqxx', query: { sqxxid: '${input.sqxxid}' } }
+    as: response
+  - check: simsoErr(cur) == null
+    error: ${simsoErr(cur)}
+  - check: cancellable(rowOf(cur))
+    error: "这条预约现在是“${state(rowOf(cur))}”，不能取消（只能取消已提交、未审核的预约）"
+  - let: done
+    request: { campus: simso, url: '${V}/cancelSubmit', query: { sqxxid: '${input.sqxxid}' } }
+    as: response
+  - check: simsoErr(done) == null
+    error: ${simsoErr(done)}
+return: "{ status: 'cancelled', sqxxid: input.sqxxid, visitor: rowOf(cur).byyrxm, date: dash(rowOf(cur).yyrq), message: '已取消提交' }"

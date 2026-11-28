@@ -1,0 +1,42 @@
+# GET /stuaffair/epiVisitorAppt/getSqxxHis?pageSize&pageNum (bundle sadEpiVisitorAppt: p(pageSize, pageNum),
+# Home.initData). row = PageHelper { list: [Sqxx], total }. Sqxx fields as the card list shows them:
+# sqxxid, yyrq, yysj, yyxm, yysy, byyrxm, byyrlxdh, tjbz (y = submitted), shbz, shyj, sqrqf.
+# The visitor's ID number (byyrzjh) is left out of the result.
+title: 我的访客预约
+summary: 我预约访客的记录和审核状态
+description: "The user's visitor appointments for 燕园 (newest first): date, time, gate, visitor, review state (未提交 / 未审核 / 审核通过 / 审核未通过 with the reason) and whether it can still be cancelled. `upcoming` is the live ones (not rejected, today or later), soonest first."
+effect: read
+dayScoped: true
+steps:
+  - let: res
+    request: { campus: simso, url: '${V}/getSqxxHis', query: { pageSize: '20', pageNum: '1' } }
+    as: response
+  - check: simsoErr(res) == null
+    error: ${simsoErr(res)}
+  - let: list
+    value: "rowOf(res)?.list ?? []"
+  - let: today
+    value: "ymd(formatDate(now, 'YYYY-MM-DD'))"
+  - let: items
+    value: |
+      list.map(a => ({
+        sqxxid: a.sqxxid,
+        date: dash(a.yyrq),
+        time: a.yysj,
+        gate: a.yyxm,
+        reason: a.yysy,
+        visitor: a.byyrxm,
+        visitorPhone: a.byyrlxdh,
+        state: state(a),
+        rejectReason: a.shbz == '审核未通过' ? a.shyj : null,
+        cancellable: cancellable(a),
+        live: live(a, today),
+      }))
+return: |
+  {
+    total: rowOf(res)?.total ?? items.length,
+    appointments: items,
+    upcoming: sortBy(items.filter(a => a.live), a => a.date + ' ' + a.time),
+    upcomingCount: count(items.filter(a => a.live)),
+    source: SIMSO_SOURCE,
+  }

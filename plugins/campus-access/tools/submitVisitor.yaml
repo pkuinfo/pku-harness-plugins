@@ -1,0 +1,70 @@
+# Submit a saved visitor application with the second factor the site asks for. Mirrors
+# ApplyEdit.beforeSubmit / submitSqxx in sadEpiVisitorAppt.B_LbqaP9.js:
+#   1. GET /stuaffair/epiVisitorAppt/sendEcyzCode?sqxxid=      (C(sqxxid)) → row { type, flag, errmsg }
+#        type "byz" = no second factor → submitSqxx(sqxxid) without a code
+#        type "opt" = IAAA 手机令牌            type "sms" = SMS to the portal phone (2 min)
+#        type "wx"  = code from the 信息门户 WeChat account (2 min)
+#        flag false (any type but byz) = the code could not be sent ("验证码发送失败")
+#   2. GET /stuaffair/epiVisitorAppt/submitSqxx?sqxxid=&code=  (x(sqxxid, code)) → success
+# Second factor: for "opt" the host's `otp.code` ability supplies the code when the user has bound
+# the authenticator (手机令牌 plugin); otherwise, and for sms / wx, the tool answers
+# status "code_required" and the agent asks the user, then calls this tool again with `code`.
+# A code is tied to one application and expires in 2 minutes (SMS) or rolls over every 30 s (OTP),
+# so it is never stored.
+title: 提交访客预约
+summary: 提交已保存的访客申请（需要手机令牌或短信验证码）
+description: "Submit a visitor application saved by addVisitor (sqxxid). May answer status code_required: ask the user for the 手机令牌 code or the SMS / WeChat code (2 minutes) and call again with sqxxid and code. confirmed must be true, only after the user confirmed the visitor's details. After submitting the application goes to review; it is not approved yet."
+effect: write
+input:
+  sqxxid: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$', description: application id returned by addVisitor }
+  confirmed: { type: boolean, description: true only after the user confirmed the visitor's details and said to submit }
+  code: { type: string, optional: true, trim: true, min: 4, max: 8, description: the code the user read from 手机令牌 or the SMS / WeChat message }
+steps:
+  - check: input.confirmed == true
+    error: 需要用户确认后才能提交：请先把访客姓名、证件号、手机、日期、时间、校门和事由念给用户确认
+  - if: "(input.code ?? '') != ''"
+    then:
+      - let: done
+        request: { campus: simso, url: '${V}/submitSqxx', query: { sqxxid: '${input.sqxxid}', code: '${input.code}' } }
+        as: response
+      - check: simsoErr(done) == null
+        error: ${simsoErr(done)}
+      - return: "{ status: 'submitted', sqxxid: input.sqxxid, message: '已提交，进入审核流程（还没有通过）' }"
+  - let: sent
+    request: { campus: simso, url: '${V}/sendEcyzCode', query: { sqxxid: '${input.sqxxid}' } }
+    as: response
+  - check: simsoErr(sent) == null
+    error: ${simsoErr(sent)}
+  - let: e
+    value: "rowOf(sent) ?? {}"
+  - check: e.type == 'byz' || e.flag == true
+    error: "验证码发送失败${e.errmsg ? '：' + e.errmsg : ''}"
+  - if: "e.type == 'byz'"
+    then:
+      - let: done
+        request: { campus: simso, url: '${V}/submitSqxx', query: { sqxxid: '${input.sqxxid}' } }
+        as: response
+      - check: simsoErr(done) == null
+        error: ${simsoErr(done)}
+      - return: "{ status: 'submitted', sqxxid: input.sqxxid, message: '已提交，进入审核流程（还没有通过）' }"
+  - if: "e.type == 'opt'"
+    then:
+      - let: auto
+        ability: otp.code
+        args: "{}"
+      - if: "auto?.code"
+        then:
+          - let: done
+            request: { campus: simso, url: '${V}/submitSqxx', query: { sqxxid: '${input.sqxxid}', code: '${auto.code}' } }
+            as: response
+          - check: simsoErr(done) == null
+            error: ${simsoErr(done)}
+          - return: "{ status: 'submitted', sqxxid: input.sqxxid, message: '已提交（手机令牌自动验证），进入审核流程（还没有通过）' }"
+return: |
+  {
+    status: 'code_required',
+    sqxxid: input.sqxxid,
+    via: e.type,
+    message: e.type == 'opt' ? '需要手机令牌里的 6 位动态码' : e.type == 'sms' ? '验证码已发到门户绑定的手机，2 分钟内有效' : '验证码已发到北京大学信息门户公众号，2 分钟内有效',
+    next: 'Ask the user for the code, then call submitVisitor again with the same sqxxid, confirmed true and the code.',
+  }

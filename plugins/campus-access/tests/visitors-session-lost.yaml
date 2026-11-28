@@ -1,0 +1,4 @@
+tool: visitors
+responses:
+  - { match: /getSqxxHis, campus: simso, body: { success: false, errorCode: 4, msg: 您没有该功能的访问权限！ } }
+expectError: ^学生信息服务：您没有该功能的访问权限！$

@@ -1,0 +1,9 @@
+tool: addVisitor
+input: { date: "2026-11-29", time: "09:30", gate: 南门, reason: 父母探望, visitorName: 测试二, visitorPhone: "13800000002", idNumber: E12345678, confirmed: true }
+responses:
+  - { match: /getSqzt, campus: simso, file: getSqzt.json }
+  - { match: /getJqyyrList, campus: simso, file: getJqyyrList.json }
+  - { match: /getLxfs, campus: simso, file: getLxfs.json }
+  - { match: /saveSqxx, campus: simso, file: save-ok.json }
+  - { match: /sendEcyzCode, campus: simso, file: ecyz-sms.json }
+expect: {"status":"code_required","sqxxid":"b1","via":"sms","message":"验证码已发到门户绑定的手机，2 分钟内有效","next":"Ask the user for the code, then call submitVisitor again with the same sqxxid, confirmed true and the code.","visitor":"测试二","date":"2026-11-29","time":"09:30","gate":"南门"}

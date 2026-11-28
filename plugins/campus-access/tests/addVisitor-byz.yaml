@@ -1,0 +1,11 @@
+# Synthetic write flow, mirrored from the page's JS (never sent to the real site): save, sendEcyzCode (byz), submit.
+tool: addVisitor
+input: { date: "2026-11-29", time: "09:30", gate: 南门, reason: 父母探望, visitorName: 测试二, visitorPhone: "13800000002", idNumber: E12345678, confirmed: true }
+responses:
+  - { match: /getSqzt, campus: simso, file: getSqzt.json }
+  - { match: /getJqyyrList, campus: simso, file: getJqyyrList.json }
+  - { match: /getLxfs, campus: simso, file: getLxfs.json }
+  - { match: /saveSqxx, campus: simso, file: save-ok.json }
+  - { match: /sendEcyzCode, campus: simso, file: ecyz-byz.json }
+  - { match: /submitSqxx, campus: simso, file: ok.json }
+expect: {"status":"submitted","sqxxid":"b1","message":"已提交，进入审核流程（还没有通过）","visitor":"测试二","date":"2026-11-29","time":"09:30","gate":"南门"}

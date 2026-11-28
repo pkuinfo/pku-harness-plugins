@@ -1,0 +1,6 @@
+tool: cancelVisitor
+input: { sqxxid: a2, confirmed: true }
+responses:
+  - { match: /getSqxx, campus: simso, file: getSqxx-submitted.json }
+  - { match: /cancelSubmit, campus: simso, file: ok.json }
+expect: {"status":"cancelled","sqxxid":"a2","visitor":"测试二","date":"2026-11-30","message":"已取消提交"}

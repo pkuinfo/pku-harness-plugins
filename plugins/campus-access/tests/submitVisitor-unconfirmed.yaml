@@ -1,0 +1,3 @@
+tool: submitVisitor
+input: { sqxxid: b1, confirmed: false, code: "654321" }
+expectError: ^需要用户确认后才能提交

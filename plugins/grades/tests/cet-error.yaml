@@ -1,0 +1,4 @@
+tool: cet
+responses:
+  - { match: /ec/cet46/stuScore, campus: simso, body: { success: false, errorCode: 4, msg: 没有权限 } }
+expectError: ^考试中心：没有权限$

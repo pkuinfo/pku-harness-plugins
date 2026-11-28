@@ -1,0 +1,12 @@
+# 手机令牌 bound: the otp ability's code is used for the submit.
+tool: addVisitor
+input: { date: "2026-11-29", time: "09:30", gate: 南门, reason: 父母探望, visitorName: 测试二, visitorPhone: "13800000002", idNumber: E12345678, confirmed: true }
+otp: "123456"
+responses:
+  - { match: /getSqzt, campus: simso, file: getSqzt.json }
+  - { match: /getJqyyrList, campus: simso, file: getJqyyrList.json }
+  - { match: /getLxfs, campus: simso, file: getLxfs.json }
+  - { match: /saveSqxx, campus: simso, file: save-ok.json }
+  - { match: /sendEcyzCode, campus: simso, file: ecyz-opt.json }
+  - { match: /submitSqxx, campus: simso, file: ok.json }
+expect: {"status":"submitted","sqxxid":"b1","message":"已提交（手机令牌自动验证），进入审核流程（还没有通过）","visitor":"测试二","date":"2026-11-29","time":"09:30","gate":"南门"}

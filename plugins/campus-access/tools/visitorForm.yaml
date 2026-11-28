@@ -1,0 +1,55 @@
+# What the visitor form needs, from the three calls the form page makes:
+#   getSqzt?flag= (ApplyEdit.initData: y("")) → ksqrq dates, ksqxm gates, glsz rules, yysjTips
+#   getJqyyrList (handleCylxsClick: j()) → recent visitors { byyrxm, byyrzjh, byyrlxdh }
+#   /commbiz/lxfs/getLxfs (EditContactInfo.getLxfs) → my contact numbers { lxfsid, sjh, email }
+# getSqzt also carries my profile (jbxx, with the ID number): never returned. Recent visitors'
+# ID numbers are masked; addVisitor looks the full one up itself.
+title: 访客预约表单
+summary: 可约的日期、校门、时间和规则
+description: "Everything addVisitor needs to be filled in: bookable dates, gates, entry times (30-min steps), the rules (quota per day / month, how many days ahead, when new days open, a closed message), recent visitors (name, phone, masked ID) and my own contact numbers. Call before addVisitor and offer the user these exact options."
+effect: read
+steps:
+  - let: sz
+    request: { campus: simso, url: '${V}/getSqzt', query: { flag: '' } }
+    as: response
+  - check: simsoErr(sz) == null
+    error: ${simsoErr(sz)}
+  - let: z
+    value: rowOf(sz)
+  - check: z.hasPerm == true
+    error: 你没有燕园访客预约的权限（学生身份和在读状态由学校门户判断）
+  - let: recent
+    request: { campus: simso, url: '${V}/getJqyyrList' }
+    as: response
+  - let: contacts
+    request: { campus: simso, url: /commbiz/lxfs/getLxfs }
+    as: response
+  - let: g
+    value: "z.glsz ?? {}"
+  - let: from
+    value: "minutesOf(g.ksqrxkssj ?? '08:00')"
+  - let: to
+    value: "minutesOf(g.ksqrxjssj ?? '20:00')"
+  - let: ppl
+    value: "simsoErr(recent) == null ? rowOf(recent) ?? [] : []"
+  - let: cs
+    value: "simsoErr(contacts) == null ? json(contacts.text).rows ?? [] : []"
+return: |
+  {
+    open: g.sfyxyy == 'y',
+    closedMessage: g.sfyxyy == 'y' ? null : (g.bkyyts || '暂不允许预约访客'),
+    dates: z.ksqrq.map(d => ({ value: dash(d.value), label: d.label })),
+    gates: z.ksqxm.map(d => d.value),
+    times: range(0, floor((to - from) / 30) + 1).map(i => hhmm(from + i * 30)),
+    rules: {
+      visitorsPerDay: num(g.xsyyrsDay, null),
+      visitorsPerMonth: num(g.xsyyrsMonth, null),
+      daysAhead: num(g.tqyyts, null),
+      quotaReleaseTime: g.kfyysj,
+      secondFactor: g.sfecyz == 'y',
+    },
+    tips: { day: htmlText(z.dayTips ?? ''), month: htmlText(z.monthTips ?? ''), release: htmlText(z.yysjTips ?? '') },
+    recentVisitors: ppl.map(p => ({ name: p.byyrxm, phone: p.byyrlxdh, idMasked: str(p.byyrzjh).length > 6 ? slice(str(p.byyrzjh), 0, 3) + '***' + slice(str(p.byyrzjh), str(p.byyrzjh).length - 3) : '***' })),
+    myContacts: cs.map(c => ({ phone: c.sjh })),
+    source: SIMSO_SOURCE,
+  }

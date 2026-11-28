@@ -45,7 +45,7 @@ SDK, the plugin language, and the marketplace registry.
 | [`shuttle`](plugins/shuttle) | Next campus shuttle between Yanyuan and the new campus | Document |
 | [`notices`](plugins/notices) | Official notices from six university sites and WeChat | Document |
 | [`campus-events`](plugins/campus-events) | Academic talks and campus activities | Document |
-| [`grades`](plugins/grades) | Grades and GPA (with the treehole second factor handled) | Document |
+| [`grades`](plugins/grades) | Grades and GPA (with the treehole second factor handled), CET-4/6 scores | Document |
 | [`library`](plugins/library) | Catalogue search, loans and renewals, holds, study rooms and seats | Document |
 | [`treehole`](plugins/treehole) | Browse, search, follow and post on the campus forum | Document |
 | [`elective`](plugins/elective) | Course selection results and open seats (read-only) | Document |
@@ -53,6 +53,7 @@ SDK, the plugin language, and the marketplace registry.
 | [`course-sync`](plugins/course-sync) | Sync this term's timetable into the schedule | Document |
 | [`room-booking`](plugins/room-booking) | Book seminar rooms in the teaching buildings | Document |
 | [`sports`](plugins/sports) | Free courts at the sports venues, live crowds, my bookings | Document |
+| [`campus-access`](plugins/campus-access) | Book visitors onto campus (手机令牌 / SMS second factor), gate status and 出入校 applications, 畅行清华 consent | Document |
 | [`disk`](plugins/disk) | Browse the PKU Cloud Disk (personal, shared, department, knowledge libraries), find files, open them on the phone | Document |
 | [`finance`](plugins/finance) | Stipends and income, tuition and housing fees, payment orders (read-only) | Document |
 | [`courses`](plugins/courses) | Blackboard: announcements, assignments and deadlines (synced to to-dos), submitting, grades, materials, lecture recordings | Document |

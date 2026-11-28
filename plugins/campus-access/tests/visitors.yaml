@@ -1,0 +1,16 @@
+# Synthetic list shaped like the page's cards (the account in the research had none): one approved, one waiting, one rejected and past.
+tool: visitors
+now: 2026-11-28 10:00
+responses:
+  - { match: /getSqxxHis, campus: simso, file: getSqxxHis.json }
+expect:
+  total: 3
+  appointments:
+    - { sqxxid: a1, date: 2026-11-29, time: "09:30", gate: 南门, reason: 父母探望, visitor: 测试一, visitorPhone: "13800000001", state: 审核通过, rejectReason: null, cancellable: false, live: true }
+    - { sqxxid: a2, date: 2026-11-30, time: "14:00", gate: 西侧门, reason: 送交论文, visitor: 测试二, visitorPhone: "13800000002", state: 未审核, rejectReason: null, cancellable: true, live: true }
+    - { sqxxid: a3, date: 2026-11-20, time: "10:00", gate: 东南门, reason: 聚餐, visitor: 测试三, visitorPhone: "13800000003", state: 审核未通过, rejectReason: 事由不明确, cancellable: false, live: false }
+  upcoming:
+    - { sqxxid: a1, date: 2026-11-29, time: "09:30", gate: 南门, reason: 父母探望, visitor: 测试一, visitorPhone: "13800000001", state: 审核通过, rejectReason: null, cancellable: false, live: true }
+    - { sqxxid: a2, date: 2026-11-30, time: "14:00", gate: 西侧门, reason: 送交论文, visitor: 测试二, visitorPhone: "13800000002", state: 未审核, rejectReason: null, cancellable: true, live: true }
+  upcomingCount: 2
+  source: { title: 学生信息服务, url: "https://portal.pku.edu.cn/portal2017/" }

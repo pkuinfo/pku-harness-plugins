@@ -1,0 +1,87 @@
+# Book a visitor for 燕园: save → second factor → submit, as the page does (ApplyEdit.saveSqxx then
+# beforeSubmit / submitSqxx in sadEpiVisitorAppt.B_LbqaP9.js).
+#   POST /stuaffair/epiVisitorAppt/saveSqxx    ($(this.sqxx)) JSON body
+#        { lxdh, yyrq: "YYYYMMDD", yysj: "HH:mm", yyxm: gate, yysy: reason, byyrxm, byyrzjh, byyrlxdh }
+#        → row = the new sqxxid. Saving alone books nothing; submit follows (submitVisitor).
+# Client-side rules of the form (sqxxRules): all fields required; byyrzjh /^[a-zA-Z0-9]{6,18}$/;
+# byyrlxdh 11 digits; yysy up to 100 characters; yyrq must be one of getSqzt.ksqrq, yyxm one of
+# getSqzt.ksqxm. My phone (lxdh) is one of my saved contact numbers (/commbiz/lxfs/getLxfs).
+title: 预约访客
+summary: 为访客预约入校（保存并提交，需要二次验证）
+description: "Book a visitor into 燕园. NEVER invent visitor data: ask the user for the visitor's name, ID number and phone, then show the user the full details (date, time, gate, reason, visitor) and get a clear yes before calling with confirmed true. Offer only the dates, gates and times from visitorForm. Saves the application, then submits it with the second factor (手机令牌 filled automatically if bound; else status code_required: ask the user for the code and call submitVisitor). If idNumber is omitted, the visitor is looked up among recent visitors by name and phone."
+effect: write
+input:
+  date: { type: string, pattern: '^\d{4}-?\d{2}-?\d{2}$', description: 'visit day, YYYY-MM-DD (one of visitorForm dates)' }
+  time: { type: string, pattern: '^\d{2}:\d{2}$', description: entry time HH:mm (visitorForm times) }
+  gate: { type: string, trim: true, min: 1, max: 20, description: gate name (one of visitorForm gates) }
+  reason: { type: string, trim: true, min: 1, max: 100, description: 'reason for the visit, true to the facts, e.g. 父母探望' }
+  visitorName: { type: string, trim: true, min: 1, max: 30 }
+  visitorPhone: { type: string, pattern: '^\d{11}$', description: "the visitor's 11-digit mobile number" }
+  idNumber: { type: string, optional: true, pattern: '^[a-zA-Z0-9]{6,18}$', description: "the visitor's ID number (6-18 letters and digits); omit only for a recent visitor" }
+  myPhone: { type: string, optional: true, pattern: '^[0-9+\- ]{5,30}$', description: 'one of my saved contact numbers (visitorForm myContacts); default the first' }
+  confirmed: { type: boolean, description: true only after the user confirmed every detail }
+  code: { type: string, optional: true, trim: true, min: 4, max: 8, description: second-factor code if the user already has it }
+steps:
+  - check: input.confirmed == true
+    error: 需要用户确认后才能预约：请先把日期、时间、校门、事由和访客信息念给用户确认
+  # Rules and options (getSqzt), the same check the form's pickers enforce.
+  - let: sz
+    request: { campus: simso, url: '${V}/getSqzt', query: { flag: '' } }
+    as: response
+  - check: simsoErr(sz) == null
+    error: ${simsoErr(sz)}
+  - let: z
+    value: rowOf(sz)
+  - check: z.hasPerm == true && z.glsz?.sfyxyy == 'y'
+    error: "现在不能预约访客：${z.glsz?.bkyyts || '没有权限'}"
+  - let: day
+    value: ymd(input.date)
+  - check: "z.ksqrq.some(d => d.value == day)"
+    error: "日期 ${input.date} 不可约，可约的日期：${z.ksqrq.map(d => dash(d.value)).join('、')}"
+  - check: "z.ksqxm.some(d => d.value == input.gate)"
+    error: "校门“${input.gate}”不可选，可选：${z.ksqxm.map(d => d.value).join('、')}"
+  - check: "minutesOf(input.time) >= minutesOf(z.glsz.ksqrxkssj ?? '08:00') && minutesOf(input.time) <= minutesOf(z.glsz.ksqrxjssj ?? '20:00')"
+    error: "入校时间需在 ${z.glsz.ksqrxkssj}–${z.glsz.ksqrxjssj} 之间"
+  # The visitor's ID number: given, else the matching recent visitor (getJqyyrList).
+  - let: recent
+    request: { campus: simso, url: '${V}/getJqyyrList' }
+    as: response
+  - let: known
+    value: "simsoErr(recent) == null ? (rowOf(recent) ?? []).find(p => p.byyrxm == input.visitorName && p.byyrlxdh == input.visitorPhone) : null"
+  - let: idNo
+    value: "input.idNumber ?? known?.byyrzjh"
+  - check: "idNo != null && idNo != ''"
+    error: 需要访客的证件号；请向用户询问（不要编造）
+  # My phone: a saved contact number.
+  - let: contacts
+    request: { campus: simso, url: /commbiz/lxfs/getLxfs }
+    as: response
+  - let: mine
+    value: "input.myPhone ?? (json(contacts.text, null)?.rows ?? [])[0]?.sjh"
+  - check: "mine != null && mine != ''"
+    error: 你还没有保存联系方式：请先在学生信息服务的访客预约页面（联系方式）添加手机号
+  - let: saved
+    request:
+      campus: simso
+      url: ${V}/saveSqxx
+      method: POST
+      json:
+        lxdh: ${mine}
+        yyrq: ${day}
+        yysj: ${input.time}
+        yyxm: ${input.gate}
+        yysy: ${input.reason}
+        byyrxm: ${input.visitorName}
+        byyrzjh: ${idNo}
+        byyrlxdh: ${input.visitorPhone}
+    as: response
+  - check: simsoErr(saved) == null
+    error: ${simsoErr(saved)}
+  - let: sqxxid
+    value: "str(rowOf(saved))"
+  - check: "sqxxid != ''"
+    error: 保存失败：没有拿到申请编号
+  - let: out
+    call: submitVisitor
+    input: "{ sqxxid: sqxxid, confirmed: true, code: input.code }"
+return: "merge(out, { visitor: input.visitorName, date: input.date, time: input.time, gate: input.gate })"

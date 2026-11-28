@@ -1,0 +1,35 @@
+# GET /ssapi/ec/cet46/stuScore/getStuBasicAndScoreInfo on simso (考试中心成绩查询, portlet ecCet46Score;
+# pkucli docs/portal-services-api.md §2.4). One call, read-only:
+#   { success, basicInfo: { xh, xm, xslb, xsmc, xsdm, zjh }, scoreList: [{ ksrq "2023-06", bskmmc
+#     "（2）英语六级笔试", bscj total, tl 听力, yd 阅读, zw 写作翻译, zh, kycj 口试 ("--" = none),
+#     bszkzh, cjid }], majorTestScore: [] (专四/专八) }
+# basicInfo.zjh (ID number) and the exam ticket number are never returned.
+title: 四六级成绩
+summary: 英语四六级笔试和口试成绩
+description: "The user's CET-4 / CET-6 results from the 考试中心 (exam date, level, total, listening, reading, writing & translation, oral grade). The score is for reference; the certificate is authoritative. Sensitive: only when the user asks."
+effect: read
+steps:
+  - let: res
+    request: { campus: simso, url: /ec/cet46/stuScore/getStuBasicAndScoreInfo }
+    as: response
+  - check: res.status < 400
+    error: 考试中心返回 HTTP ${res.status}
+  - let: j
+    value: json(res.text, null)
+  - check: j?.success == true
+    error: "考试中心：${j?.msg || '请求失败'}"
+  - let: score
+    value: "(v) => (str(v) == '' || str(v) == '--') ? null : num(v, null)"
+  - let: rows
+    value: |
+      sortBy(j.scoreList ?? [], r => r.ksrq, true).map(r => ({
+        date: r.ksrq,
+        exam: replace(str(r.bskmmc), '^（\\d）', ''),
+        level: test(str(r.bskmmc), '六级') ? 'CET-6' : test(str(r.bskmmc), '四级') ? 'CET-4' : null,
+        total: score(r.bscj),
+        listening: score(r.tl),
+        reading: score(r.yd),
+        writing: score(r.zw),
+        oral: (str(r.kycj) == '' || str(r.kycj) == '--') ? null : r.kycj,
+      }))
+return: "{ scores: rows, count: rows.length, note: '该成绩仅供参考，最终成绩以证书为准', source: { title: '考试中心成绩查询', url: 'https://portal.pku.edu.cn/portal2017/' } }"

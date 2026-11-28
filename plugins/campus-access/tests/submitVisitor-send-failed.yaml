@@ -1,0 +1,5 @@
+tool: submitVisitor
+input: { sqxxid: b1, confirmed: true }
+responses:
+  - { match: /sendEcyzCode, campus: simso, file: ecyz-fail.json }
+expectError: ^验证码发送失败：短信发送过于频繁$

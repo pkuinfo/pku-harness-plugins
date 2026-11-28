@@ -1,0 +1,5 @@
+tool: submitVisitor
+input: { sqxxid: b1, confirmed: true, code: "000000" }
+responses:
+  - { match: /submitSqxx, campus: simso, body: { success: false, msg: 校验码错误或已过期 } }
+expectError: ^学生信息服务：校验码错误或已过期$

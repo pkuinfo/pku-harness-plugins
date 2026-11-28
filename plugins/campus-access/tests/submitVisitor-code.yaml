@@ -1,0 +1,5 @@
+tool: submitVisitor
+input: { sqxxid: b1, confirmed: true, code: "654321" }
+responses:
+  - { match: /submitSqxx, campus: simso, file: ok.json }
+expect: {"status":"submitted","sqxxid":"b1","message":"已提交，进入审核流程（还没有通过）"}

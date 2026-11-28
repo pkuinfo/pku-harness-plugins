@@ -1,0 +1,2 @@
+tool: openEntryForm
+expect: { opened: true, page: 学生出入校申请 }

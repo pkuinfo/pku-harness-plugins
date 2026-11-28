@@ -1,0 +1,4 @@
+tool: tsinghua
+responses:
+  - { match: /, campus: wyqqh, file: wyqqh-declined.html }
+expect: {"status":"declined","label":"未同意","text":"我的当前授权状态：不同意","source":{"title":"畅行清华","url":"https://wyqqh.pku.edu.cn/"}}

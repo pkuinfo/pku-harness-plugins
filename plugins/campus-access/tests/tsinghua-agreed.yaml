@@ -1,0 +1,5 @@
+# The page was not captured; the HTML is synthetic from the docs (「我的当前授权状态：同意 / 不同意」).
+tool: tsinghua
+responses:
+  - { match: /, campus: wyqqh, file: wyqqh-agreed.html }
+expect: {"status":"agreed","label":"已同意","text":"我的当前授权状态：同意","source":{"title":"畅行清华","url":"https://wyqqh.pku.edu.cn/"}}

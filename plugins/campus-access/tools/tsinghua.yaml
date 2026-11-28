@@ -1,0 +1,25 @@
+# 畅行清华 (wyqqh.pku.edu.cn; docs/portal-apps-api.md §4): one HTML page that shows 「我的当前授权状态：
+# 同意 / 不同意」 for sharing the student's name and ID number with Tsinghua so the ID card opens
+# Tsinghua's gates. Read-only (the adapter only issues GET); changing it is done on the page.
+# Only the status text is returned, never the page: it may show the ID number.
+title: 畅行清华授权状态
+summary: 是否同意把身份信息共享给清华用于进校
+description: "Whether the user has agreed to let PKU share their name and ID number with Tsinghua so the campus card / ID card opens Tsinghua's gates (畅行清华): agreed, declined or unknown. Read-only; to change it the user taps the page via openEntryForm target tsinghua. Never repeat any ID number."
+effect: read
+steps:
+  - let: res
+    request: { campus: wyqqh, url: / }
+    as: response
+  - check: res.status < 400
+    error: 畅行清华返回 HTTP ${res.status}
+  - let: text
+    value: "squash(htmlText(res.text))"
+  - let: s
+    value: "match(text, '授权状态\\s*[：:]\\s*(不同意|同意)', 1)"
+return: |
+  {
+    status: s == '同意' ? 'agreed' : s == '不同意' ? 'declined' : 'unknown',
+    label: s == '同意' ? '已同意' : s == '不同意' ? '未同意' : '未知',
+    text: s ? '我的当前授权状态：' + s : null,
+    source: { title: '畅行清华', url: 'https://wyqqh.pku.edu.cn/' },
+  }

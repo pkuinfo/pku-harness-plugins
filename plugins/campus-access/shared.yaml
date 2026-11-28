@@ -1,0 +1,23 @@
+# simso.pku.edu.cn (campus service `simso`, pkucli docs/portal-services-api.md §2) and the 畅行清华
+# consent page (wyqqh.pku.edu.cn, service `wyqqh`, docs/portal-apps-api.md §4). The app's adapters
+# hold the portal sign-in, `sid` and `_sk`; answers are { code, success, msg, row }.
+# Payloads below mirror the site's JS bundle `sadEpiVisitorAppt.B_LbqaP9.js` (simso.pku.edu.cn/pages),
+# named per tool.
+constants:
+  V: /stuaffair/epiVisitorAppt
+  E: /stuaffair/epiApply
+  SIMSO_SOURCE: { title: 学生信息服务, url: 'https://portal.pku.edu.cn/portal2017/' }
+functions:
+  # The axios wrapper (ssapitrpt.*.js) treats success:false + errorCode as a failure; msg is the text.
+  simsoErr: "(r) => r.status == 401 ? '学生信息服务登录已失效，请重新登录校园账号' : r.status >= 400 ? '学生信息服务返回 HTTP ' + r.status : json(r.text, null)?.success != true ? '学生信息服务：' + (json(r.text, null)?.msg || '请求失败') : null"
+  rowOf: (r) => json(r.text).row
+  # 20261128 <-> 2026-11-28
+  ymd: "(d) => replace(str(d), '[^0-9]', '')"
+  dash: "(d) => test(str(d), '^\\d{8}$') ? slice(str(d), 0, 4) + '-' + slice(str(d), 4, 6) + '-' + slice(str(d), 6, 8) : d"
+  # Review state as the page shows it (computed tips / tipsType in ApplyEdit): not submitted, 未审核, 审核通过, 审核未通过.
+  state: "(a) => a.tjbz != 'y' ? '未提交' : (a.shbz || '未审核')"
+  # The page offers 取消提交 only for a submitted application still 未审核 (button v-if in ApplyEdit).
+  cancellable: "(a) => a.tjbz == 'y' && (a.shbz || '未审核') == '未审核'"
+  # Still relevant: not rejected, and the visit day is today or later.
+  live: "(a, today) => a.shbz != '审核未通过' && ymd(a.yyrq) >= today"
+  hhmm: "(m) => padStart(str(floor(m / 60)), 2, '0') + ':' + padStart(str(m % 60), 2, '0')"

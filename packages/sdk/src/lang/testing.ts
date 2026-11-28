@@ -43,6 +43,8 @@ export function replayEnv(doc: PluginDocument, responses: Recorded[], opts: { no
     browser: { open: async () => {} },
     ...opts.services,
     campus: {
+      // Replays never open a signed-in page either.
+      openSignedIn: async () => ({ opened: true as const }),
       ...(opts.services?.campus ?? {}),
       request: async (service: string, req: CampusRequest) => {
         // Like the app: authIn 'form' adds the session token to the form, then `sign` runs on it.
@@ -67,7 +69,10 @@ export function replayEnv(doc: PluginDocument, responses: Recorded[], opts: { no
 export async function runRecorded(doc: PluginDocument, t: TestDoc, files: Record<string, string> = {}) {
   const responses: Recorded[] = (t.responses ?? []).map((r) => (r.file ? { ...r, text: files[r.file] ?? '' } : r));
   const now = t.now === undefined ? undefined : typeof t.now === 'number' ? t.now : Date.parse(t.now.includes('T') || /[zZ+]/.test(t.now) ? t.now : `${t.now.replace(' ', 'T')}+08:00`);
-  const services = t.picked ? ({ files: { pick: async () => structuredClone(t.picked) } } as unknown as Partial<HostServices>) : undefined;
+  const services = {
+    ...(t.picked ? { files: { pick: async () => structuredClone(t.picked) } } : {}),
+    ...(t.otp ? { campus: { otp: async () => ({ code: t.otp, remainingSeconds: 20 }) } } : {}),
+  } as unknown as Partial<HostServices>;
   const { env, seen } = replayEnv(doc, responses, { now, kv: t.kv, account: t.account, services });
   // As if the user picked these earlier in the session (a screen picks in one tap, submits in the next).
   if (t.picked) env.picked = new Map(t.picked.map((f) => [f.uri, { name: f.name, mime: f.mime }]));

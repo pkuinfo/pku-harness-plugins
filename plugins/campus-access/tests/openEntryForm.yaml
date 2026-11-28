@@ -1,0 +1,3 @@
+tool: openEntryForm
+input: { target: tsinghua }
+expect: { opened: true, page: 畅行清华 }

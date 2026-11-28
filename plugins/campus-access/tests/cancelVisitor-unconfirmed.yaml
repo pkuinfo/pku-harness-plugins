@@ -1,0 +1,3 @@
+tool: cancelVisitor
+input: { sqxxid: a2, confirmed: false }
+expectError: ^需要用户确认后才能取消

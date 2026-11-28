@@ -1,0 +1,5 @@
+tool: entry
+responses:
+  - { match: /getJrsqxx, campus: simso, file: getJrsqxx.json }
+  - { match: /epiApply/getSqxxHis, campus: simso, file: getEpiHis.json }
+expect: {"openCampuses":["昌平新校区","燕园"],"openCampusesText":"昌平新校区、燕园","canApply":true,"canEnterExit":true,"canShuttleBetweenCampuses":true,"applyHours":"06:00–22:00","tips":"","applications":[{"id":"e1","date":"2026-11-25","from":"燕园","to":"昌平新校区","reason":"实验","state":"审核通过","rejectReason":null},{"id":"e2","date":"2026-11-26","from":"燕园","to":"市区","reason":"就医","state":"审核未通过","rejectReason":"材料不全"}],"source":{"title":"学生信息服务","url":"https://portal.pku.edu.cn/portal2017/"}}

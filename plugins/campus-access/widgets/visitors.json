@@ -1,0 +1,24 @@
+{
+  "title": "即将到访",
+  "description": "你预约的访客：还没到期的预约和审核状态，每 30 分钟刷新。",
+  "sizes": ["sm", "md"],
+  "defaultSize": "md",
+  "bindings": {
+    "/v": { "tool": "visitors", "ttlMinutes": 30 }
+  },
+  "strings": {
+    "zh-Hans": { "label": "待到访访客", "unit": " 位", "none": "没有待到访的访客预约", "ask": "预约访客" , "askPrompt": "帮我预约访客入校，先看可约的日期和校门" },
+    "en": { "label": "Visitors coming", "unit": "", "none": "No upcoming visitor appointments", "ask": "Book a visitor", "askPrompt": "Book a visitor onto campus: show me the bookable dates and gates first" }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "sm" }, "children": ["count", "list", "none"] },
+      "count": { "type": "Stat", "props": { "label": { "$state": "/t/label" }, "value": { "$state": "/v/upcomingCount" }, "prefix": null, "suffix": { "$state": "/t/unit" }, "decimals": 0, "delta": null, "deltaTone": null, "caption": null, "icon": "location", "size": "md" }, "visible": { "$state": "/v/upcoming/0" } },
+      "list": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/v/upcoming", "key": "sqxxid" }, "children": ["row"] },
+      "row": { "type": "ListItem", "props": { "title": { "$item": "visitor" }, "subtitle": { "$template": "${date} ${time} · ${gate}" }, "value": { "$item": "state" }, "icon": "clock" } },
+      "none": { "type": "Text", "props": { "text": { "$state": "/t/none" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/v/upcoming/0", "eq": null } }
+    },
+    "state": { "v": null }
+  }
+}

@@ -1,0 +1,14 @@
+# 学生出入校 apply forms need file uploads (uploadZmcl, multipart), and 畅行清华's consent is the
+# user's own decision about sharing an ID number: both open as signed-in pages in the browser.
+# campusPage.open → the adapter's handoff(): a fresh portal hand-off URL (simso page
+# stuCampusExEnReq → sadEpidemicAccess.html; or wyqqh).
+title: 打开出入校申请页
+summary: 在浏览器里打开出入校申请或畅行清华页面
+description: "Open the signed-in 学生出入校 application page (to apply for a 出入校 pass or 园区往返 trip, which need file uploads) or the 畅行清华 consent page (to change the authorization) in the browser. Use after entry or tsinghua shows what is possible; the user finishes on the page."
+effect: read
+input:
+  target: { enum: [entryApply, tsinghua], default: entryApply }
+steps:
+  - ability: campusPage.open
+    args: "{ service: input.target == 'tsinghua' ? 'wyqqh' : 'simso' }"
+return: "{ opened: true, page: input.target == 'tsinghua' ? '畅行清华' : '学生出入校申请' }"

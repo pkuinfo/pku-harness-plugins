@@ -1,0 +1,8 @@
+# Recorded: the research account had no appointments.
+tool: visitors
+now: 2026-11-28 10:00
+responses:
+  - match: /getSqxxHis
+    campus: simso
+    body: {"code":1,"msg":"操作成功！","success":true,"row":{"list":[],"pageNum":1,"pageSize":10,"pages":0,"total":0,"hasNextPage":false,"isFirstPage":true,"isLastPage":true}}
+expect: { total: 0, appointments: [], upcoming: [], upcomingCount: 0, source: { title: 学生信息服务, url: "https://portal.pku.edu.cn/portal2017/" } }

@@ -1,0 +1,5 @@
+tool: addVisitor
+input: { date: "2026-12-20", time: "09:30", gate: 南门, reason: 父母探望, visitorName: 测试二, visitorPhone: "13800000002", idNumber: E12345678, confirmed: true }
+responses:
+  - { match: /getSqzt, campus: simso, file: getSqzt.json }
+expectError: ^日期 2026-12-20 不可约

@@ -1,0 +1,4 @@
+# Without the user's confirmation nothing is requested at all.
+tool: addVisitor
+input: { date: "2026-11-29", time: "09:30", gate: 南门, reason: 父母探望, visitorName: 测试二, visitorPhone: "13800000002", idNumber: E12345678, confirmed: false }
+expectError: ^需要用户确认后才能预约

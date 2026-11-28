@@ -1,0 +1,43 @@
+# 学生出入校 (sadEpiAccessApply, bundle sadEpiAccessApply.Ce7sLUMW.js; docs §2.3), read side:
+#   GET /stuaffair/epiApply/getJrsqxx  → row { kcryq: campuses whose gates my face already opens,
+#        sfyxsq / crxqx / yqwfqx: may apply / 出入校 allowed / 园区往返 allowed (y|n), sqkssj / sqjssj, tips }
+#   GET /stuaffair/epiApply/getSqxxHis?pageNum=1 → row [Sqxx] (my 出入校 applications)
+# Applying needs a form with file uploads: use openEntryForm.
+title: 出入校状态
+summary: 我能通行的校门和出入校申请记录
+description: "The user's campus-gate status: campuses whose gates already open for their face (permanent permission), whether they may apply for a one-day 出入校 pass or a 园区往返 trip and in what hours, plus recent 出入校 applications with review state. To apply, use openEntryForm (the forms need file uploads)."
+effect: read
+dayScoped: true
+steps:
+  - let: j
+    request: { campus: simso, url: '${E}/getJrsqxx' }
+    as: response
+  - check: simsoErr(j) == null
+    error: ${simsoErr(j)}
+  - let: p
+    value: rowOf(j) ?? {}
+  - let: h
+    request: { campus: simso, url: '${E}/getSqxxHis', query: { pageNum: '1' } }
+    as: response
+  - let: hist
+    value: "simsoErr(h) == null ? (rowOf(h) ?? []) : []"
+return: |
+  {
+    openCampuses: p.kcryq ? split(p.kcryq, '、') : [],
+    openCampusesText: p.kcryq || '无',
+    canApply: p.sfyxsq == 'y',
+    canEnterExit: p.crxqx == 'y',
+    canShuttleBetweenCampuses: p.yqwfqx == 'y',
+    applyHours: p.sqkssj ? p.sqkssj + '–' + p.sqjssj : null,
+    tips: htmlText(p.tips ?? ''),
+    applications: hist.slice(0, 10).map(a => ({
+      id: a.sqbh,
+      date: dash(a.crxrq),
+      from: a.crxqd,
+      to: a.crxzd,
+      reason: a.crxsy,
+      state: state(a),
+      rejectReason: a.shbz == '审核未通过' ? a.shyj : null,
+    })),
+    source: SIMSO_SOURCE,
+  }

@@ -1,0 +1,5 @@
+tool: cancelVisitor
+input: { sqxxid: a1, confirmed: true }
+responses:
+  - { match: /getSqxx, campus: simso, file: getSqxx-approved.json }
+expectError: ^这条预约现在是“审核通过”，不能取消

@@ -1,0 +1,10 @@
+# 手机令牌 asked but none bound: hand the question to the agent.
+tool: addVisitor
+input: { date: "2026-11-29", time: "09:30", gate: 南门, reason: 父母探望, visitorName: 测试二, visitorPhone: "13800000002", idNumber: E12345678, confirmed: true }
+responses:
+  - { match: /getSqzt, campus: simso, file: getSqzt.json }
+  - { match: /getJqyyrList, campus: simso, file: getJqyyrList.json }
+  - { match: /getLxfs, campus: simso, file: getLxfs.json }
+  - { match: /saveSqxx, campus: simso, file: save-ok.json }
+  - { match: /sendEcyzCode, campus: simso, file: ecyz-opt.json }
+expect: {"status":"code_required","sqxxid":"b1","via":"opt","message":"需要手机令牌里的 6 位动态码","next":"Ask the user for the code, then call submitVisitor again with the same sqxxid, confirmed true and the code.","visitor":"测试二","date":"2026-11-29","time":"09:30","gate":"南门"}

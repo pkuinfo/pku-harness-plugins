@@ -1,0 +1,6 @@
+tool: addVisitor
+input: { date: "2026-11-29", time: "09:30", gate: 南门, reason: 父母探望, visitorName: 新朋友, visitorPhone: "13800000009", confirmed: true }
+responses:
+  - { match: /getSqzt, campus: simso, file: getSqzt.json }
+  - { match: /getJqyyrList, campus: simso, file: getJqyyrList.json }
+expectError: ^需要访客的证件号
