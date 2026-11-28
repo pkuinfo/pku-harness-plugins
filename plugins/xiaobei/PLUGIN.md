@@ -3,7 +3,7 @@ spec: 1
 id: xiaobei
 name: 小北
 description: 校园问答助手小北（学生手册、办事流程、部门与地点）和小北智学（课程资料 AI 助教）：提问、查看和加入公开课程。
-version: 0.1.0
+version: 0.2.0
 author: pkuinfo
 icon: help
 homepage: https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/xiaobei
@@ -20,6 +20,12 @@ tools:
   joinCourse: tools/joinCourse.yaml
   leaveCourse: tools/leaveCourse.yaml
   askTutor: tools/askTutor.yaml
+widgets:
+  presets: widgets/presets.json
+screens:
+  home: screens/home.json
+settings:
+  - { screen: home, title: 小北, subtitle: 推荐问题、直接提问、智学课程, icon: help }
 commands:
   xiaobei: { description: 问小北, aliases: [小北, 校园问答], argHint: 想问的校园问题, prompt: '用小北查一下：{{input}}' }
   tutor: { description: 问小北智学, aliases: [助教, 智学], argHint: 课程和问题, prompt: '用小北智学回答：{{input}}' }
@@ -34,6 +40,10 @@ i18n:
       joinCourse: { title: Join a course, summary: Join a public Xiaobei Zhixue course }
       leaveCourse: { title: Leave a course, summary: Leave a Xiaobei Zhixue course }
       askTutor: { title: Ask the tutor, summary: Ask Xiaobei Zhixue a question, optionally within a course }
+    screens: { home: { title: Xiaobei } }
+    settings: { home: { title: Xiaobei, subtitle: "Suggested questions, ask directly, Zhixue courses" } }
+    widgets:
+      presets: { title: Ask Xiaobei, description: "Three of Xiaobei's suggested campus questions; tap one and the assistant asks it." }
     commands:
       xiaobei: { description: Ask Xiaobei, argHint: Your campus question, aliases: [xiaobei, campus-qa], prompt: 'Look this up with Xiaobei: {{input}}' }
       tutor: { description: Ask the tutor, argHint: Course and question, aliases: [tutor], prompt: 'Answer this with Xiaobei Zhixue: {{input}}' }

@@ -10,3 +10,6 @@ expect:
   categories:
     - { category: 学习, questions: [A, C] }
     - { category: 生活, questions: [B] }
+  groups:
+    - { category: 学习, items: [{ question: A }, { question: C }] }
+    - { category: 生活, items: [{ question: B }] }

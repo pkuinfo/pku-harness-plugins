@@ -1,0 +1,82 @@
+{
+  "title": "小北",
+  "description": "问小北校园问题：按分类的推荐问题，点一下就让助手去问；也可以自己输入；下面是小北智学里我的课程。",
+  "bindings": {
+    "/p": { "tool": "presets", "ttlMinutes": 60 },
+    "/c": { "tool": "courses", "ttlMinutes": 10 }
+  },
+  "strings": {
+    "zh-Hans": {
+      "searchHint": "问小北，如 校园卡丢了怎么办",
+      "askPre": "用小北查一下：",
+      "tutorPre": "用小北智学的助教聊聊课程《",
+      "tutorPost": "》：这门课主要讲什么，有哪些资料？",
+      "presets": "推荐问题",
+      "courses": "小北智学课程",
+      "coursesSub": "点一门课，让助教介绍它",
+      "joined": "已加入",
+      "public": "公开课"
+    },
+    "en": {
+      "searchHint": "Ask Xiaobei, e.g. lost my campus card",
+      "askPre": "Look this up with Xiaobei: ",
+      "tutorPre": "Ask the Xiaobei Zhixue tutor about the course \"",
+      "tutorPost": "\": what does it cover and which materials are there?",
+      "presets": "Suggested questions",
+      "courses": "Xiaobei Zhixue courses",
+      "coursesSub": "Tap a course to ask its tutor",
+      "joined": "Joined",
+      "public": "Public"
+    }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "lg" }, "children": ["search", "groups", "coursesCard"] },
+      "search": {
+        "type": "TextField",
+        "props": { "label": null, "placeholder": { "$state": "/t/searchHint" }, "value": { "$bindState": "/form/q" }, "keyboard": null, "returnKey": "search", "multiline": null },
+        "on": { "submit": { "action": "ask", "params": { "text": { "$template": "${/t/askPre}${/form/q}" } } } }
+      },
+      "groups": { "type": "Column", "props": { "gap": "lg" }, "repeat": { "statePath": "/p/groups", "key": "category" }, "children": ["groupCard"] },
+      "groupCard": { "type": "Card", "props": { "title": { "$item": "category" }, "subtitle": null }, "children": ["questions"] },
+      "questions": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": { "$item": "items" }, "key": "question" }, "children": ["questionRow"] },
+      "questionRow": {
+        "type": "ListItem",
+        "props": { "title": { "$item": "question" }, "subtitle": null, "value": null, "icon": "sparkles" },
+        "on": { "press": { "action": "ask", "params": { "text": { "$template": "${/t/askPre}${question}" } } } }
+      },
+      "coursesCard": {
+        "type": "Card",
+        "props": { "title": { "$state": "/t/courses" }, "subtitle": { "$state": "/t/coursesSub" } },
+        "children": ["joinedList", "pub0", "pub1", "pub2"],
+        "visible": [{ "$state": "/c/joined", "neq": null }]
+      },
+      "joinedList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/c/joined", "key": "id" }, "children": ["joinedRow"] },
+      "joinedRow": {
+        "type": "ListItem",
+        "props": { "title": { "$item": "name" }, "subtitle": { "$template": "${department} · ${teacher}" }, "value": { "$state": "/t/joined" }, "icon": "book" },
+        "on": { "press": { "action": "ask", "params": { "text": { "$template": "${/t/tutorPre}${name}${/t/tutorPost}" } } } }
+      },
+      "pub0": {
+        "type": "ListItem",
+        "props": { "title": { "$state": "/c/public/0/name" }, "subtitle": { "$template": "${/c/public/0/department} · ${/c/public/0/teacher}" }, "value": { "$state": "/t/public" }, "icon": "book" },
+        "on": { "press": { "action": "ask", "params": { "text": { "$template": "${/t/tutorPre}${/c/public/0/name}${/t/tutorPost}" } } } },
+        "visible": { "$state": "/c/public/0", "neq": null }
+      },
+      "pub1": {
+        "type": "ListItem",
+        "props": { "title": { "$state": "/c/public/1/name" }, "subtitle": { "$template": "${/c/public/1/department} · ${/c/public/1/teacher}" }, "value": { "$state": "/t/public" }, "icon": "book" },
+        "on": { "press": { "action": "ask", "params": { "text": { "$template": "${/t/tutorPre}${/c/public/1/name}${/t/tutorPost}" } } } },
+        "visible": { "$state": "/c/public/1", "neq": null }
+      },
+      "pub2": {
+        "type": "ListItem",
+        "props": { "title": { "$state": "/c/public/2/name" }, "subtitle": { "$template": "${/c/public/2/department} · ${/c/public/2/teacher}" }, "value": { "$state": "/t/public" }, "icon": "book" },
+        "on": { "press": { "action": "ask", "params": { "text": { "$template": "${/t/tutorPre}${/c/public/2/name}${/t/tutorPost}" } } } },
+        "visible": { "$state": "/c/public/2", "neq": null }
+      }
+    },
+    "state": { "p": null, "c": null, "form": { "q": "" } }
+  }
+}

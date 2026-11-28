@@ -4,7 +4,8 @@ summary: 小北按分类给出的推荐问题
 description: >-
   The suggested questions 小北 shows on its home page, by category: { categories: [{ category,
   questions }] }. Use them for inspiration when the user does not know what to ask, then pass one
-  to xiaobei__ask.
+  to xiaobei__ask. `groups` is the same list shaped for the suggested-questions screen
+  ({ category, items: [{ question }] }); ignore it.
 effect: read
 steps:
   - let: res
@@ -14,4 +15,6 @@ steps:
     error: 小北登录已失效，请重新登录校园账号
   - check: res.status < 400
     error: 小北返回 HTTP ${res.status}
-return: "{ categories: mergeGroups(presetGroups(json(res.text, []))) }"
+  - let: cats
+    value: "mergeGroups(presetGroups(json(res.text, [])))"
+return: "{ categories: cats, groups: cats.map(c => ({ category: c.category, items: c.questions.map(q => ({ question: q })) })) }"

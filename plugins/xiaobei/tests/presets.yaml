@@ -11,3 +11,6 @@ expect:
   categories:
     - { category: 学习, questions: [图书馆几点开门？, 怎么借书？, 自习室怎么预约？] }
     - { category: 生活, questions: [校园卡丢了怎么办？] }
+  groups:
+    - { category: 学习, items: [{ question: 图书馆几点开门？ }, { question: 怎么借书？ }, { question: 自习室怎么预约？ }] }
+    - { category: 生活, items: [{ question: 校园卡丢了怎么办？ }] }

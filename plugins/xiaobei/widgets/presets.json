@@ -1,0 +1,38 @@
+{
+  "title": "问小北",
+  "description": "小北推荐的三个校园问题，点一下让助手去问。",
+  "sizes": ["md", "lg"],
+  "defaultSize": "md",
+  "bindings": {
+    "/p": { "tool": "presets", "ttlMinutes": 120 }
+  },
+  "strings": {
+    "zh-Hans": { "askPre": "用小北查一下：" },
+    "en": { "askPre": "Look this up with Xiaobei: " }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "sm" }, "children": ["q0", "q1", "q2"] },
+      "q0": {
+        "type": "ListItem",
+        "props": { "title": { "$state": "/p/groups/0/items/0/question" }, "subtitle": null, "value": null, "icon": "sparkles" },
+        "on": { "press": { "action": "ask", "params": { "text": { "$template": "${/t/askPre}${/p/groups/0/items/0/question}" } } } },
+        "visible": { "$state": "/p/groups/0/items/0", "neq": null }
+      },
+      "q1": {
+        "type": "ListItem",
+        "props": { "title": { "$state": "/p/groups/0/items/1/question" }, "subtitle": null, "value": null, "icon": "sparkles" },
+        "on": { "press": { "action": "ask", "params": { "text": { "$template": "${/t/askPre}${/p/groups/0/items/1/question}" } } } },
+        "visible": { "$state": "/p/groups/0/items/1", "neq": null }
+      },
+      "q2": {
+        "type": "ListItem",
+        "props": { "title": { "$state": "/p/groups/0/items/2/question" }, "subtitle": null, "value": null, "icon": "sparkles" },
+        "on": { "press": { "action": "ask", "params": { "text": { "$template": "${/t/askPre}${/p/groups/0/items/2/question}" } } } },
+        "visible": { "$state": "/p/groups/0/items/2", "neq": null }
+      }
+    },
+    "state": { "p": null }
+  }
+}
