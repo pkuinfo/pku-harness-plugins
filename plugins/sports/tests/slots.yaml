@@ -1,0 +1,20 @@
+# Free courts by time: 12号 at 19:00 and 21:00; 20:00 is full. Booking stays with the user.
+tool: slots
+now: 2026-11-28 18:30
+input: { siteId: 60 }
+responses:
+  - match: /api/reservation/day/info?venueSiteId=60&searchDate=2026-11-28&hasReserveInfo=1
+    campus: epe
+    file: dayinfo.json
+expect:
+  venue: 邱德拔体育馆
+  site: 羽毛球场
+  date: 2026-11-28
+  bookableDates: [2026-11-28, 2026-11-29, 2026-11-30, 2026-12-01]
+  advanceDays: 4
+  opensAt: '12:00'
+  free:
+    - { time: 19:00–20:00, courts: [12号] }
+    - { time: 21:00–22:00, courts: [12号] }
+  bookUrl: https://epe.pku.edu.cn/venue/venue-reservation/60
+  source: { title: 智慧场馆, url: 'https://epe.pku.edu.cn/venue/home' }

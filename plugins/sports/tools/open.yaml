@@ -1,0 +1,11 @@
+# The booking page in the browser: submitting needs a captcha, which the user solves there.
+title: 去预约
+summary: 打开智慧场馆的预约页面，由你选场并完成验证
+description: "Open the site's booking page in the browser so the user can pick the court and pass the captcha themselves. Use after sports__slots shows a free court."
+effect: write
+input:
+  siteId: { type: number }
+steps:
+  - ability: browser.open
+    args: "{ url: BOOK_URL + input.siteId }"
+return: "{ opened: true, url: BOOK_URL + input.siteId }"

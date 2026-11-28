@@ -21,6 +21,7 @@ body:
         - treehole
         - library
         - room-booking
+        - sports
         - classrooms
         - canteen
         - shuttle

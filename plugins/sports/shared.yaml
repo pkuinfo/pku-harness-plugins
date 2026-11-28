@@ -1,0 +1,22 @@
+# 智慧场馆 (epe.pku.edu.cn/venue-server, campus service `epe`; pkucli docs/portal-apps-api.md §3).
+# The app's adapter signs every request and adds the session token; answers are
+# { code: 200, message, data }.
+constants:
+  SPORTS:
+    篮球: 153
+    足球: 154
+    乒乓球: 155
+    羽毛球: 156
+    健身: 157
+    游泳: 159
+    台球: 174
+    壁球: 175
+    排球: 176
+    网球: 177
+  STATUS: { '1': 可预约, '2': 不可预约, '3': 不可预约, '4': 已约满 }
+  BOOK_URL: https://epe.pku.edu.cn/venue/venue-reservation/
+  SOURCE: { title: 智慧场馆, url: 'https://epe.pku.edu.cn/venue/home' }
+functions:
+  epeErr: "(r) => r.status == 401 ? '智慧场馆登录已失效，请重新登录校园账号' : r.status >= 400 ? '智慧场馆返回 HTTP ' + r.status : (json(r.text, null)?.code ?? 0) != 200 ? '智慧场馆：' + (json(r.text, null)?.message || '请求失败') : null"
+  dataOf: (r) => json(r.text).data
+  sportCode: "(s) => SPORTS[trim(s ?? '')] ?? (num(s) || null)"

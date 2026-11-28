@@ -1,0 +1,16 @@
+# GET /api/orders/mine?page=0&size=20: the user's bookings (预约记录).
+title: 我的预约
+summary: 我在智慧场馆的预约记录
+description: "The user's venue bookings, newest first (site, court, date and time, payment and order status)."
+effect: read
+steps:
+  - let: res
+    request: { campus: epe, url: /api/orders/mine, query: { page: '0', size: '20' } }
+    as: response
+  - check: epeErr(res) == null
+    error: ${epeErr(res)}
+  - let: d
+    value: dataOf(res)
+  - let: rows
+    value: "isList(d) ? d : d?.content ?? d?.list ?? d?.records ?? []"
+return: "{ total: d?.totalElements ?? d?.total ?? rows.length, orders: rows, source: SOURCE }"

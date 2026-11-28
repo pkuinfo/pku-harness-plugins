@@ -1,0 +1,12 @@
+tool: crowd
+responses:
+  - match: /api/handler/monitor_inside_count
+    campus: epe
+    file: crowd.json
+expect:
+  venues:
+    - { venue: 五四体育中心, site: 室外区域, siteId: 80, people: 126 }
+    - { venue: 邱德拔体育馆, site: 游泳馆, siteId: 67, people: 39 }
+    - { venue: 理教健身中心, site: 健身房, siteId: 88, people: 54 }
+    - { venue: 邱德拔体育馆, site: 健身厅, siteId: 62, people: 50 }
+  source: { title: 智慧场馆, url: 'https://epe.pku.edu.cn/venue/home' }

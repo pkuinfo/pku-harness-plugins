@@ -528,6 +528,32 @@
       "verified": true
     },
     {
+      "id": "sports",
+      "name": "体育场馆",
+      "description": "智慧场馆：羽毛球、篮球、乒乓球、网球、游泳等场地的余量，场馆实时人数，我的预约和场馆通知。",
+      "i18n": {
+        "en": {
+          "name": "Sports venues",
+          "description": "Smart venues: free courts for badminton, basketball, table tennis, tennis, swimming and more, live venue crowds, my bookings and venue notices."
+        }
+      },
+      "author": "pkuinfo",
+      "source": "https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/sports",
+      "kind": "builtin",
+      "icon": "sport",
+      "requires": [
+        "campus-session"
+      ],
+      "scopes": [
+        "epe.pku.edu.cn"
+      ],
+      "tags": [
+        "official",
+        "campus"
+      ],
+      "verified": true
+    },
+    {
       "id": "memory",
       "name": "AI 记忆",
       "description": "记住你的偏好、习惯和长期信息，让 AI 越用越懂你。只保存在本机，可随时查看和删除。",
@@ -775,11 +801,11 @@
     {
       "id": "canteen",
       "name": "食堂",
-      "description": "各食堂实时就餐人数、开闭餐时间和餐饮中心通知。",
+      "description": "今天各食堂的菜单（饭小北菜品库：口味、十佳、评分）、实时就餐人数、开闭餐时间和餐饮中心通知。",
       "i18n": {
         "en": {
           "name": "Canteens",
-          "description": "Live diner counts (how crowded), opening hours, which canteens are open now, and Dining Center notices."
+          "description": "Today's dishes in every canteen (the Dining Center recipe library: taste, 十佳, ratings), live diner counts, opening hours and Dining Center notices."
         }
       },
       "author": "pkuinfo",
@@ -787,11 +813,13 @@
       "kind": "builtin",
       "icon": "food",
       "requires": [
+        "campus-session",
         "network"
       ],
       "scopes": [
         "portal.pku.edu.cn",
-        "cyzx.pku.edu.cn"
+        "cyzx.pku.edu.cn",
+        "rec.pku.edu.cn"
       ],
       "tags": [
         "official",

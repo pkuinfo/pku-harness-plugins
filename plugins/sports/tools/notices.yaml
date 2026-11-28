@@ -1,0 +1,12 @@
+# GET /api/front/website/init: the home page's 通知公告 (opening-time changes, closures).
+title: 场馆通知
+summary: 智慧场馆的通知公告（场地临时关闭、开放时间调整）
+description: "Venue notices: temporary closures and changed opening hours, newest first. Check them before recommending a time."
+effect: read
+steps:
+  - let: res
+    request: { campus: epe, url: /api/front/website/init, query: { catalogSite: '0', indexPictureSize: '1', articleSize: '10', venueForSiteSize: '1', sportSize: '1', hotSiteSize: '1' } }
+    as: response
+  - check: epeErr(res) == null
+    error: ${epeErr(res)}
+return: "{ notices: map(dataOf(res)?.articleList ?? [], (a) => ({ title: a.title, date: slice(a.gmtCreate ?? '', 0, 10), text: htmlText(a.content ?? '') })), source: SOURCE }"

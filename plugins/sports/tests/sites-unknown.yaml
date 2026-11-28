@@ -1,0 +1,4 @@
+tool: sites
+input: { sport: 冰壶 }
+responses: []
+expectError: 不认识「冰壶」，可选：篮球、足球、乒乓球、羽毛球、健身、游泳、台球、壁球、排球、网球

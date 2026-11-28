@@ -1,0 +1,7 @@
+# A business error comes through with the server's message.
+tool: orders
+responses:
+  - match: /api/orders/mine
+    campus: epe
+    body: { code: 500, message: 系统繁忙 }
+expectError: 智慧场馆：系统繁忙

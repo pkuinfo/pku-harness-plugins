@@ -1,0 +1,30 @@
+{
+ "code": 200,
+ "message": "OK",
+ "data": {
+  "venueSiteInfo": {
+   "38": [
+    {
+     "id": 60,
+     "siteName": "羽毛球场",
+     "venueName": "邱德拔体育馆",
+     "campusName": "本部",
+     "isSupportReservation": 1,
+     "openStartDate": "06:50",
+     "openEndDate": "23:00"
+    }
+   ],
+   "39": [
+    {
+     "id": 86,
+     "siteName": "羽毛球馆",
+     "venueName": "五四体育中心",
+     "campusName": "本部",
+     "isSupportReservation": 1,
+     "openStartDate": "06:50",
+     "openEndDate": "23:00"
+    }
+   ]
+  }
+ }
+}

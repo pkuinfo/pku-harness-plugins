@@ -1,0 +1,12 @@
+tool: sites
+input: { sport: 羽毛球 }
+responses:
+  - match: /api/reservation/campus/venue/info?sportType=156
+    campus: epe
+    file: sites-badminton.json
+expect:
+  sport: 羽毛球
+  sites:
+    - { siteId: 60, venue: 邱德拔体育馆, site: 羽毛球场, campus: 本部, open: 06:50–23:00 }
+    - { siteId: 86, venue: 五四体育中心, site: 羽毛球馆, campus: 本部, open: 06:50–23:00 }
+  source: { title: 智慧场馆, url: 'https://epe.pku.edu.cn/venue/home' }

@@ -1,0 +1,25 @@
+# GET /api/reservation/campus/venue/info?sportType=<code>: the bookable sites of a sport.
+title: 可预约场地
+summary: 某项运动可以在哪些场馆预约（羽毛球、篮球、乒乓球、网球、游泳……）
+description: "Bookable sites for a sport: `sport` is a name (羽毛球, 篮球, 足球, 乒乓球, 网球, 排球, 游泳, 健身, 台球, 壁球) or its code. Returns site ids (for sports__slots), venue, opening hours."
+effect: read
+input:
+  sport: { type: string, max: 10 }
+steps:
+  - let: code
+    value: sportCode(input.sport)
+  - check: code != null
+    error: 不认识「${input.sport}」，可选：${join(keys(SPORTS), '、')}
+  - let: res
+    request: { campus: epe, url: /api/reservation/campus/venue/info, query: { sportType: '${code}' } }
+    as: response
+  - check: epeErr(res) == null
+    error: ${epeErr(res)}
+  - let: sites
+    value: "flat(values(dataOf(res)?.venueSiteInfo ?? {}))"
+return: |
+  {
+    sport: input.sport,
+    sites: map(filter(sites, (s) => s.isSupportReservation == 1), (s) => ({ siteId: s.id, venue: s.venueName, site: s.siteName, campus: s.campusName, open: s.openStartDate + '–' + s.openEndDate })),
+    source: SOURCE,
+  }

@@ -1,0 +1,12 @@
+# GET /api/handler/monitor_inside_count: people inside each gated venue right now.
+title: 场馆人流
+summary: 邱德拔、五四、理教健身房等场馆现在有多少人
+description: "How many people are inside each gated sports venue right now (邱德拔游泳馆/健身厅, 五四室外区域, 理教健身房). Sites not listed report only 人流量较小."
+effect: read
+steps:
+  - let: res
+    request: { campus: epe, url: /api/handler/monitor_inside_count }
+    as: response
+  - check: epeErr(res) == null
+    error: ${epeErr(res)}
+return: "{ venues: map(dataOf(res) ?? [], (v) => ({ venue: v.venueName, site: v.siteName, siteId: v.siteId, people: v.inCount })), source: SOURCE }"

@@ -1,0 +1,49 @@
+# GET /api/reservation/day/info?venueSiteId&searchDate&hasReserveInfo=1: the court × time grid.
+# Each court object maps slot ids to { reservationStatus, startDate, endDate }; 1 = free, 4 = taken.
+title: 场地余量
+summary: 某个场地某天每块场、每个时段还能不能约
+description: "Free courts for one site (`siteId` from sports__sites) on `date` (default today; booking opens up to `advanceDays` ahead, new days at `opensAt`). Returns the free slots grouped by time, and the full grid only with full: true. Booking itself is done by the user (sports__open)."
+effect: read
+input:
+  siteId: { type: number }
+  date: { type: string, optional: true, pattern: '^\d{4}-\d{2}-\d{2}$' }
+  full: { type: boolean, default: false }
+steps:
+  - let: date
+    value: "input.date ?? formatDate(now, 'YYYY-MM-DD')"
+  - let: res
+    request: { campus: epe, url: /api/reservation/day/info, query: { venueSiteId: '${input.siteId}', searchDate: '${date}', hasReserveInfo: '1' } }
+    as: response
+  - check: epeErr(res) == null
+    error: ${epeErr(res)}
+  - let: d
+    value: dataOf(res)
+  - let: courts
+    value: "d.reservationDateSpaceInfo?.[date] ?? []"
+  - let: times
+    value: "sortBy(d.spaceTimeInfo ?? [], (t) => t.beginTime)"
+  - let: grid
+    value: |
+      map(courts, (c) => ({
+        court: c.spaceName,
+        slots: map(times, (t) => ({ time: t.beginTime + '–' + t.endTime, status: STATUS[str(c[str(t.id)]?.reservationStatus ?? 2)] ?? '不可预约' })),
+      }))
+  - let: free
+    value: |
+      filter(map(times, (t) => ({
+        time: t.beginTime + '–' + t.endTime,
+        courts: map(filter(courts, (c) => c[str(t.id)]?.reservationStatus == 1), (c) => c.spaceName),
+      })), (s) => s.courts.length > 0)
+return: |
+  {
+    venue: d.siteParam?.venueName,
+    site: d.siteParam?.siteName,
+    date,
+    bookableDates: d.reservationDateList ?? [],
+    advanceDays: d.advanceReservationDays,
+    opensAt: d.siteParam?.reservationHour != null ? str(d.siteParam.reservationHour) + ':00' : null,
+    free,
+    ...(input.full ? { grid } : {}),
+    bookUrl: BOOK_URL + input.siteId,
+    source: SOURCE,
+  }
