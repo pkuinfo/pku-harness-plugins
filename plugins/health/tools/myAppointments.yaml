@@ -1,0 +1,14 @@
+# POST /api/Appt/GetApptList (List.html refreshData): List: [{ XH, Name, Need, Doctor, YYRQ, Status, Type, IsRemark }].
+title: 我的牙科预约
+summary: 我在 i看牙 的预约记录
+description: "The user's i看牙 dental appointments (newest as the hospital lists them): project, doctor, time, patient, status and whether it can still be cancelled (cancellable, with `yyxh` for cancelDental)."
+effect: read
+steps:
+  - let: res
+    request: { campus: hospital, url: /api/Appt/GetApptList, method: POST }
+    as: response
+  - check: dentalErr(res) == null
+    error: ${dentalErr(res)}
+  - let: list
+    value: "(dentalData(res).List ?? []).map(apptRow)"
+return: "{ appointments: list, upcoming: list.filter((a) => a.cancellable), rules: RULES, source: DENTAL_SOURCE }"

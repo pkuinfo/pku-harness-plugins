@@ -608,6 +608,33 @@
       "verified": true
     },
     {
+      "id": "health",
+      "name": "校医院",
+      "description": "校医院：i看牙口腔科预约（项目、医生余号、可约时段、预约和取消），以及我的体检、检验、检查报告（在手机上打开 PDF）。只能在校园网内使用。",
+      "i18n": {
+        "en": {
+          "name": "University Hospital",
+          "description": "University Hospital: i看牙 dental booking (projects, doctors with numbers left, free times, book and cancel) and my check-up, lab and exam reports (opened as PDFs on the phone). Campus network only."
+        }
+      },
+      "author": "pkuinfo",
+      "source": "https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/health",
+      "kind": "builtin",
+      "icon": "medical",
+      "requires": [
+        "campus-session",
+        "campus-network"
+      ],
+      "scopes": [
+        "222.29.72.252"
+      ],
+      "tags": [
+        "official",
+        "campus"
+      ],
+      "verified": true
+    },
+    {
       "id": "memory",
       "name": "AI 记忆",
       "description": "记住你的偏好、习惯和长期信息，让 AI 越用越懂你。只保存在本机，可随时查看和删除。",

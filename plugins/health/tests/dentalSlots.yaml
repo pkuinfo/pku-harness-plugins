@@ -1,0 +1,15 @@
+# GetYyrq sample: "12-01 08:00\t星期二" with its yyxh.
+tool: dentalSlots
+now: 2026-11-28 20:05
+input: { need: 26, doctor: 57 }
+responses:
+  - { match: /api/Appt/GetYyrq?need=26&doctor=57, campus: hospital, file: slots.json }
+expect:
+  need: 26
+  project: 拔牙
+  doctor: 57
+  slots:
+    - { yyxh: 2164931, date: 2026-12-01, time: '08:00', weekday: 星期二, label: 12-01 08:00 星期二 }
+    - { yyxh: 2165004, date: 2026-12-01, time: '10:00', weekday: 星期二, label: 12-01 10:00 星期二 }
+    - { yyxh: 2167764, date: 2026-12-02, time: '08:30', weekday: 星期三, label: 12-02 08:30 星期三 }
+  source: { title: i看牙（校医院口腔科）, url: 'http://222.29.72.252/index.html' }

@@ -55,6 +55,7 @@ SDK, the plugin language, and the marketplace registry.
 | [`room-booking`](plugins/room-booking) | Book seminar rooms in the teaching buildings | Document |
 | [`sports`](plugins/sports) | Free courts at the sports venues, live crowds, my bookings | Document |
 | [`campus-access`](plugins/campus-access) | Book visitors onto campus (手机令牌 / SMS second factor), gate status and 出入校 applications, 畅行清华 consent | Document |
+| [`health`](plugins/health) | University Hospital: i看牙 dental booking (doctors with numbers left, free times, book, cancel), check-up / lab / exam reports opened as PDFs on the phone (campus network only) | Document |
 | [`disk`](plugins/disk) | Browse the PKU Cloud Disk (personal, shared, department, knowledge libraries), find files, open them on the phone | Document |
 | [`finance`](plugins/finance) | Stipends and income, tuition and housing fees, payment orders (read-only) | Document |
 | [`courses`](plugins/courses) | Blackboard: announcements, assignments and deadlines (synced to to-dos), submitting, grades, materials, lecture recordings | Document |

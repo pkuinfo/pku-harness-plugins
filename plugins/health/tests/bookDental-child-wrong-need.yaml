@@ -1,0 +1,3 @@
+tool: bookDental
+input: { need: 26, doctor: 57, yyxh: 2165004, child: 2 }
+expectError: 只有儿童口腔（29）可以给孩子预约

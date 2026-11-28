@@ -1,0 +1,20 @@
+# 体检: years from listAllDirs (newest first), files of the newest year; titles as the page builds
+# them (date from the first valid 8-digit run of the key, numbered per date). Keys never come back.
+tool: reports
+responses:
+  - { match: /hospital/ctrl/health/listAllDirs.do, campus: hospital, body: { success: true, size: 3, rows: [{ name: '2024' }, { name: '2026' }, { name: '2025' }] } }
+  - match: /hospital/ctrl/health/listAllFiles.do?year=2026
+    campus: hospital
+    body: { success: true, rows: [{ key: 2400010000_20260315_a.pdf }, { key: 2400010000_20260315_b.pdf }, { key: 2400010000_20260910.pdf }] }
+expect:
+  kind: health
+  name: 体检报告
+  year: '2026'
+  years: ['2026', '2025', '2024']
+  reports:
+    - { kind: health, date: '20260910', day: 2026-09-10, n: 1, count: 1, title: 2026年09月10日 体检报告, year: '2026' }
+    - { kind: health, date: '20260315', day: 2026-03-15, n: 1, count: 2, title: 2026年03月15日 体检报告（第1份）, year: '2026' }
+    - { kind: health, date: '20260315', day: 2026-03-15, n: 2, count: 2, title: 2026年03月15日 体检报告（第2份）, year: '2026' }
+  count: 3
+  howToOpen: 在 校医院 页面（/p/health/home）点报告即可在手机上打开 PDF
+  source: { title: 校医院报告查询（门户 → 体检报告 / 检验报告 / 检查报告）, url: 'https://portal.pku.edu.cn/portal2017/' }

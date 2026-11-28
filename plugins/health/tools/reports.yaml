@@ -1,0 +1,78 @@
+# 体检: POST /hospital/ctrl/health/listAllDirs.do (years) → POST listAllFiles.do?year= (HealthListController.js).
+# 检验 / 检查: POST /hospital/ctrl/laboratoryScience/listAllFiles.do?type=Lis|Ris&startDate=YYYYMMDD&endDate=YYYYMMDD
+# (LaboratoryScienceListController.js; dates from 2022-09-01 to today; the page's widest quick range is 6 months).
+# The app's adapter passes the page's 手机令牌 / SMS check first. Only dates and kinds come back: the
+# file keys stay inside the plugin, and a report opens only from a tap (report, userOnly).
+title: 校医院报告
+summary: 我的体检、检验、检查报告有哪些（日期和类型）
+description: >-
+  List the user's own 校医院 reports by kind: health = 体检报告 (by year; default the latest year, `years` lists the others),
+  lab = 检验报告 and exam = 检查报告 (by date range, default the last 6 months; earliest 2022-09-01).
+  Returns dates and titles only, never the content. A report opens on the phone only when the user taps it on the
+  health home screen (/p/health/home); you can't open or read it. The first call may ask the user for a 手机令牌 or SMS code in the app.
+effect: read
+input:
+  kind: { type: string, enum: [health, lab, exam], default: health }
+  year: { type: string, optional: true, pattern: '^\d{4}$', description: 'health: which year' }
+  from: { type: string, optional: true, pattern: '^\d{4}-\d{2}-\d{2}$', description: 'lab / exam: first day YYYY-MM-DD' }
+  to: { type: string, optional: true, pattern: '^\d{4}-\d{2}-\d{2}$', description: 'lab / exam: last day YYYY-MM-DD (default today)' }
+limits: { seconds: 90 }
+steps:
+  - let: years
+    value: "[]"
+  - let: year
+    value: "null"
+  - let: from
+    value: "null"
+  - let: to
+    value: "null"
+  - let: files
+    value: "[]"
+  - if: "input.kind == 'health'"
+    then:
+      - let: dirs
+        request: { campus: hospital, url: /hospital/ctrl/health/listAllDirs.do, method: POST }
+        as: response
+      - check: reportErr(dirs) == null
+        error: ${reportErr(dirs)}
+      - let: years
+        value: "sortBy((json(dirs.text).rows ?? []).map((d) => str(d.name)).filter((y) => test(y, '^\\d{4}$')), (y) => y, true)"
+      - let: year
+        value: "input.year ?? years[0] ?? null"
+      - if: "year != null"
+        then:
+          - let: res
+            request: { campus: hospital, url: /hospital/ctrl/health/listAllFiles.do, method: POST, query: { year: '${year}' } }
+            as: response
+          - check: reportErr(res) == null
+            error: ${reportErr(res)}
+          - let: files
+            value: "json(res.text).rows ?? []"
+    else:
+      - let: to
+        value: "input.to ? replace(input.to, '-', '') : ymd(now)"
+      - let: from
+        value: "input.from ? replace(input.from, '-', '') : ymd(addDays(now, -182))"
+      - let: from
+        value: "from < LAB_MIN_DATE ? LAB_MIN_DATE : from"
+      - check: from <= to
+        error: 起始日期不能晚于结束日期
+      - let: res
+        request: { campus: hospital, url: /hospital/ctrl/laboratoryScience/listAllFiles.do, method: POST, query: { type: '${REPORT_KINDS[input.kind].type}', startDate: '${from}', endDate: '${to}' } }
+        as: response
+      - check: reportErr(res) == null
+        error: ${reportErr(res)}
+      - let: files
+        value: "json(res.text).rows ?? []"
+  - let: rows
+    value: "numbered(reportRows(files, input.kind), input.kind).map((r) => ({ ...r, year: input.kind == 'health' ? year : null }))"
+return: |
+  {
+    kind: input.kind,
+    name: REPORT_KINDS[input.kind].name + '报告',
+    ...(input.kind == 'health' ? { year, years } : { from: dateText(from), to: dateText(to) }),
+    reports: rows,
+    count: length(rows),
+    howToOpen: '在 校医院 页面（/p/health/home）点报告即可在手机上打开 PDF',
+    source: REPORT_SOURCE,
+  }

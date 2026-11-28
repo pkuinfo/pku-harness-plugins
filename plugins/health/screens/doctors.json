@@ -1,0 +1,27 @@
+{
+  "title": "{name}",
+  "description": "i看牙一个项目的医生、各自的余号和医事服务费。点医生让 AI 帮你看时间并预约（预约前会和你确认）。打开方式：/p/health/doctors?need=…&name=…",
+  "bindings": {
+    "/d": { "tool": "dentalDoctors", "args": { "need": { "$param": "need" }, "all": true }, "ttlMinutes": 2 }
+  },
+  "strings": {
+    "zh-Hans": { "doctors": "医生和余号", "left": "余号 ", "none": "这个项目现在没有医生出诊", "book": "帮我约", "doctor": "医生的号，先看看有哪些时间" , "note": "点医生，AI 会列出可约时间，确认后再预约。" },
+    "en": { "doctors": "Dentists and numbers left", "left": "Left: ", "none": "No dentist for this project right now", "book": "Help me book ", "doctor": " (dentist): show me the free times first", "note": "Tap a dentist: the AI lists the free times and books only after you confirm." }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "lg" }, "children": ["projNote", "card"] },
+      "projNote": { "type": "Text", "props": { "text": { "$state": "/d/note" }, "tone": "warn", "size": "small" }, "visible": { "$state": "/d/note" } },
+      "card": { "type": "Card", "props": { "title": { "$state": "/t/doctors" }, "subtitle": { "$state": "/t/note" } }, "children": ["list", "none"] },
+      "list": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/d/doctors", "key": "doctor" }, "children": ["row"] },
+      "row": {
+        "type": "ListItem",
+        "props": { "title": { "$item": "name" }, "subtitle": { "$template": "${dept} · ${memo}" }, "value": { "$template": "${/t/left}${left}" }, "icon": null },
+        "on": { "press": { "action": "ask", "params": { "text": { "$template": "${/t/book}${project} ${name}${/t/doctor}" } } } }
+      },
+      "none": { "type": "Text", "props": { "text": { "$state": "/t/none" }, "tone": "muted", "size": "body" }, "visible": { "$state": "/d/doctors/0", "eq": null } }
+    },
+    "state": { "d": null }
+  }
+}

@@ -1,0 +1,6 @@
+# An error head comes through with the server's text.
+tool: dentalDoctors
+input: { need: 26 }
+responses:
+  - { match: /api/Appt/GetDoctor, campus: hospital, body: { Head: { ErrorNo: '1', ErrorStr: 系统维护中 }, Data: null } }
+expectError: i看牙：系统维护中

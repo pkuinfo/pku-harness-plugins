@@ -1,0 +1,13 @@
+# UpdateAppt for a row of the user's own list that still shows 取消.
+tool: cancelDental
+input: { yyxh: 2164931 }
+responses:
+  - { match: /api/Appt/GetApptList, campus: hospital, file: appts.json }
+  - { match: /api/Appt/UpdateAppt?yyxh=2164931, campus: hospital, body: { Head: { ErrorNo: '0', ErrorStr: '' } } }
+expect:
+  cancelled: true
+  yyxh: 2164931
+  project: 拔牙
+  doctor: <doctor A>
+  time: '2026-12-01 08:00'
+  source: { title: i看牙（校医院口腔科）, url: 'http://222.29.72.252/index.html' }

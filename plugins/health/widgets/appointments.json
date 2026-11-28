@@ -1,0 +1,20 @@
+{
+  "title": "牙科预约",
+  "description": "我在 i看牙 待就诊的牙科预约，每 30 分钟刷新。",
+  "sizes": ["md", "lg"],
+  "defaultSize": "md",
+  "bindings": {
+    "/a": { "tool": "myAppointments", "ttlMinutes": 30 }
+  },
+  "strings": { "zh-Hans": { "none": "没有待就诊的预约" }, "en": { "none": "No upcoming appointments" } },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "sm" }, "children": ["list", "none"] },
+      "list": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/a/upcoming", "key": "yyxh" }, "children": ["row"] },
+      "row": { "type": "ListItem", "props": { "title": { "$item": "time" }, "subtitle": { "$template": "${project} · ${doctor}" }, "value": null, "icon": "clock" } },
+      "none": { "type": "Text", "props": { "text": { "$state": "/t/none" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/a/upcoming/0", "eq": null } }
+    },
+    "state": { "a": null }
+  }
+}

@@ -1,0 +1,7 @@
+# Less than 4 hours before the visit the hospital refuses.
+tool: cancelDental
+input: { yyxh: 2164931 }
+responses:
+  - { match: /api/Appt/GetApptList, campus: hospital, file: appts.json }
+  - { match: /api/Appt/UpdateAppt?yyxh=2164931, campus: hospital, body: { Head: { ErrorNo: '1', ErrorStr: 距就诊不足4小时，不能取消 } } }
+expectError: 取消失败：i看牙：距就诊不足4小时，不能取消

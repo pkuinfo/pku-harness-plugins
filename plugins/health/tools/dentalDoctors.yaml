@@ -1,0 +1,26 @@
+# POST /api/Appt/GetDoctor?need= (SapptDtl.html refreshData): Doctor: [{ text: "颌面外科-<name>\t余号-12",
+# value, memo: "医事服务费-30元", IsFav, profile }]. The adapter adds sessionKey and uid.
+title: 口腔科医生
+summary: 某个项目有哪些医生、各还剩几个号
+description: "Doctors for one dental project (`need` from dentalDepartments) with numbers left (`left`), the fee paid at the hospital and a short profile. Only doctors with numbers left unless all: true. Next: dentalSlots(need, doctor)."
+effect: read
+input:
+  need: { type: integer, min: 1, max: 999 }
+  all: { type: boolean, default: false, description: include doctors with no numbers left }
+steps:
+  - let: res
+    request: { campus: hospital, url: /api/Appt/GetDoctor, method: POST, query: { need: '${input.need}' } }
+    as: response
+  - check: dentalErr(res) == null
+    error: ${dentalErr(res)}
+  - let: doctors
+    value: "(dentalData(res).Doctor ?? []).map(doctorRow).map((d) => ({ ...d, project: needName(input.need) }))"
+return: |
+  {
+    need: input.need,
+    project: needName(input.need),
+    note: NEED_NOTES[str(input.need)] ?? null,
+    doctors: input.all ? doctors : doctors.filter((d) => d.left > 0),
+    total: doctors.length,
+    source: DENTAL_SOURCE,
+  }

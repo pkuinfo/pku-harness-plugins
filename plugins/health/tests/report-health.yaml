@@ -1,0 +1,12 @@
+# Opening the second report of 2026-03-15: the key is looked up again and goes only to the
+# adapter's downloadFile.do, which opens the PDF on the phone and answers { success, opened }.
+tool: report
+input: { kind: health, date: '20260315', year: '2026', n: 2 }
+responses:
+  - match: /hospital/ctrl/health/listAllFiles.do?year=2026
+    campus: hospital
+    body: { success: true, rows: [{ key: 2400010000_20260315_a.pdf }, { key: 2400010000_20260315_b.pdf }, { key: 2400010000_20260910.pdf }] }
+  - match: /hospital/ctrl/health/downloadFile.do?year=2026&key=2400010000_20260315_a.pdf&title=
+    campus: hospital
+    body: { success: true, opened: true }
+expect: { opened: true, title: 2026年03月15日 体检报告（第2份） }

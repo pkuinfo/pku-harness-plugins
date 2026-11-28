@@ -1,0 +1,5 @@
+{"Head":{"Code":"T","Token":"<sessionKey>","ErrorNo":"0","ErrorStr":""},"Data":{"Need":null,"Doctor":null,"YYRQ":null,"memo":null,"Needs":null,"List":[
+ {"XH":"2164931","Name":"<name>","Need":"拔牙","Doctor":"<doctor A>","YYRQ":"2026-12-01 08:00","Status":"0","Type":null,"IsRemark":false},
+ {"XH":"2100001","Name":"<name>","Need":"洁治(洗牙)","Doctor":"<doctor B>","YYRQ":"2026-10-20 09:30","Status":"1","Type":null,"IsRemark":false},
+ {"XH":"2100002","Name":"<name>","Need":"充填治疗(补牙)","Doctor":"<doctor C>","YYRQ":"2026-09-02 14:00","Status":"-1","Type":null,"IsRemark":false},
+ {"XH":"2100003","Name":"<name>","Need":"根管治疗(治牙)","Doctor":"<doctor D>","YYRQ":"2026-08-11 10:00","Status":"0","Type":null,"IsRemark":true}]}}

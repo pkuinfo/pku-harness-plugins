@@ -1,0 +1,73 @@
+{
+  "title": "校医院",
+  "description": "我的牙科预约、i看牙各项目有没有号（点项目看医生余号），以及体检、检验、检查报告（点报告在手机上打开 PDF）。",
+  "bindings": {
+    "/a": { "tool": "myAppointments", "ttlMinutes": 5 },
+    "/p": { "tool": "dentalDepartments", "ttlMinutes": 5 }
+  },
+  "strings": {
+    "zh-Hans": {
+      "mine": "我的牙科预约",
+      "noAppt": "现在没有待就诊的预约",
+      "dental": "口腔科（i看牙）",
+      "rules": "每周一个初诊号 · 下周同一天的号每天 09:00 放出",
+      "reports": "我的报告",
+      "reportsHint": "报告是你的医疗隐私：只在这里点开，在手机上以 PDF 打开，AI 看不到内容。",
+      "health": "体检报告",
+      "lab": "检验报告",
+      "exam": "检查报告",
+      "none": "这段时间没有报告",
+      "opened": "已在手机上打开",
+      "ask": "帮我约个牙医",
+      "askPrompt": "帮我看看校医院口腔科现在能约哪些号"
+    },
+    "en": {
+      "mine": "My dental appointments",
+      "noAppt": "No upcoming appointments",
+      "dental": "Dental clinic (i看牙)",
+      "rules": "One first visit a week · next week's numbers open daily at 09:00",
+      "reports": "My reports",
+      "reportsHint": "Reports are private medical records: they open only from here, as a PDF on your phone. The AI never sees them.",
+      "health": "Check-ups",
+      "lab": "Lab tests",
+      "exam": "Exams",
+      "none": "No reports in this period",
+      "opened": "Opened on your phone",
+      "ask": "Book a dentist for me",
+      "askPrompt": "Check which dental numbers I can book at the University Hospital right now"
+    }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "lg" }, "children": ["apptCard", "dentalCard", "reportCard", "ask"] },
+      "apptCard": { "type": "Card", "props": { "title": { "$state": "/t/mine" }, "subtitle": null }, "children": ["apptList", "apptNone"] },
+      "apptList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/a/upcoming", "key": "yyxh" }, "children": ["apptRow"] },
+      "apptRow": { "type": "ListItem", "props": { "title": { "$template": "${project} · ${doctor}" }, "subtitle": { "$template": "${time} · ${patient}" }, "value": { "$item": "status" }, "icon": "clock" } },
+      "apptNone": { "type": "Text", "props": { "text": { "$state": "/t/noAppt" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/a/upcoming/0", "eq": null } },
+      "dentalCard": { "type": "Card", "props": { "title": { "$state": "/t/dental" }, "subtitle": { "$state": "/t/rules" } }, "children": ["projectList"] },
+      "projectList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/p/projects", "key": "need" }, "children": ["projectRow"] },
+      "projectRow": {
+        "type": "ListItem",
+        "props": { "title": { "$item": "name" }, "subtitle": { "$item": "note" }, "value": { "$item": "status" }, "icon": null },
+        "on": { "press": { "action": "navigate", "params": { "href": { "$item": "link" } } } }
+      },
+      "reportCard": { "type": "Card", "props": { "title": { "$state": "/t/reports" }, "subtitle": { "$state": "/t/reportsHint" } }, "children": ["kinds", "reportList", "reportNone", "opened", "error"] },
+      "kinds": { "type": "Row", "props": { "gap": "sm", "align": "start", "wrap": true }, "children": ["bHealth", "bLab", "bExam"] },
+      "bHealth": { "type": "Button", "props": { "label": { "$state": "/t/health" }, "variant": "secondary" }, "on": { "press": { "action": "callTool", "params": { "tool": "health.reports", "input": { "kind": "health" }, "resultPath": "/r", "errorPath": "/error" } } } },
+      "bLab": { "type": "Button", "props": { "label": { "$state": "/t/lab" }, "variant": "secondary" }, "on": { "press": { "action": "callTool", "params": { "tool": "health.reports", "input": { "kind": "lab" }, "resultPath": "/r", "errorPath": "/error" } } } },
+      "bExam": { "type": "Button", "props": { "label": { "$state": "/t/exam" }, "variant": "secondary" }, "on": { "press": { "action": "callTool", "params": { "tool": "health.reports", "input": { "kind": "exam" }, "resultPath": "/r", "errorPath": "/error" } } } },
+      "reportList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/r/reports", "key": "title" }, "children": ["reportRow"] },
+      "reportRow": {
+        "type": "ListItem",
+        "props": { "title": { "$item": "title" }, "subtitle": null, "value": null, "icon": "book" },
+        "on": { "press": { "action": "callTool", "params": { "tool": "health.report", "input": { "kind": { "$item": "kind" }, "date": { "$item": "date" }, "year": { "$item": "year" }, "n": { "$item": "n" } }, "resultPath": "/opened", "errorPath": "/error" } } }
+      },
+      "reportNone": { "type": "Text", "props": { "text": { "$state": "/t/none" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/r/count", "eq": 0 } },
+      "opened": { "type": "Text", "props": { "text": { "$state": "/t/opened" }, "tone": "up", "size": "small" }, "visible": { "$state": "/opened" } },
+      "error": { "type": "Text", "props": { "text": { "$state": "/error" }, "tone": "down", "size": "body" }, "visible": { "$state": "/error" } },
+      "ask": { "type": "Button", "props": { "label": { "$state": "/t/ask" }, "variant": "primary" }, "on": { "press": { "action": "ask", "params": { "text": { "$state": "/t/askPrompt" } } } } }
+    },
+    "state": { "a": null, "p": null, "r": null, "opened": null, "error": null }
+  }
+}

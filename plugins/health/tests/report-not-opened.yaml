@@ -1,0 +1,7 @@
+# The adapter could not open it (no PDF came back): the tool says so.
+tool: report
+input: { kind: lab, date: '20261101' }
+responses:
+  - { match: /hospital/ctrl/laboratoryScience/listAllFiles.do, campus: hospital, body: { success: true, rows: [{ key: L01_88_20261101_x }] } }
+  - { match: /hospital/ctrl/laboratoryScience/downloadFile.do, campus: hospital, body: { success: false } }
+expectError: 报告没有打开

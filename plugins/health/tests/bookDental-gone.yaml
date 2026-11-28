@@ -1,0 +1,7 @@
+# The slot was taken meanwhile: no Upload.
+tool: bookDental
+now: 2026-11-28 20:10
+input: { need: 26, doctor: 57, yyxh: 9999999 }
+responses:
+  - { match: /api/Appt/GetYyrq?need=26&doctor=57, campus: hospital, file: slots.json }
+expectError: 这个时段已经没有号了

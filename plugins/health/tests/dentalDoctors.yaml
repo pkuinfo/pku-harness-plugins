@@ -1,0 +1,14 @@
+# GetDoctor need 26 sample: "颌面外科-<doctor>\t余号-12" → dept, name, numbers left, fee.
+tool: dentalDoctors
+input: { need: 26 }
+responses:
+  - { match: /api/Appt/GetDoctor?need=26, campus: hospital, file: doctors-26.json }
+expect:
+  need: 26
+  project: 拔牙
+  note: 如服用某些特殊药物，请先致电 62754203 咨询
+  doctors:
+    - { doctor: 57, name: <doctor>, dept: 颌面外科, left: 12, fee: 30, memo: 医事服务费-30元, profile: 男，主治医师，…擅长牙槽外科、复杂牙拔除。, favorite: false, project: 拔牙 }
+    - { doctor: 15, name: <doctor>, dept: 颌面外科, left: 15, fee: 50, memo: 医事服务费-50元, profile: 男，副主任医师，…, favorite: false, project: 拔牙 }
+  total: 2
+  source: { title: i看牙（校医院口腔科）, url: 'http://222.29.72.252/index.html' }

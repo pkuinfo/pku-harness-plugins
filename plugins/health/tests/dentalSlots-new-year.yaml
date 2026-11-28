@@ -1,0 +1,16 @@
+# Late December: a January slot belongs to next year.
+tool: dentalSlots
+now: 2026-12-29 10:00
+input: { need: 21, doctor: 9 }
+responses:
+  - match: /api/Appt/GetYyrq?need=21&doctor=9
+    campus: hospital
+    body: { Head: { ErrorNo: '0', ErrorStr: '' }, Data: { YYRQ: [{ text: "12-31 08:00\t星期四", value: '3000001' }, { text: "01-04 14:00\t星期一", value: '3000002' }] } }
+expect:
+  need: 21
+  project: 充填治疗(补牙)
+  doctor: 9
+  slots:
+    - { yyxh: 3000001, date: 2026-12-31, time: '08:00', weekday: 星期四, label: 12-31 08:00 星期四 }
+    - { yyxh: 3000002, date: 2027-01-04, time: '14:00', weekday: 星期一, label: 01-04 14:00 星期一 }
+  source: { title: i看牙（校医院口腔科）, url: 'http://222.29.72.252/index.html' }

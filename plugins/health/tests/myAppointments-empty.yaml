@@ -1,0 +1,8 @@
+tool: myAppointments
+responses:
+  - { match: /api/Appt/GetApptList, campus: hospital, file: appts-empty.json }
+expect:
+  appointments: []
+  upcoming: []
+  rules: 每周只能预约一个初诊号；下周同一天的号每天 09:00 放出；退号需在就诊前 4 小时以上；爽约将暂停一个月的网上预约。
+  source: { title: i看牙（校医院口腔科）, url: 'http://222.29.72.252/index.html' }

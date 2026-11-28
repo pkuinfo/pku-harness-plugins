@@ -1,0 +1,20 @@
+# 检验 (Lis), default the last 6 months up to today; the date is the key's third `_` part.
+tool: reports
+now: 2026-11-28 10:00
+input: { kind: lab }
+responses:
+  - match: /hospital/ctrl/laboratoryScience/listAllFiles.do?type=Lis&startDate=20260530&endDate=20261128
+    campus: hospital
+    body: { success: true, rows: [{ key: L01_88_20261101_x }, { key: L01_87_20260612_y }, { key: L01_odd }] }
+expect:
+  kind: lab
+  name: 检验报告
+  from: 2026-05-30
+  to: 2026-11-28
+  reports:
+    - { kind: lab, date: null, day: null, n: 1, count: 1, title: 检验报告, year: null }
+    - { kind: lab, date: '20261101', day: 2026-11-01, n: 1, count: 1, title: 2026年11月01日 检验报告, year: null }
+    - { kind: lab, date: '20260612', day: 2026-06-12, n: 1, count: 1, title: 2026年06月12日 检验报告, year: null }
+  count: 3
+  howToOpen: 在 校医院 页面（/p/health/home）点报告即可在手机上打开 PDF
+  source: { title: 校医院报告查询（门户 → 体检报告 / 检验报告 / 检查报告）, url: 'https://portal.pku.edu.cn/portal2017/' }

@@ -1,0 +1,17 @@
+# The slot is still free → Upload with yyxh only (the adapter adds sessionKey, id, name, phone).
+tool: bookDental
+now: 2026-11-28 20:10
+input: { need: 26, doctor: 57, yyxh: 2165004 }
+responses:
+  - { match: /api/Appt/GetYyrq?need=26&doctor=57, campus: hospital, file: slots.json }
+  - { match: /api/Appt/Upload?yyxh=2165004, campus: hospital, body: { Head: { ErrorNo: '0', ErrorStr: '' }, Data: null } }
+expect:
+  booked: true
+  project: 拔牙
+  doctor: 57
+  date: 2026-12-01
+  time: '10:00'
+  weekday: 星期二
+  child: null
+  note: 该时段为看诊开始时间，请务必准时到院，迟到可能影响当次就诊。退号需提前 4 小时；爽约将暂停一个月的网上预约。
+  source: { title: i看牙（校医院口腔科）, url: 'http://222.29.72.252/index.html' }

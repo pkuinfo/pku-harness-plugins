@@ -1,0 +1,58 @@
+# Opens one report PDF on the phone. HealthListController.js / LaboratoryScienceListController.js downloadFile():
+#   location.href = '/hospital/ctrl/health/downloadFile.do?year=&key=&_rand=' (体检)
+#   location.href = '/hospital/ctrl/laboratoryScience/downloadFile.do?type=&key=&_rand=' (检验 / 检查)
+# The key is looked up again from the list (by kind, date and the page's 第 n 份 number), so it never
+# leaves this tool. The app's adapter fetches the PDF and opens it in the system viewer; it returns
+# only { success, opened }: the report never reaches a plugin or the model. A tap on a screen only.
+title: 打开报告
+summary: 在手机上打开一份校医院报告（PDF）
+description: Open one of the user's 校医院 reports as a PDF on the phone (a tap on the health screen only).
+effect: read
+userOnly: true
+input:
+  kind: { type: string, enum: [health, lab, exam] }
+  date: { type: string, optional: true, pattern: '^\d{8}$', description: YYYYMMDD from reports }
+  year: { type: string, optional: true, pattern: '^\d{4}$', description: 'health: the year it is listed under' }
+  n: { type: integer, default: 1, min: 1, max: 50 }
+limits: { seconds: 120 }
+steps:
+  - check: "input.kind == 'health' ? (input.year != null || input.date != null) : input.date != null"
+    error: 缺少报告日期
+  - let: files
+    value: "[]"
+  - if: "input.kind == 'health'"
+    then:
+      - let: res
+        request: { campus: hospital, url: /hospital/ctrl/health/listAllFiles.do, method: POST, query: { year: "${input.year ?? slice(input.date, 0, 4)}" } }
+        as: response
+      - check: reportErr(res) == null
+        error: ${reportErr(res)}
+      - let: files
+        value: "json(res.text).rows ?? []"
+    else:
+      - let: res
+        request: { campus: hospital, url: /hospital/ctrl/laboratoryScience/listAllFiles.do, method: POST, query: { type: '${REPORT_KINDS[input.kind].type}', startDate: '${input.date}', endDate: '${input.date}' } }
+        as: response
+      - check: reportErr(res) == null
+        error: ${reportErr(res)}
+      - let: files
+        value: "json(res.text).rows ?? []"
+  - let: rows
+    value: reportRows(files, input.kind)
+  - let: titled
+    value: numbered(rows, input.kind)
+  - let: i
+    value: "titled.findIndex((r) => r.date == (input.date ?? null) && r.n == input.n)"
+  - check: i >= 0
+    error: 没有找到这份报告，请刷新列表再试
+  - let: key
+    value: rows[i].key
+  - let: opened
+    request:
+      campus: hospital
+      url: "${REPORT_KINDS[input.kind].path}/downloadFile.do"
+      query: "${input.kind == 'health' ? { year: input.year ?? slice(input.date, 0, 4), key, title: titled[i].title } : { type: REPORT_KINDS[input.kind].type, key, title: titled[i].title }}"
+    as: json
+  - check: opened?.opened == true
+    error: 报告没有打开
+return: "{ opened: true, title: titled[i].title }"

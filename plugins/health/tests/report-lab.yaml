@@ -1,0 +1,7 @@
+# 检验: listed for that one day, then downloadFile.do?type=Lis&key=….
+tool: report
+input: { kind: lab, date: '20261101' }
+responses:
+  - { match: /hospital/ctrl/laboratoryScience/listAllFiles.do?type=Lis&startDate=20261101&endDate=20261101, campus: hospital, body: { success: true, rows: [{ key: L01_88_20261101_x }] } }
+  - { match: /hospital/ctrl/laboratoryScience/downloadFile.do?type=Lis&key=L01_88_20261101_x, campus: hospital, body: { success: true, opened: true } }
+expect: { opened: true, title: 2026年11月01日 检验报告 }

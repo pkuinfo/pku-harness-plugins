@@ -1,0 +1,13 @@
+# No 体检 report yet: no listAllFiles call.
+tool: reports
+responses:
+  - { match: /hospital/ctrl/health/listAllDirs.do, campus: hospital, body: { success: true, size: 0, rows: [] } }
+expect:
+  kind: health
+  name: 体检报告
+  year: null
+  years: []
+  reports: []
+  count: 0
+  howToOpen: 在 校医院 页面（/p/health/home）点报告即可在手机上打开 PDF
+  source: { title: 校医院报告查询（门户 → 体检报告 / 检验报告 / 检查报告）, url: 'https://portal.pku.edu.cn/portal2017/' }

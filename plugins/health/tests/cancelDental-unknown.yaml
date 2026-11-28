@@ -1,0 +1,5 @@
+tool: cancelDental
+input: { yyxh: 1234 }
+responses:
+  - { match: /api/Appt/GetApptList, campus: hospital, file: appts.json }
+expectError: 预约记录里没有这个预约（yyxh 1234）

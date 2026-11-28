@@ -1,0 +1,14 @@
+# Doctors with 余号-0 are left out unless all: true.
+tool: dentalDoctors
+input: { need: 19 }
+responses:
+  - match: /api/Appt/GetDoctor?need=19
+    campus: hospital
+    body: { Head: { ErrorNo: '0', ErrorStr: '' }, Data: { Doctor: [{ text: "牙周科-<doctor>\t余号-0", value: '8', memo: 医事服务费-30元, IsFav: true, profile: '' }] } }
+expect:
+  need: 19
+  project: 洁治(洗牙)
+  note: null
+  doctors: []
+  total: 1
+  source: { title: i看牙（校医院口腔科）, url: 'http://222.29.72.252/index.html' }

@@ -1,0 +1,7 @@
+# success false → the page's msg.
+tool: reports
+now: 2026-11-28 10:00
+input: { kind: lab, from: 2026-11-01 }
+responses:
+  - { match: /hospital/ctrl/laboratoryScience/listAllFiles.do, campus: hospital, body: { success: false, msg: 起始日期格式不对 } }
+expectError: 校医院报告系统：起始日期格式不对

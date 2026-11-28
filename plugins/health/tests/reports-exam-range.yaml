@@ -1,0 +1,15 @@
+# 检查 (Ris) with a range that starts before 2022-09-01: clamped like the page's minDate.
+tool: reports
+now: 2026-11-28 10:00
+input: { kind: exam, from: 2021-01-01, to: 2023-06-30 }
+responses:
+  - { match: /hospital/ctrl/laboratoryScience/listAllFiles.do?type=Ris&startDate=20220901&endDate=20230630, campus: hospital, body: { success: true, rows: [] } }
+expect:
+  kind: exam
+  name: 检查报告
+  from: 2022-09-01
+  to: 2023-06-30
+  reports: []
+  count: 0
+  howToOpen: 在 校医院 页面（/p/health/home）点报告即可在手机上打开 PDF
+  source: { title: 校医院报告查询（门户 → 体检报告 / 检验报告 / 检查报告）, url: 'https://portal.pku.edu.cn/portal2017/' }

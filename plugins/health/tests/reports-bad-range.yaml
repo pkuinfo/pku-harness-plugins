@@ -1,0 +1,4 @@
+tool: reports
+now: 2026-11-28 10:00
+input: { kind: exam, from: 2026-11-20, to: 2026-11-01 }
+expectError: 起始日期不能晚于结束日期

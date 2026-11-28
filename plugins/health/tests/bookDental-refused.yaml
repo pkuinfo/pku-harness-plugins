@@ -1,0 +1,8 @@
+# The hospital refuses (e.g. one first visit a week): its text comes through.
+tool: bookDental
+now: 2026-11-28 20:10
+input: { need: 26, doctor: 57, yyxh: 2164931 }
+responses:
+  - { match: /api/Appt/GetYyrq?need=26&doctor=57, campus: hospital, file: slots.json }
+  - { match: /api/Appt/Upload?yyxh=2164931, campus: hospital, body: { Head: { ErrorNo: '1', ErrorStr: 您本周已预约过初诊号 } } }
+expectError: 预约失败：i看牙：您本周已预约过初诊号

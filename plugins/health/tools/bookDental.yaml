@@ -1,0 +1,52 @@
+# POST /api/Appt/Upload (SapptDtl.html, the .online click inside .rpt / .childrenrpt):
+#   "/api/Appt/Upload?sessionKey="+token+"&id="+userid+"&name="+username+"&yyxh="+this.value+"&phone="+phone
+# The adapter builds exactly that query (name = the chosen child for 儿童口腔, `child` 1–3); the
+# plugin sends only yyxh and child. Head.ErrorNo 0 = booked (the page then shows its notice).
+# Before booking we re-read the doctor's free times, as the page does when the dialog opens.
+title: 预约牙科
+summary: 在 i看牙 预约一个就诊时段（真的会预约）
+description: >-
+  Book one i看牙 dental slot. need, doctor and yyxh come from dentalDepartments / dentalDoctors / dentalSlots.
+  This really books: only call it after telling the user the exact project, doctor, date and time and the user said yes.
+  For 儿童口腔 (need 29) pass child (1–3, from dentalDepartments patient.children). The fee is paid at the hospital.
+effect: write
+input:
+  need: { type: integer, min: 1, max: 999 }
+  doctor: { type: integer, min: 1 }
+  yyxh: { type: integer, min: 1 }
+  child: { type: integer, optional: true, min: 1, max: 3, description: 'only for 儿童口腔 (need 29): which child on file' }
+steps:
+  - check: "input.need != CHILD_NEED || input.child != null"
+    error: 儿童口腔要指定为哪个孩子预约（child，见 dentalDepartments 的 patient.children）
+  - check: "input.need == CHILD_NEED || input.child == null"
+    error: 只有儿童口腔（29）可以给孩子预约
+  - let: free
+    request: { campus: hospital, url: /api/Appt/GetYyrq, method: POST, query: { need: '${input.need}', doctor: '${input.doctor}' } }
+    as: response
+  - check: dentalErr(free) == null
+    error: ${dentalErr(free)}
+  - let: slot
+    value: "(dentalData(free).YYRQ ?? []).map((y) => slotRow(y, now)).find((s) => s.yyxh == input.yyxh)"
+  - check: slot != null
+    error: 这个时段已经没有号了，请用 dentalSlots 重新看看
+  - let: res
+    request:
+      campus: hospital
+      url: /api/Appt/Upload
+      method: POST
+      query: "${input.child == null ? { yyxh: str(input.yyxh) } : { yyxh: str(input.yyxh), child: str(input.child) }}"
+    as: response
+  - check: dentalErr(res) == null
+    error: "预约失败：${dentalErr(res)}"
+return: |
+  {
+    booked: true,
+    project: needName(input.need),
+    doctor: input.doctor,
+    date: slot.date,
+    time: slot.time,
+    weekday: slot.weekday,
+    child: input.child ?? null,
+    note: '该时段为看诊开始时间，请务必准时到院，迟到可能影响当次就诊。退号需提前 4 小时；爽约将暂停一个月的网上预约。',
+    source: DENTAL_SOURCE,
+  }

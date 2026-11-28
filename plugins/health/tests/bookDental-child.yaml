@@ -1,0 +1,19 @@
+# 儿童口腔 books in a child's name: the plugin sends child, the adapter turns it into name.
+tool: bookDental
+now: 2026-11-28 20:10
+input: { need: 29, doctor: 31, yyxh: 2170001, child: 1 }
+responses:
+  - match: /api/Appt/GetYyrq?need=29&doctor=31
+    campus: hospital
+    body: { Head: { ErrorNo: '0', ErrorStr: '' }, Data: { YYRQ: [{ text: "12-03 15:00\t星期四", value: '2170001' }] } }
+  - { match: /api/Appt/Upload?yyxh=2170001&child=1, campus: hospital, body: { Head: { ErrorNo: '0', ErrorStr: '' } } }
+expect:
+  booked: true
+  project: 儿童口腔(15岁以下)
+  doctor: 31
+  date: 2026-12-03
+  time: '15:00'
+  weekday: 星期四
+  child: 1
+  note: 该时段为看诊开始时间，请务必准时到院，迟到可能影响当次就诊。退号需提前 4 小时；爽约将暂停一个月的网上预约。
+  source: { title: i看牙（校医院口腔科）, url: 'http://222.29.72.252/index.html' }

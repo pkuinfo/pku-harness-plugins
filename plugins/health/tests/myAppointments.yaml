@@ -1,0 +1,14 @@
+# List.html statuses: 0 → can be cancelled, 1 完成, -1 已取消, IsRemark → 待评价 (no cancel).
+tool: myAppointments
+responses:
+  - { match: /api/Appt/GetApptList, campus: hospital, file: appts.json }
+expect:
+  appointments:
+    - { yyxh: 2164931, patient: <name>, project: 拔牙, doctor: <doctor A>, time: '2026-12-01 08:00', status: 已预约, cancellable: true }
+    - { yyxh: 2100001, patient: <name>, project: 洁治(洗牙), doctor: <doctor B>, time: '2026-10-20 09:30', status: 已完成, cancellable: false }
+    - { yyxh: 2100002, patient: <name>, project: 充填治疗(补牙), doctor: <doctor C>, time: '2026-09-02 14:00', status: 已取消, cancellable: false }
+    - { yyxh: 2100003, patient: <name>, project: 根管治疗(治牙), doctor: <doctor D>, time: '2026-08-11 10:00', status: 待评价, cancellable: false }
+  upcoming:
+    - { yyxh: 2164931, patient: <name>, project: 拔牙, doctor: <doctor A>, time: '2026-12-01 08:00', status: 已预约, cancellable: true }
+  rules: 每周只能预约一个初诊号；下周同一天的号每天 09:00 放出；退号需在就诊前 4 小时以上；爽约将暂停一个月的网上预约。
+  source: { title: i看牙（校医院口腔科）, url: 'http://222.29.72.252/index.html' }

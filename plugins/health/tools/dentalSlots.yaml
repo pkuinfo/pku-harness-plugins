@@ -1,0 +1,18 @@
+# POST /api/Appt/GetYyrq?need=&doctor= (SapptDtl.html $(".rpt").click): YYRQ: [{ text: "12-01 08:00\t星期二",
+# value: yyxh }], the free start times of one doctor. The adapter adds sessionKey and uid.
+title: 可约时段
+summary: 某位医生还能约的就诊时间
+description: "Free start times of one dentist (`need` from dentalDepartments, `doctor` from dentalDoctors). Each slot has `yyxh`, the id bookDental needs. The time is when the visit starts; the patient must be on time."
+effect: read
+input:
+  need: { type: integer, min: 1, max: 999 }
+  doctor: { type: integer, min: 1 }
+steps:
+  - let: res
+    request: { campus: hospital, url: /api/Appt/GetYyrq, method: POST, query: { need: '${input.need}', doctor: '${input.doctor}' } }
+    as: response
+  - check: dentalErr(res) == null
+    error: ${dentalErr(res)}
+  - let: slots
+    value: "(dentalData(res).YYRQ ?? []).map((y) => slotRow(y, now))"
+return: "{ need: input.need, project: needName(input.need), doctor: input.doctor, slots, source: DENTAL_SOURCE }"

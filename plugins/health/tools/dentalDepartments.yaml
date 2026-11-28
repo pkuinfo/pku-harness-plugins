@@ -1,0 +1,28 @@
+# POST /api/Appt/GetNeeds (Sappt.html): rows of two projects { text, value, Online, text2, value2, Online2 }.
+# /harness/profile is answered by the app itself: the patient name, the children on file (儿童口腔
+# books in a child's name) and whether a phone number is on file (booking needs one).
+title: 口腔科项目
+summary: i看牙各预约项目现在有没有号
+description: "校医院口腔科 (i看牙) projects with whether each has numbers now (bookable), plus who can be booked for (the user, and children on file for 儿童口腔 need 29). Start of every dental booking: dentalDepartments → dentalDoctors(need) → dentalSlots(need, doctor) → confirm with the user → bookDental."
+effect: read
+steps:
+  - let: res
+    request: { campus: hospital, url: /api/Appt/GetNeeds, method: POST }
+    as: response
+  - check: dentalErr(res) == null
+    error: ${dentalErr(res)}
+  - let: rows
+    value: "dentalData(res).Needs ?? []"
+  - let: profile
+    request: { campus: hospital, url: /harness/profile }
+    as: json
+return: |
+  {
+    projects: sortBy(flatMap(rows, (r) => [
+      { need: num(r.value), name: r.text, bookable: r.Online == '可预约', status: r.Online, note: NEED_NOTES[str(r.value)] ?? null, link: '/p/health/doctors?need=' + r.value + '&name=' + encode(r.text) },
+      ...(r.value2 ? [{ need: num(r.value2), name: r.text2, bookable: r.Online2 == '可预约', status: r.Online2, note: NEED_NOTES[str(r.value2)] ?? null, link: '/p/health/doctors?need=' + r.value2 + '&name=' + encode(r.text2) }] : []),
+    ]).filter((p) => p.need), (p) => p.need),
+    patient: { name: profile.Data?.name ?? null, hasPhone: profile.Data?.hasPhone == true, children: profile.Data?.children ?? [] },
+    rules: RULES,
+    source: DENTAL_SOURCE,
+  }

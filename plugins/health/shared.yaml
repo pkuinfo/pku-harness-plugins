@@ -1,0 +1,108 @@
+# 校医院 (222.29.72.252, campus service `hospital`; pkucli docs/portal-services-api.md §4).
+# The app's adapter (src/core/campus/adapters/hospital.ts) signs in through the portal, adds the
+# i看牙 session (sessionKey, uid, name, phone) itself and passes the reports' 手机令牌 / SMS check;
+# plugins only name /api/Appt/<call> and /hospital/... paths from its allow-list.
+# i看牙 answers { Head: { ErrorNo, ErrorStr }, Data: { Needs | Doctor | YYRQ | List } }; the
+# reports answer { success, rows, msg }.
+constants:
+  # GetNeeds values (Sappt.html); the names are the page's.
+  NEEDS:
+    '19': 洁治(洗牙)
+    '20': 牙周系统治疗
+    '21': 充填治疗(补牙)
+    '22': 根管治疗(治牙)
+    '23': 修复治疗(镶牙)
+    '24': 种植修复(种牙)
+    '25': 正畸初诊咨询
+    '26': 拔牙
+    '28': 正畸(保持器)
+    '29': 儿童口腔(15岁以下)
+  CHILD_NEED: 29
+  # SapptDtl.html memos per project.
+  NEED_NOTES:
+    '25': 仅限正畸咨询，正畸复诊请拨打 62754203 预约（正畸所有项目均为自费项目）
+    '26': 如服用某些特殊药物，请先致电 62754203 咨询
+    '29': 儿童口腔退号需提前 4 小时
+  # List.html showXQ(): Status 9 锁定, -1 已取消, 1 完成, 2 停诊, 3 爽约; otherwise it can be cancelled.
+  APPT_STATUS: { '9': 锁定, '-1': 已取消, '1': 已完成, '2': 停诊, '3': 爽约 }
+  REPORT_KINDS:
+    health: { name: 体检, path: /hospital/ctrl/health }
+    lab: { name: 检验, path: /hospital/ctrl/laboratoryScience, type: Lis }
+    exam: { name: 检查, path: /hospital/ctrl/laboratoryScience, type: Ris }
+  LAB_MIN_DATE: '20220901'
+  RULES: 每周只能预约一个初诊号；下周同一天的号每天 09:00 放出；退号需在就诊前 4 小时以上；爽约将暂停一个月的网上预约。
+  DENTAL_SOURCE: { title: i看牙（校医院口腔科）, url: 'http://222.29.72.252/index.html' }
+  REPORT_SOURCE: { title: 校医院报告查询（门户 → 体检报告 / 检验报告 / 检查报告）, url: 'https://portal.pku.edu.cn/portal2017/' }
+functions:
+  # i看牙 errors: HTTP, the pages' `message` answer (signed out), or Head.ErrorNo != 0.
+  dentalErr: |
+    (r) => r.status == 401 ? 'i看牙登录已失效，请重新登录校园账号'
+      : r.status >= 400 ? 'i看牙返回 HTTP ' + r.status
+      : json(r.text, null) == null ? 'i看牙没有正常响应'
+      : json(r.text, null).message != null ? 'i看牙：' + json(r.text, null).message
+      : str(json(r.text, null).Head?.ErrorNo ?? '0') != '0' ? 'i看牙：' + (json(r.text, null).Head?.ErrorStr || '请求失败')
+      : null
+  dentalData: (r) => json(r.text).Data ?? {}
+  reportErr: |
+    (r) => r.status == 401 ? '校医院报告系统登录已失效，请重新登录校园账号'
+      : r.status >= 400 ? '校医院报告系统返回 HTTP ' + r.status
+      : json(r.text, null) == null ? '校医院报告系统没有正常响应'
+      : json(r.text, null).success != true ? '校医院报告系统：' + (json(r.text, null).msg || json(r.text, null).errMsg || '查询失败')
+      : null
+  needName: "(v) => NEEDS[str(v)] ?? ('项目 ' + v)"
+  # GetDoctor text "颌面外科-<name>\t余号-12", memo "医事服务费-30元".
+  doctorRow: |
+    (d) => ({
+      doctor: num(d.value),
+      name: trim(replace(split(str(d.text), '\t')[0], '^[^-]*-', '')),
+      dept: trim(match(str(d.text), '^([^-\t]*)-', 1) ?? ''),
+      left: num(match(str(d.text), '余号-(\d+)', 1), 0),
+      fee: num(match(str(d.memo), '(\d+(?:\.\d+)?)元', 1), null),
+      memo: d.memo ?? null,
+      profile: d.profile ?? null,
+      favorite: d.IsFav == true,
+    })
+  # GetYyrq text "12-01 08:00\t星期二"; the year is the next one when the month has passed.
+  slotRow: |
+    (y, nowMs) => ({
+      yyxh: num(y.value),
+      date: slotYear(str(match(str(y.text), '^(\d{2})-', 1)), nowMs) + '-' + match(str(y.text), '^(\d{2}-\d{2})', 1),
+      time: match(str(y.text), '(\d{1,2}:\d{2})', 1),
+      weekday: match(str(y.text), '(星期.)', 1),
+      label: replace(str(y.text), '\t', ' '),
+    })
+  slotYear: "(mm, nowMs) => str(int(formatDate(nowMs, 'YYYY')) + (num(mm, 0) < int(formatDate(nowMs, 'MM')) - 6 ? 1 : 0))"
+  # List.html: a cancel button unless the status says otherwise or the visit was rated (IsRemark).
+  apptRow: |
+    (a) => ({
+      yyxh: num(a.XH),
+      patient: a.Name,
+      project: a.Need,
+      doctor: a.Doctor,
+      time: a.YYRQ,
+      status: APPT_STATUS[str(a.Status)] ?? (a.IsRemark ? '待评价' : '已预约'),
+      cancellable: APPT_STATUS[str(a.Status)] == null && !a.IsRemark,
+    })
+  ymd: "(ms) => formatDate(ms, 'YYYYMMDD')"
+  # HealthListController.js formatHealthFileDate: the first valid 8-digit 19xx/20xx run in the key.
+  healthDate: |
+    (key) => (matchAll(str(key), '(?:^|[^0-9])((?:19|20)\d{6})(?=[^0-9]|$)') ?? []).map(m => m[1]).find(d => validYmd(d)) ?? null
+  # LaboratoryScienceListController.js prepareLaboratoryFiles: the third `_` part when it is 8 digits.
+  labDate: |
+    (key) => test(split(str(key), '_')[2] ?? '', '^\d{8}$') ? split(str(key), '_')[2] : null
+  validYmd: |
+    (d) => test(str(d), '^\d{8}$') && formatDate(date(slice(d, 0, 4) + '-' + slice(d, 4, 6) + '-' + slice(d, 6, 8)), 'YYYYMMDD') == d
+  dateText: "(d) => d == null ? null : slice(d, 0, 4) + '-' + slice(d, 4, 6) + '-' + slice(d, 6, 8)"
+  # The pages' displayTitle: 「2026年03月01日 体检报告（第2份）」 (newest key first, numbered per date).
+  reportRows: "(files, kind) => sortBy(isList(files) ? files : [], (f) => str(f.key), true).map((f) => ({ key: str(f.key), d: kind == 'health' ? healthDate(f.key) : labDate(f.key) }))"
+  numbered: |
+    (rows, kind) => rows.map((r, i) => ({
+      kind,
+      date: r.d,
+      day: dateText(r.d),
+      n: rows.slice(0, i + 1).filter(x => x.d == r.d).length,
+      count: rows.filter(x => x.d == r.d).length,
+    })).map((x) => ({
+      ...x,
+      title: (x.date ? slice(x.date, 0, 4) + '年' + slice(x.date, 4, 6) + '月' + slice(x.date, 6, 8) + '日 ' : '') + REPORT_KINDS[kind].name + '报告' + (x.count > 1 ? '（第' + x.n + '份）' : ''),
+    }))

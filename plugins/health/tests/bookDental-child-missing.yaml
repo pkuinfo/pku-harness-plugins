@@ -1,0 +1,4 @@
+# 儿童口腔 without a child: nothing is sent.
+tool: bookDental
+input: { need: 29, doctor: 31, yyxh: 2170001 }
+expectError: 儿童口腔要指定为哪个孩子预约

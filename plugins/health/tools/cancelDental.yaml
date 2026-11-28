@@ -1,0 +1,28 @@
+# POST /api/Appt/UpdateAppt?yyxh= (List.html $(".updatecancel").click, with $(".edityyxh") = the row's XH).
+# Only a row of the user's own list that still shows the cancel button (apptRow cancellable).
+title: 取消牙科预约
+summary: 取消一个 i看牙 预约（真的会取消）
+description: >-
+  Cancel one of the user's i看牙 appointments (`yyxh` from myAppointments, cancellable rows only). This really cancels:
+  name the project, doctor and time to the user and wait for a yes first. Cancel at least 4 hours before the visit.
+effect: write
+input:
+  yyxh: { type: integer, min: 1 }
+steps:
+  - let: list
+    request: { campus: hospital, url: /api/Appt/GetApptList, method: POST }
+    as: response
+  - check: dentalErr(list) == null
+    error: ${dentalErr(list)}
+  - let: row
+    value: "(dentalData(list).List ?? []).map(apptRow).find((a) => a.yyxh == input.yyxh)"
+  - check: row != null
+    error: 预约记录里没有这个预约（yyxh ${input.yyxh}）
+  - check: row.cancellable
+    error: "这个预约现在是「${row.status}」，不能取消"
+  - let: res
+    request: { campus: hospital, url: /api/Appt/UpdateAppt, method: POST, query: { yyxh: '${input.yyxh}' } }
+    as: response
+  - check: dentalErr(res) == null
+    error: "取消失败：${dentalErr(res)}"
+return: "{ cancelled: true, yyxh: input.yyxh, project: row.project, doctor: row.doctor, time: row.time, source: DENTAL_SOURCE }"

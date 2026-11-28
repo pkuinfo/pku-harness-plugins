@@ -10,7 +10,7 @@ tools as { "PLUGIN.md": "...", "tools/x.yaml": "..." }.
 
 ## PLUGIN.md frontmatter
 spec: 1 · id: kebab-case · name · description (4–200) · version: 1.0.0 · author
-optional: icon, homepage, shared: shared.yaml ({ constants, functions } every tool sees), campus: [card|its|treehole|blackboard|elective|cwfw|cwpay|bdkj|library|library-space|mail|rec|xiaobei|zhixue|epe|disk|simso|wyqqh|wproc|repair|directory]
+optional: icon, homepage, shared: shared.yaml ({ constants, functions } every tool sees), campus: [card|its|treehole|blackboard|elective|cwfw|cwpay|bdkj|library|library-space|mail|rec|xiaobei|zhixue|epe|disk|simso|wyqqh|wproc|repair|directory|hospital]
 (campus services called with the user's signed-in session), network: [host, *.host] (public
 HTTPS hosts), abilities: [verify|otp|todos|timetable|scheduler|browser|campusPage|sms|files|crypto|cloud],
 tools: { name: tools/name.yaml }, dataSources: { name: { tool, args?, ttl: 10m } },

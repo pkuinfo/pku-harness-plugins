@@ -1,0 +1,6 @@
+# The list changed since it was shown: nothing is downloaded.
+tool: report
+input: { kind: exam, date: '20261101', n: 2 }
+responses:
+  - { match: /hospital/ctrl/laboratoryScience/listAllFiles.do?type=Ris&startDate=20261101&endDate=20261101, campus: hospital, body: { success: true, rows: [{ key: R01_88_20261101_x }] } }
+expectError: 没有找到这份报告，请刷新列表再试
