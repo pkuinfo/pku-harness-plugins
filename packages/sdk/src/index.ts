@@ -1,3 +1,4 @@
+export * from './appearance';
 export * from './campus';
 export * from './captcha';
 export * from './clock';

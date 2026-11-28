@@ -9,6 +9,7 @@ import { dashboardPlugin } from './dashboard/src';
 import { deepseekPlugin } from './deepseek/src';
 import { filesPlugin } from './files/src';
 import { settingsPlugin } from './settings/src';
+import { themePlugin } from './theme/src';
 import { ledgerPlugin } from './ledger/src';
 import { memoryPlugin } from './memory/src';
 import { openAICompatiblePlugin } from './openai-compatible/src';
@@ -44,6 +45,7 @@ export const builtinPlugins: PluginDef[] = [
   memoryPlugin,
   filesPlugin,
   settingsPlugin,
+  themePlugin,
   pluginsPlugin,
   deepseekPlugin,
   openAICompatiblePlugin,

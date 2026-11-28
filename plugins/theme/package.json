@@ -1,0 +1,16 @@
+{
+  "name": "@pku-harness/plugin-theme",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Restyle the app from chat: colours, presets and the backdrop behind every tab",
+  "type": "module",
+  "main": "src/index.ts",
+  "license": "MIT",
+  "pkuHarness": {
+    "builtin": true
+  },
+  "peerDependencies": {
+    "@pku-harness/sdk": "*",
+    "zod": "^4.0.0"
+  }
+}
