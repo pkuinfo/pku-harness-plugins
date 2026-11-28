@@ -19,6 +19,6 @@ return: |
   {
     ...dishOf(d),
     attributes: d.attributes ?? {},
-    ...(d.community?.display_allowed ? { distribution: d.community.distribution } : {}),
+    ...(d.community?.display_allowed ? { distribution: map(['5', '4', '3', '2', '1'], (k) => ({ label: k + '★', value: d.community.distribution?.[k] ?? 0 })) } : {}),
     source: FXB_SOURCE,
   }

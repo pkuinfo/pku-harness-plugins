@@ -1,0 +1,37 @@
+{
+  "title": "体育场馆",
+  "description": "场馆实时人数，今天羽毛球场（邱德拔、五四）还空着的场和时段，场馆通知。",
+  "bindings": {
+    "/crowd": { "tool": "crowd", "refreshSeconds": 60 },
+    "/qdb": { "tool": "slots", "args": { "siteId": 60 }, "ttlMinutes": 2 },
+    "/ws": { "tool": "slots", "args": { "siteId": 86 }, "ttlMinutes": 2 },
+    "/n": { "tool": "notices", "ttlMinutes": 60 }
+  },
+  "strings": {
+    "zh-Hans": { "people": "场馆里现在的人数", "badminton": "今天还能约的羽毛球场", "none": "今天已经约满了", "courts": "空场：", "book": "去预约", "opens": "新的一天 ", "opens2": " 放号，可提前 ", "days": " 天", "notices": "场馆通知", "ask": "帮我找个能打球的时间", "askPrompt": "帮我看看这几天邱德拔和五四的羽毛球场，什么时候有空场" },
+    "en": { "people": "People in the venues now", "badminton": "Badminton courts still free today", "none": "Fully booked today", "courts": "Free courts: ", "book": "Book", "opens": "New days open at ", "opens2": ", up to ", "days": " days ahead", "notices": "Venue notices", "ask": "Find me a time to play", "askPrompt": "Check the badminton courts at 邱德拔 and 五四 over the next few days and tell me when there are free courts" }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "lg" }, "children": ["crowdCard", "qdbCard", "wsCard", "noticeCard", "ask"] },
+      "crowdCard": { "type": "Card", "props": { "title": { "$state": "/t/people" }, "subtitle": { "$template": "${/refreshIn}s" } }, "children": ["crowdChart"] },
+      "crowdChart": { "type": "Chart", "props": { "kind": "column", "data": { "$state": "/crowd/chart" }, "valuePrefix": null, "decimals": 0, "tone": "accent", "centerLabel": null, "centerCaption": null } },
+      "qdbCard": { "type": "Card", "props": { "title": { "$template": "${/qdb/venue} · ${/qdb/site}" }, "subtitle": { "$template": "${/t/opens}${/qdb/opensAt}${/t/opens2}${/qdb/advanceDays}${/t/days}" } }, "children": ["qdbList", "qdbNone", "qdbBook"] },
+      "qdbList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/qdb/free", "key": "time" }, "children": ["qdbRow"] },
+      "qdbRow": { "type": "ListItem", "props": { "title": { "$item": "time" }, "subtitle": { "$template": "${/t/courts}${courts}" }, "value": null, "icon": "clock" } },
+      "qdbNone": { "type": "Text", "props": { "text": { "$state": "/t/none" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/qdb/free/0", "eq": null } },
+      "qdbBook": { "type": "Button", "props": { "label": { "$state": "/t/book" }, "variant": "secondary" }, "on": { "press": { "action": "callTool", "params": { "tool": "sports.open", "input": { "siteId": 60 } } } } },
+      "wsCard": { "type": "Card", "props": { "title": { "$template": "${/ws/venue} · ${/ws/site}" }, "subtitle": null }, "children": ["wsList", "wsNone", "wsBook"] },
+      "wsList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/ws/free", "key": "time" }, "children": ["wsRow"] },
+      "wsRow": { "type": "ListItem", "props": { "title": { "$item": "time" }, "subtitle": { "$template": "${/t/courts}${courts}" }, "value": null, "icon": "clock" } },
+      "wsNone": { "type": "Text", "props": { "text": { "$state": "/t/none" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/ws/free/0", "eq": null } },
+      "wsBook": { "type": "Button", "props": { "label": { "$state": "/t/book" }, "variant": "secondary" }, "on": { "press": { "action": "callTool", "params": { "tool": "sports.open", "input": { "siteId": 86 } } } } },
+      "noticeCard": { "type": "Card", "props": { "title": { "$state": "/t/notices" }, "subtitle": null }, "children": ["noticeList"], "visible": { "$state": "/n/notices/0" } },
+      "noticeList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/n/notices", "key": "title" }, "children": ["noticeRow"] },
+      "noticeRow": { "type": "ListItem", "props": { "title": { "$item": "title" }, "subtitle": { "$item": "date" }, "value": null, "icon": "bell" } },
+      "ask": { "type": "Button", "props": { "label": { "$state": "/t/ask" }, "variant": "primary" }, "on": { "press": { "action": "sendMessage", "params": { "text": { "$state": "/t/askPrompt" } } } } }
+    },
+    "state": { "crowd": null, "qdb": null, "ws": null, "n": null }
+  }
+}

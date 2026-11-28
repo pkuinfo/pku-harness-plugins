@@ -23,8 +23,16 @@ tools:
   top: tools/top.yaml
   favorite: tools/favorite.yaml
   rate: tools/rate.yaml
+  overview: tools/overview.yaml
 widgets:
   crowd: widgets/crowd.json
+  best: widgets/best.json
+screens:
+  today: screens/today.json
+  menu: screens/menu.json
+  dish: screens/dish.json
+settings:
+  - { screen: today, title: 食堂, subtitle: 今日菜单、拥挤度、十佳, icon: food }
 dataSources:
   crowd: { title: 食堂就餐人数, tool: crowd, ttl: 2m }
 commands:
@@ -45,8 +53,12 @@ i18n:
       top: { title: Top dishes, summary: 'Monthly leaderboard and today''s 十佳菜肴' }
       favorite: { title: Favourite a dish, summary: Add or remove a dish from favourites }
       rate: { title: Rate a dish, summary: Give a dish 1–5 stars (public) }
+      overview: { title: Canteen overview, summary: 'Crowds, open now, today''s dish count, 十佳 and picks' }
+    screens: { today: { title: Canteens }, menu: { title: Menu }, dish: { title: Dish } }
+    settings: { today: { title: Canteens, subtitle: "Today's menu, crowds, 十佳" } }
     widgets:
       crowd: { title: Canteen crowds, description: 'Live diner counts and crowding at each canteen, least busy first, refreshed every 2 minutes.' }
+      best: { title: "Today's 十佳", description: "The best-rated 十佳菜肴 on today's menus." }
     commands:
       menu: { prompt: "Look at today's menu and pick a few dishes for me{{input}}, preferring open, quiet canteens and good ratings", description: "What to eat today", argHint: What / taste / canteen (optional), aliases: [menu, dishes] }
       canteen: { prompt: 'Which canteens are open and not crowded right now? Pick one for me{{input}}', description: Where to eat right now, argHint: What or where (optional), aliases: [eat, food] }

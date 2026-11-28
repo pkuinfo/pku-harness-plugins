@@ -1,0 +1,46 @@
+{
+  "title": "菜品",
+  "description": "一道菜：食堂和档口、口味标签、营养标签、十佳荣誉和评分分布，可以收藏和评分。打开方式：/p/canteen/dish?key=…",
+  "bindings": {
+    "/d": { "tool": "dish", "args": { "key": { "$param": "key" } }, "ttlMinutes": 30 }
+  },
+  "strings": {
+    "zh-Hans": { "rating": "评分", "ratings": " 人评分", "favorites": "收藏", "spread": "评分分布", "fav": "收藏", "unfav": "取消收藏", "rate": "打分", "tags": "标签" },
+    "en": { "rating": "Rating", "ratings": " ratings", "favorites": "Favourites", "spread": "Ratings", "fav": "Favourite", "unfav": "Unfavourite", "rate": "Rate", "tags": "Tags" }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "lg" }, "children": ["name", "place", "honors", "stats", "spreadCard", "tagsCard", "actions", "result", "error"] },
+      "name": { "type": "Heading", "props": { "text": { "$state": "/d/name" }, "size": "lg" } },
+      "place": { "type": "Text", "props": { "text": { "$template": "${/d/canteen} · ${/d/stall}" }, "tone": "muted", "size": "body" } },
+      "honors": { "type": "Badge", "props": { "label": { "$state": "/d/honors/0" }, "tone": "accent" }, "visible": { "$state": "/d/honors/0" } },
+      "stats": { "type": "Row", "props": { "gap": "md", "align": "between", "wrap": false }, "children": ["rating", "favs"] },
+      "rating": {
+        "type": "Stat",
+        "props": { "label": { "$state": "/t/rating" }, "value": { "$state": "/d/rating" }, "prefix": "★ ", "suffix": null, "decimals": 1, "delta": null, "deltaTone": null, "caption": { "$template": "${/d/ratings}${/t/ratings}" }, "icon": null, "size": "md" },
+        "visible": { "$state": "/d/rating", "neq": null }
+      },
+      "favs": { "type": "Stat", "props": { "label": { "$state": "/t/favorites" }, "value": { "$state": "/d/favorites" }, "prefix": null, "suffix": null, "decimals": 0, "delta": null, "deltaTone": null, "caption": null, "icon": null, "size": "md" } },
+      "spreadCard": { "type": "Card", "props": { "title": { "$state": "/t/spread" }, "subtitle": null }, "children": ["spread"], "visible": { "$state": "/d/distribution" } },
+      "spread": { "type": "Chart", "props": { "kind": "column", "data": { "$state": "/d/distribution" }, "valuePrefix": null, "decimals": 0, "tone": "accent", "centerLabel": null, "centerCaption": null } },
+      "tagsCard": { "type": "Card", "props": { "title": { "$state": "/t/tags" }, "subtitle": null }, "children": ["tags"] },
+      "tags": { "type": "Text", "props": { "text": { "$template": "${/d/cuisine} · ${/d/spiciness} · ${/d/meatVeg}" }, "tone": null, "size": "body" } },
+      "actions": { "type": "Row", "props": { "gap": "sm", "align": "start", "wrap": true }, "children": ["fav", "unfav", "r5", "r4", "r3"] },
+      "fav": {
+        "type": "Button", "props": { "label": { "$state": "/t/fav" }, "variant": "secondary" }, "visible": { "$state": "/d/favorited", "neq": true },
+        "on": { "press": { "action": "callTool", "params": { "tool": "canteen.favorite", "input": { "key": { "$param": "key" }, "on": true }, "resultPath": "/result", "errorPath": "/error" } } }
+      },
+      "unfav": {
+        "type": "Button", "props": { "label": { "$state": "/t/unfav" }, "variant": "ghost" }, "visible": { "$state": "/d/favorited", "eq": true },
+        "on": { "press": { "action": "callTool", "params": { "tool": "canteen.favorite", "input": { "key": { "$param": "key" }, "on": false }, "resultPath": "/result", "errorPath": "/error" } } }
+      },
+      "r5": { "type": "Button", "props": { "label": "★★★★★", "variant": "ghost" }, "on": { "press": { "action": "callTool", "params": { "tool": "canteen.rate", "input": { "key": { "$param": "key" }, "stars": 5 }, "resultPath": "/result", "errorPath": "/error" } } } },
+      "r4": { "type": "Button", "props": { "label": "★★★★", "variant": "ghost" }, "on": { "press": { "action": "callTool", "params": { "tool": "canteen.rate", "input": { "key": { "$param": "key" }, "stars": 4 }, "resultPath": "/result", "errorPath": "/error" } } } },
+      "r3": { "type": "Button", "props": { "label": "★★★", "variant": "ghost" }, "on": { "press": { "action": "callTool", "params": { "tool": "canteen.rate", "input": { "key": { "$param": "key" }, "stars": 3 }, "resultPath": "/result", "errorPath": "/error" } } } },
+      "result": { "type": "Text", "props": { "text": "✓", "tone": "up", "size": "small" }, "visible": { "$state": "/result" } },
+      "error": { "type": "Text", "props": { "text": { "$state": "/error" }, "tone": "down", "size": "body" }, "visible": { "$state": "/error" } }
+    },
+    "state": { "d": null, "result": null, "error": null }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "title": "食堂",
+  "description": "今天的食堂：各食堂拥挤度、现在开着的、今日菜品和十佳菜肴，搜菜名直接查。",
+  "bindings": {
+    "/o": { "tool": "overview", "ttlMinutes": 2 }
+  },
+  "strings": {
+    "zh-Hans": {
+      "searchHint": "搜菜名，如 牛肉面、麻辣烫",
+      "dishes": "今日菜品",
+      "open": "开着的食堂",
+      "crowd": "拥挤度（%）",
+      "quiet": "现在人少",
+      "best": "今天的十佳菜肴",
+      "picks": "饭小北推荐",
+      "signIn": "登录校园账号后可以看今天的菜单",
+      "updated": "人数更新于 ",
+      "ask": "帮我挑今天吃什么",
+      "askPrompt": "看看今天的菜单，帮我挑几道：考虑现在开着、人少的食堂和评分"
+    },
+    "en": {
+      "searchHint": "Search dishes, e.g. beef noodles",
+      "dishes": "Dishes today",
+      "open": "Open now",
+      "crowd": "Crowding (%)",
+      "quiet": "Quiet right now",
+      "best": "Today's 十佳 dishes",
+      "picks": "Picks for this meal",
+      "signIn": "Sign in to your campus account to see today's menu",
+      "updated": "Counts updated ",
+      "ask": "Pick something for me",
+      "askPrompt": "Look at today's menu and pick a few dishes for me, preferring open, quiet canteens and good ratings"
+    }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "lg" }, "children": ["search", "stats", "crowdCard", "quietCard", "bestCard", "picksCard", "signIn", "ask"] },
+      "search": {
+        "type": "TextField",
+        "props": { "label": null, "placeholder": { "$state": "/t/searchHint" }, "value": { "$bindState": "/form/q" }, "keyboard": null, "returnKey": "search", "multiline": null },
+        "on": { "submit": { "action": "navigate", "params": { "href": { "$template": "/p/canteen/menu?q=${/form/q}" } } } }
+      },
+      "stats": { "type": "Row", "props": { "gap": "md", "align": "between", "wrap": false }, "children": ["dishCount", "openCount"] },
+      "dishCount": {
+        "type": "Stat",
+        "props": { "label": { "$state": "/t/dishes" }, "value": { "$state": "/o/dishes" }, "prefix": null, "suffix": null, "decimals": 0, "delta": null, "deltaTone": null, "caption": null, "icon": null, "size": "md" },
+        "visible": { "$state": "/o/dishes", "neq": null }
+      },
+      "openCount": {
+        "type": "Stat",
+        "props": { "label": { "$state": "/t/open" }, "value": { "$state": "/o/openCount" }, "prefix": null, "suffix": null, "decimals": 0, "delta": null, "deltaTone": null, "caption": null, "icon": "location", "size": "md" }
+      },
+      "crowdCard": {
+        "type": "Card",
+        "props": { "title": { "$state": "/t/crowd" }, "subtitle": { "$template": "${/t/updated}${/o/time}" } },
+        "children": ["crowdChart"]
+      },
+      "crowdChart": { "type": "Chart", "props": { "kind": "column", "data": { "$state": "/o/crowdChart" }, "valuePrefix": null, "decimals": 0, "tone": "info", "centerLabel": null, "centerCaption": null } },
+      "quietCard": { "type": "Card", "props": { "title": { "$state": "/t/quiet" }, "subtitle": null }, "children": ["quietList"], "visible": { "$state": "/o/quiet/0" } },
+      "quietList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/o/quiet", "key": "name" }, "children": ["quietRow"] },
+      "quietRow": {
+        "type": "Row",
+        "props": { "gap": "sm", "align": "between", "wrap": false },
+        "children": ["quietName", "quietBar"]
+      },
+      "quietName": { "type": "Text", "props": { "text": { "$template": "${name} · ${diners}/${seats}" }, "tone": null, "size": "body" } },
+      "quietBar": { "type": "Badge", "props": { "label": { "$item": "level" }, "tone": "up" } },
+      "bestCard": { "type": "Card", "props": { "title": { "$state": "/t/best" }, "subtitle": null }, "children": ["bestList"], "visible": { "$state": "/o/best/0" } },
+      "bestList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/o/best", "key": "key" }, "children": ["bestRow"] },
+      "bestRow": {
+        "type": "ListItem",
+        "props": {
+          "title": { "$item": "name" },
+          "subtitle": { "$template": "${canteen} · ${stall}" },
+          "value": { "$cond": { "$item": "rating" }, "$then": { "$template": "★ ${rating}" }, "$else": null },
+          "icon": "sparkles"
+        },
+        "on": { "press": { "action": "navigate", "params": { "href": { "$template": "/p/canteen/dish?key=${key}" } } } }
+      },
+      "picksCard": { "type": "Card", "props": { "title": { "$state": "/t/picks" }, "subtitle": null }, "children": ["picksList"], "visible": { "$state": "/o/picks/0" } },
+      "picksList": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/o/picks", "key": "key" }, "children": ["pickRow"] },
+      "pickRow": {
+        "type": "ListItem",
+        "props": { "title": { "$item": "name" }, "subtitle": { "$template": "${canteen} · ${stall}" }, "value": { "$item": "spiciness" }, "icon": null },
+        "on": { "press": { "action": "navigate", "params": { "href": { "$template": "/p/canteen/dish?key=${key}" } } } }
+      },
+      "signIn": { "type": "Text", "props": { "text": { "$state": "/t/signIn" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/o/dishes", "eq": null } },
+      "ask": {
+        "type": "Button",
+        "props": { "label": { "$state": "/t/ask" }, "variant": "primary" },
+        "on": { "press": { "action": "sendMessage", "params": { "text": { "$state": "/t/askPrompt" } } } }
+      }
+    },
+    "state": { "o": null, "form": { "q": "" } }
+  }
+}

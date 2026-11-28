@@ -1,0 +1,54 @@
+# The 食堂 home screen in one call: crowd (public), what's open now, and from 饭小北 today's dish
+# count, its picks and the best-rated 十佳. Each part fails on its own (signed out → no menu parts).
+title: 食堂概览
+summary: 食堂首页：各食堂拥挤度、现在开着的、今日菜品数、十佳和推荐
+description: "Overview for the canteen screen and the agent: crowd per canteen (chart data), canteens open now, today's dish count, the best-rated 十佳 on today's menu and the app's picks. Menu parts are null when the campus account is signed out."
+effect: read
+limits: { requests: 20, seconds: 40 }
+steps:
+  - let: crowd
+    value: "null"
+  - try:
+      - let: crowd
+        call: crowd
+        input: "{ sort: 'least' }"
+    catch: []
+  - let: open
+    value: "null"
+  - try:
+      - let: open
+        call: openNow
+        input: "{}"
+    catch: []
+  - let: all
+    value: "null"
+  - let: best
+    value: "null"
+  - let: picks
+    value: "null"
+  - if: account.signedIn
+    then:
+      - try:
+          - let: all
+            call: menu
+            input: "{ limit: 1 }"
+          - let: best
+            call: menu
+            input: "{ honored: true, sort: 'rating', limit: 8 }"
+          - let: picks
+            call: picks
+            input: "{}"
+        catch: []
+  - let: openNames
+    value: "unique(map(open?.open ?? [], (o) => o.canteen))"
+return: |
+  {
+    time: crowd?.time ?? null,
+    crowdChart: map(slice(sortBy(crowd?.canteens ?? [], (c) => c.percent, true), 0, 12), (c) => ({ label: replace(c.name, '食堂$', ''), value: c.percent })),
+    quiet: slice(filter(crowd?.canteens ?? [], (c) => c.seats > 0 && some(openNames, (n) => includes(c.name, replace(n, '食堂$', '')) || includes(n, c.name))), 0, 3),
+    openCount: length(openNames),
+    dishes: all?.total ?? null,
+    best: best?.dishes ?? null,
+    picks: picks?.dishes ?? null,
+    picksMeal: picks?.meal ?? null,
+  }

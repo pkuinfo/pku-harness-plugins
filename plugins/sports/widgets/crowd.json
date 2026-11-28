@@ -1,0 +1,18 @@
+{
+  "title": "场馆人流",
+  "description": "邱德拔游泳馆、健身厅、五四、理教健身房现在有多少人，每 2 分钟刷新。",
+  "sizes": ["md", "lg"],
+  "defaultSize": "md",
+  "bindings": {
+    "/crowd": { "tool": "crowd", "ttlMinutes": 2 }
+  },
+  "strings": { "zh-Hans": { "unit": " 人" }, "en": { "unit": "" } },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "sm" }, "children": ["chart"] },
+      "chart": { "type": "Chart", "props": { "kind": "column", "data": { "$state": "/crowd/chart" }, "valuePrefix": null, "decimals": 0, "tone": "accent", "centerLabel": null, "centerCaption": null } }
+    },
+    "state": { "crowd": null }
+  }
+}

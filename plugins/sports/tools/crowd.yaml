@@ -9,4 +9,9 @@ steps:
     as: response
   - check: epeErr(res) == null
     error: ${epeErr(res)}
-return: "{ venues: map(dataOf(res) ?? [], (v) => ({ venue: v.venueName, site: v.siteName, siteId: v.siteId, people: v.inCount })), source: SOURCE }"
+return: |
+  {
+    venues: map(dataOf(res) ?? [], (v) => ({ venue: v.venueName, site: v.siteName, siteId: v.siteId, people: v.inCount })),
+    chart: map(sortBy(dataOf(res) ?? [], (v) => v.inCount, true), (v) => ({ label: v.siteName == '室外区域' ? replace(v.venueName, '体育中心$', '') : v.siteName, value: v.inCount })),
+    source: SOURCE,
+  }

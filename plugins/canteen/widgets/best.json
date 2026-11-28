@@ -1,0 +1,25 @@
+{
+  "title": "今日十佳",
+  "description": "今天菜单上评分最高的十佳菜肴，点开看详情。",
+  "sizes": ["md", "lg"],
+  "defaultSize": "md",
+  "bindings": {
+    "/m": { "tool": "menu", "args": { "honored": true, "sort": "rating", "limit": 5 }, "ttlMinutes": 60 }
+  },
+  "strings": {
+    "zh-Hans": { "empty": "登录校园账号后显示今天的十佳菜肴" },
+    "en": { "empty": "Sign in to your campus account to see today's 十佳" }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "sm" }, "children": ["list", "empty"] },
+      "list": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/m/dishes", "key": "key" }, "children": ["row"] },
+      "row": { "type": "Row", "props": { "gap": "sm", "align": "between", "wrap": false }, "children": ["name", "score"] },
+      "name": { "type": "Text", "props": { "text": { "$template": "${name} · ${canteen}" }, "tone": null, "size": "body" } },
+      "score": { "type": "Text", "props": { "text": { "$cond": { "$item": "rating" }, "$then": { "$template": "★ ${rating}" }, "$else": "—" }, "tone": "accent", "size": "small" } },
+      "empty": { "type": "Text", "props": { "text": { "$state": "/t/empty" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/m", "eq": null } }
+    },
+    "state": { "m": null }
+  }
+}

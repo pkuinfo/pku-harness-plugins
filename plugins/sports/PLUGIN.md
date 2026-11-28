@@ -3,7 +3,7 @@ spec: 1
 id: sports
 name: 体育场馆
 description: 智慧场馆：羽毛球、篮球、乒乓球、网球、游泳等场地的余量，场馆实时人数，我的预约和场馆通知。
-version: 0.1.0
+version: 0.2.0
 author: pkuinfo
 icon: sport
 homepage: https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/sports
@@ -17,6 +17,14 @@ tools:
   orders: tools/orders.yaml
   notices: tools/notices.yaml
   open: tools/open.yaml
+widgets:
+  crowd: widgets/crowd.json
+screens:
+  home: screens/home.json
+settings:
+  - { screen: home, title: 体育场馆, subtitle: 羽毛球空场、场馆人数、通知, icon: sport }
+dataSources:
+  crowd: { title: 场馆人数, tool: crowd, ttl: 2m }
 commands:
   badminton: { description: 订羽毛球场, aliases: [羽毛球, 订场], argHint: 哪天 / 几点（可空）, prompt: '帮我看看羽毛球场的余量{{input}}，邱德拔和五四都看' }
 i18n:
@@ -30,6 +38,12 @@ i18n:
       orders: { title: My bookings, summary: My venue bookings }
       notices: { title: Venue notices, summary: Closures and changed opening hours }
       open: { title: Book, summary: Open the booking page to book and pass the captcha }
+    widgets:
+      crowd: { title: Venue crowds, description: 'People in the pool, gym halls and 五四 right now, refreshed every 2 minutes.' }
+    screens: { home: { title: Sports venues } }
+    settings: { home: { title: Sports venues, subtitle: 'Free badminton courts, crowds, notices' } }
+    dataSources:
+      crowd: { title: Venue crowds }
     commands:
       badminton: { description: Book a badminton court, argHint: Day / time (optional), prompt: 'Check free badminton courts{{input}}, at both 邱德拔 and 五四', aliases: [badminton] }
 ---

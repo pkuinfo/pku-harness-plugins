@@ -1,0 +1,31 @@
+{
+  "title": "菜单：{q}",
+  "description": "今天各食堂的菜（按评分排序），可按餐别筛选。打开方式：/p/canteen/menu?q=…",
+  "bindings": {
+    "/m": { "tool": "menu", "args": { "query": { "$param": "q" }, "meal": { "$param": "meal" }, "canteen": { "$param": "canteen" }, "sort": "rating", "limit": 40 }, "ttlMinutes": 10 }
+  },
+  "strings": {
+    "zh-Hans": { "total": "共 ", "dishesUnit": " 道", "empty": "今天没有找到相关的菜", "unrated": "暂无评分" },
+    "en": { "total": "", "dishesUnit": " dishes", "empty": "No matching dishes today", "unrated": "Not rated yet" }
+  },
+  "spec": {
+    "root": "root",
+    "elements": {
+      "root": { "type": "Column", "props": { "gap": "md" }, "children": ["count", "list", "empty"] },
+      "count": { "type": "Text", "props": { "text": { "$template": "${/t/total}${/m/total}${/t/dishesUnit} · ${/m/date}" }, "tone": "muted", "size": "small" }, "visible": { "$state": "/m/total" } },
+      "list": { "type": "Column", "props": { "gap": "sm" }, "repeat": { "statePath": "/m/dishes", "key": "key" }, "children": ["row"] },
+      "row": {
+        "type": "ListItem",
+        "props": {
+          "title": { "$item": "name" },
+          "subtitle": { "$template": "${canteen} · ${stall} · ${spiciness} · ${meatVeg}" },
+          "value": { "$cond": { "$item": "rating" }, "$then": { "$template": "★ ${rating}" }, "$else": { "$state": "/t/unrated" } },
+          "icon": { "$cond": { "$item": "honors" }, "$then": "sparkles", "$else": null }
+        },
+        "on": { "press": { "action": "navigate", "params": { "href": { "$template": "/p/canteen/dish?key=${key}" } } } }
+      },
+      "empty": { "type": "Text", "props": { "text": { "$state": "/t/empty" }, "tone": "muted", "size": "body" }, "visible": { "$state": "/m/total", "eq": 0 } }
+    },
+    "state": { "m": null }
+  }
+}

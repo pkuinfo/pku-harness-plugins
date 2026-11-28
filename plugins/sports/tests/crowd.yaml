@@ -9,4 +9,9 @@ expect:
     - { venue: 邱德拔体育馆, site: 游泳馆, siteId: 67, people: 39 }
     - { venue: 理教健身中心, site: 健身房, siteId: 88, people: 54 }
     - { venue: 邱德拔体育馆, site: 健身厅, siteId: 62, people: 50 }
+  chart:
+    - { label: 五四, value: 126 }
+    - { label: 健身房, value: 54 }
+    - { label: 健身厅, value: 50 }
+    - { label: 游泳馆, value: 39 }
   source: { title: 智慧场馆, url: 'https://epe.pku.edu.cn/venue/home' }

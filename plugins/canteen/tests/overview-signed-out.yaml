@@ -1,0 +1,33 @@
+# Signed out: crowd and open-now still work; the 饭小北 parts are null.
+tool: overview
+now: 2026-10-21 12:10
+account: { signedIn: false, username: null }
+responses:
+  - match: retrCarteenInfos.do
+    file: crowd.json
+  - match: /fwzn/74317312d14a4988bc38eff6f5c8b851.htm
+    file: hours.html
+expect:
+  time: 2026-10-21 09:52
+  crowdChart:
+    - { label: 松林, value: 196 }
+    - { label: 燕南地下, value: 29 }
+    - { label: 学五, value: 16 }
+    - { label: 学一, value: 10 }
+    - { label: 农园一层, value: 9 }
+    - { label: 畅春园一层, value: 8 }
+    - { label: 燕南美食, value: 7 }
+    - { label: 中关园, value: 7 }
+    - { label: 教师之家, value: 6 }
+    - { label: 农园三层, value: 6 }
+    - { label: 家园一层, value: 6 }
+    - { label: 畅春园三层, value: 5 }
+  quiet:
+    - { name: 畅春园二层, diners: 3, seats: 184, percent: 2, level: 空闲 }
+    - { name: 家园四层, diners: 18, seats: 760, percent: 2, level: 空闲 }
+    - { name: 家园二层, diners: 43, seats: 1250, percent: 3, level: 空闲 }
+  openCount: 14
+  dishes: null
+  best: null
+  picks: null
+  picksMeal: null
