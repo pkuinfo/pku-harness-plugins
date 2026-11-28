@@ -24,12 +24,15 @@ constants: { NAME: data } · functions: { f: "(a, b) => expr" } · steps: [...] 
 
 ## Steps (run in order; \`let: name\` binds the result)
 - { let, value: expr }
-- { let, request: { campus?: service, url, method?, query?, headers?, json? | form? | body?+contentType? | multipart?, timeout?, maxSize? }, as: json|text|html|response }
+- { let, request: { campus?: service, url, method?, query?, headers?, json? | form? | body?+contentType? | multipart?, timeout?, maxSize? }, as: json|text|html|response|sse }
+  sse: a text/event-stream read to its end (set timeout, up to the tool's seconds) → [{ event, id, data }], data parsed when JSON.
   campus url = path on that service; public url must be https on a network host. html → a node for select().
   authIn: form (campus): the host adds the session token to form; sign: { field, suffix?, case?: upper, exclude? } sets field = sha256 of the sorted non-empty k=v& pairs + suffix (the plugin never sees the token).
   multipart (campus POST only): { fields: { k: v } | [[k, v], ...], files: [{ field, uri, name? }] }; each uri must be a file the user picked (files.pick). The tool needs userOnly: true.
 - { let, each: listExpr, concurrency?: 1–4, request | steps + return | value }  (item, index in scope; ≤ 50 items)
 - { let, paginate: { start?, request (uses cursor), items: expr (page), next: expr (null stops), max ≤ 30 (number or expr) } }
+- { let, poll: { request, until: expr (result, attempt), every?: 2s (0.5–30 s), max?: 1–60 (default 20), error?: "template" } }
+  repeats the request until "until" holds and returns that result (a job that answers later); else fails with error.
 - { let, extract: { from: expr, each: css, fields: { name: "css | text" } }, limit? }
   pipes: text, html, attr X, data X, url (absolute), num, date, match RE [group], trim, squash; "." or "" = the item
 - { if: expr, then: [steps], else?: [steps] } · { check: expr, error: "template" } · { return: expr }

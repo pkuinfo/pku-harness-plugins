@@ -63,6 +63,7 @@ const STEP_KEYS: Record<string, string[]> = {
   request: ['let', 'request', 'as'],
   each: ['let', 'each', 'concurrency', 'request', 'as', 'steps', 'value', 'return'],
   paginate: ['let', 'paginate', 'as'],
+  poll: ['let', 'poll', 'as'],
   extract: ['let', 'extract', 'limit'],
   if: ['if', 'then', 'else'],
   check: ['check', 'error', 'code'],
@@ -74,7 +75,8 @@ const STEP_KEYS: Record<string, string[]> = {
   value: ['let', 'value'],
   return: ['return'],
 };
-const KIND_ORDER = ['each', 'paginate', 'extract', 'request', 'if', 'check', 'try', 'kv', 'cache', 'call', 'ability', 'value', 'return'];
+const KIND_ORDER = ['each', 'paginate', 'poll', 'extract', 'request', 'if', 'check', 'try', 'kv', 'cache', 'call', 'ability', 'value', 'return'];
+const AS_MODES = ['json', 'text', 'html', 'response', 'image', 'sse'];
 const REQUEST_KEYS = new Set(['campus', 'url', 'method', 'query', 'headers', 'json', 'form', 'body', 'contentType', 'multipart', 'authIn', 'sign', 'followRedirects', 'timeout', 'maxSize']);
 
 type Ctx = { file: string; manifest: Manifest; tool: ToolDoc; toolNames: Set<string>; issues: string[]; abilities: Record<string, AbilityDef>; implicitAbilities: boolean };
@@ -149,9 +151,22 @@ function checkStep(c: Ctx, where: string, step: unknown) {
   if ('let' in s && (typeof s.let !== 'string' || !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(s.let))) c.issues.push(`${c.file} › ${where}.let: must be a name`);
   for (const f of Object.keys(s)) if (EXPR_FIELDS.has(f) && !(kind === 'call' && f === 'input' && typeof s[f] === 'object')) checkExpr(c, `${where}.${f}`, s[f]);
   if (kind === 'request' || (kind === 'each' && s.request)) checkRequest(c, `${where}.request`, s.request);
-  if (s.as !== undefined && !['json', 'text', 'html', 'response', 'image'].includes(String(s.as))) c.issues.push(`${c.file} › ${where}.as: json, text, html, response or image`);
+  if (s.as !== undefined && !AS_MODES.includes(String(s.as))) c.issues.push(`${c.file} › ${where}.as: ${AS_MODES.join(', ')}`);
   if (kind === 'each' && !s.request && !s.steps && s.value === undefined) c.issues.push(`${c.file} › ${where}: each needs request, steps or value`);
   if (Array.isArray(s.steps)) checkSteps(c, `${where}.steps`, s.steps);
+  if (kind === 'poll') {
+    const p = s.poll as Record<string, unknown>;
+    if (!p || typeof p !== 'object') c.issues.push(`${c.file} › ${where}.poll: { request, until, every?, max?, error? }`);
+    else {
+      checkRequest(c, `${where}.poll.request`, p.request);
+      if (p.until === undefined) c.issues.push(`${c.file} › ${where}.poll: needs until (an expression on result)`);
+      else checkExpr(c, `${where}.poll.until`, p.until);
+      if (typeof p.max === 'string') checkExpr(c, `${where}.poll.max`, p.max);
+      else if (p.max !== undefined && (typeof p.max !== 'number' || p.max < 1 || p.max > 60)) c.issues.push(`${c.file} › ${where}.poll.max: 1–60 or an expression`);
+      if (p.as !== undefined && !AS_MODES.includes(String(p.as))) c.issues.push(`${c.file} › ${where}.poll.as: ${AS_MODES.join(', ')}`);
+      for (const k of Object.keys(p)) if (!['request', 'until', 'every', 'max', 'as', 'error'].includes(k)) c.issues.push(`${c.file} › ${where}.poll.${k}: not a field of poll`);
+    }
+  }
   if (kind === 'paginate') {
     const p = s.paginate as Record<string, unknown>;
     if (!p || typeof p !== 'object') c.issues.push(`${c.file} › ${where}.paginate: { request, items, next, max? }`);

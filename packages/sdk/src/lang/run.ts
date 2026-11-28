@@ -34,6 +34,10 @@ export const LIMITS = {
 /** The most a tool's own `limits:` may raise LIMITS to (crawls across all of a student's courses). */
 export const RAISED_MAX = { requests: 200, wallMs: 120_000 };
 
+/** `poll`: at most this many attempts, waiting 0.5–30 s between them (default 2 s). */
+const POLL_MAX = 60;
+const POLL_EVERY = [500, 30_000] as const;
+
 /** Public HTTP for plugins: the host supplies it (fetch with a timeout); the runner checks hosts. */
 export type PublicFetch = (req: { url: string; method: string; headers: Record<string, string>; body?: string; timeoutMs: number; followRedirects: boolean }) => Promise<{ status: number; url: string; headers: Record<string, string>; body: string }>;
 
@@ -46,6 +50,8 @@ export interface RunEnv {
   fetch: PublicFetch;
   /** Clock (ms epoch); fixed in tests. */
   now?: () => number;
+  /** Waits between `poll` attempts (default setTimeout); instant in tests. */
+  sleep?: (ms: number) => Promise<void>;
   signal?: AbortSignal;
   /**
    * The host's instruction set for `ability:` steps (default: the phone's ABILITIES). The cloud
@@ -306,6 +312,8 @@ async function request(run: Run, raw: unknown, as: unknown, scope: Scope): Promi
     }
     case 'response':
       return { status: res.status, url: res.url, headers: res.headers, text: res.body };
+    case 'sse':
+      return parseSse(res.body);
     case 'text':
       return res.body;
     case 'html':
@@ -317,8 +325,41 @@ async function request(run: Run, raw: unknown, as: unknown, scope: Scope): Promi
         throw new ToolFailure(`${shown} did not return JSON (HTTP ${res.status}: ${squash(res.body).slice(0, 80)})`);
       }
     default:
-      throw new ToolFailure(`unknown 'as: ${mode}' (json, text, html, response or image)`);
+      throw new ToolFailure(`unknown 'as: ${mode}' (json, text, html, response, image or sse)`);
   }
+}
+
+/**
+ * A text/event-stream body read to its end (the request waits until the server closes the stream,
+ * within `timeout`), as its events: `{ event, id, data }` with `data` parsed when it is JSON.
+ * Comments and retry lines are dropped; at most SSE_EVENTS events are kept.
+ */
+const SSE_EVENTS = 5000;
+export function parseSse(body: string): { event: string; id: string | null; data: unknown }[] {
+  const out: { event: string; id: string | null; data: unknown }[] = [];
+  for (const block of body.replace(/\r\n?/g, '\n').split(/\n\n+/)) {
+    let event = 'message';
+    let id: string | null = null;
+    const data: string[] = [];
+    for (const line of block.split('\n')) {
+      if (!line || line.startsWith(':')) continue;
+      const at = line.indexOf(':');
+      const field = at < 0 ? line : line.slice(0, at);
+      const value = at < 0 ? '' : line.slice(at + 1).replace(/^ /, '');
+      if (field === 'event') event = value;
+      else if (field === 'id') id = value;
+      else if (field === 'data') data.push(value);
+    }
+    if (!data.length) continue;
+    const text = data.join('\n');
+    let parsed: unknown = text;
+    try {
+      parsed = JSON.parse(text);
+    } catch {}
+    out.push({ event, id, data: parsed });
+    if (out.length >= SSE_EVENTS) break;
+  }
+  return out;
 }
 
 // ------------------------------------------------------------ extraction pipes (§6.3)
@@ -476,6 +517,26 @@ async function runStep(run: Run, step: StepDoc, scope: Scope): Promise<unknown> 
       s.set('cursor', next);
     }
     return all;
+  }
+
+  if ('poll' in step) {
+    const p = step.poll as { request: unknown; until: string; every?: string | number; max?: number | string; as?: string; error?: string };
+    const max = Math.max(1, Math.min(POLL_MAX, Number((typeof p.max === 'string' ? expr(run, p.max, scope) : p.max) ?? 20) || 1));
+    const every = Math.max(POLL_EVERY[0], Math.min(POLL_EVERY[1], p.every == null ? 2000 : durationMs(p.every)));
+    const sleep = run.env.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+    const s = scope.child();
+    for (let i = 0; i < max; i++) {
+      if (i > 0) {
+        if (run.env.signal?.aborted) throw new ToolFailure('cancelled');
+        if (Date.now() + every > run.deadline) break;
+        await sleep(every);
+      }
+      s.set('attempt', i);
+      const result = await request(run, p.request, p.as ?? step.as, s);
+      s.set('result', result);
+      if (expr(run, p.until, s)) return result;
+    }
+    throw new ToolFailure(String(template(String(p.error ?? 'still not done after polling'), s, run.ctx)), 'poll_timeout');
   }
 
   if ('extract' in step) {

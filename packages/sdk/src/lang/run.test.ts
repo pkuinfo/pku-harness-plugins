@@ -586,3 +586,70 @@ describe('dayScoped tools', () => {
     expect(p.tools!.today!.dayScoped).toBe(true);
   });
 });
+
+describe('jobs that answer later (sse, poll)', () => {
+  const plugin = (tool: string) =>
+    doc({
+      'PLUGIN.md': md('network: [ai.example.com]\ntools:\n  ask: tools/ask.yaml'),
+      'tools/ask.yaml': `title: 提问\ndescription: Asks a remote assistant.\neffect: read\n${tool}`,
+    });
+
+  test('as: sse reads the whole stream into events', async () => {
+    const d = await plugin(`steps:
+  - let: events
+    request: { url: 'https://ai.example.com/chat', method: POST, json: "{ q: 'hi' }", timeout: 90s }
+    as: sse
+return: "join(map(filter(events, (e) => e.event == 'delta'), (e) => e.data.text), '')"
+`);
+    const body = ': keep-alive\n\nevent: delta\ndata: {"text":"你"}\n\nevent: delta\r\ndata: {"text":"好"}\r\n\r\nevent: done\ndata: [DONE]\n\n';
+    const { env, seen } = replayEnv(d, [{ match: 'ai.example.com/chat', text: body, headers: { 'content-type': 'text/event-stream' } }]);
+    expect(await runTool(env, 'ask', {})).toBe('你好');
+    expect(seen[0]!.method).toBe('POST');
+  });
+
+  test('poll repeats until the job is done, then returns that result', async () => {
+    const d = await plugin(`steps:
+  - let: h
+    poll:
+      request: { url: 'https://ai.example.com/history' }
+      until: "result.status == 'completed'"
+      every: 1s
+      max: 5
+return: "{ answer: h.answer }"
+`);
+    const pending = JSON.stringify({ status: 'running' });
+    const { env, seen } = replayEnv(d, [
+      { match: 'history', text: pending },
+      { match: 'history', text: pending },
+      { match: 'history', text: JSON.stringify({ status: 'completed', answer: 42 }) },
+    ]);
+    expect(await runTool(env, 'ask', {})).toEqual({ answer: 42 });
+    expect(seen.length).toBe(3);
+  });
+
+  test('poll gives up after max with its error', async () => {
+    const d = await plugin(`steps:
+  - let: h
+    poll:
+      request: { url: 'https://ai.example.com/history' }
+      until: "result.status == 'completed'"
+      max: 2
+      error: 还没答完（第 \${attempt + 1} 次）
+return: h
+`);
+    const pending = JSON.stringify({ status: 'running' });
+    const { env } = replayEnv(d, [{ match: 'history', text: pending }, { match: 'history', text: pending }]);
+    expect(runTool(env, 'ask', {})).rejects.toThrow('还没答完（第 2 次）');
+  });
+
+  test('poll without until, and unknown poll fields, are load errors', async () => {
+    const err = await plugin(`steps:
+  - let: h
+    poll: { request: { url: 'https://ai.example.com/x' }, every: 1s, forever: true }
+return: h
+`).catch((e) => e as PluginDocError);
+    const issues = (err as PluginDocError).issues.join('\n');
+    expect(issues).toContain('needs until');
+    expect(issues).toContain('poll.forever');
+  });
+});

@@ -57,7 +57,7 @@ export function replayEnv(doc: PluginDocument, responses: Recorded[], opts: { no
   const kv = memoryKV(opts.kv);
   // Same as compilePlugin: plugins with campus services see the signed-in account.
   const account = opts.account ?? { signedIn: true, username: '2000000000' };
-  const env: RunEnv = { manifest: doc.manifest, tools: doc.tools, services, kv, fetch, now: opts.now === undefined ? undefined : () => opts.now!, scope: doc.manifest.campus?.length ? { account } : undefined };
+  const env: RunEnv = { manifest: doc.manifest, tools: doc.tools, services, kv, fetch, sleep: async () => {}, now: opts.now === undefined ? undefined : () => opts.now!, scope: doc.manifest.campus?.length ? { account } : undefined };
   return { env, seen, kv, unused: () => pool };
 }
 
