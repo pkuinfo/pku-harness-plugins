@@ -1,0 +1,7 @@
+tool: leaveCourse
+input: { courseId: '7' }
+responses:
+  - match: /api/course/exit_course
+    campus: zhixue
+    body: { error_code: 2002, error_msg: 未加入该课程 }
+expectError: 未加入该课程（error_code 2002）

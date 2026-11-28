@@ -1,0 +1,25 @@
+# Within a course: the knowledge base ids (kb_id or id) go to /api/chat; references are kept.
+tool: askTutor
+input: { question: 第三章的主要定理是什么？这是一个很长的问题用来测试标题截断, courseId: '12' }
+responses:
+  - match: /api/course/course_kb_list?course_id=12
+    campus: zhixue
+    body: { error_code: 0, kb_info_list: [{ kb_id: 31 }, { id: 32 }] }
+  - { match: /api/course/add_title_with_course_id, campus: zhixue, body: { error_code: 0, unique_id: u-200 } }
+  - match: /api/chat
+    campus: zhixue
+    body: |
+      data: {"reference": [{"file": "第三章.pdf", "content": "定理 3.1"}]}
+
+      data: {"answer": "主要是定理 3.1。"}
+
+      data: {"answer_timestamp": "2026-11-28 10:00:05"}
+
+      data: {"end": "end"}
+  - { match: /api/delete_title, campus: zhixue, body: { error_code: 0 } }
+expect:
+  answer: 主要是定理 3.1。
+  course: '12'
+  model: DeepSeek-V4-Flash
+  references:
+    - reference: [{ file: 第三章.pdf, content: 定理 3.1 }]

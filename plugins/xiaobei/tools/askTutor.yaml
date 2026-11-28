@@ -1,0 +1,95 @@
+# 小北智学 chat (pkucli docs/portal-apps-api.md §2): new conversation (with the course's knowledge
+# bases, or plain) → POST /api/chat as an event stream → delete the conversation.
+title: 问小北智学
+summary: 向小北智学助教提问，可限定在某门已加入的课程资料内
+description: >-
+  Ask the 小北智学 AI tutor a question. With courseId (a joined course from xiaobei__courses) it
+  answers from that course's material; without, it is a general assistant. Takes up to about two
+  minutes. Returns { answer (Markdown), course?, model, references? }. The conversation is deleted
+  afterwards unless keep is true.
+effect: read
+limits: { seconds: 120, requests: 20 }
+input:
+  question: { type: string, trim: true, min: 1, max: 2000 }
+  courseId: { type: string, trim: true, optional: true, max: 40, description: course id from xiaobei__courses (joined) }
+  model: { enum: [ DeepSeek-V4-Flash, DeepSeek-R1 ], default: DeepSeek-V4-Flash, description: DeepSeek-R1 reasons longer }
+  keep: { type: boolean, default: false, description: keep the conversation in the user's history }
+steps:
+  - let: title
+    value: slice(input.question, 0, 20)
+  - let: kbs
+    value: "[]"
+  - let: tr
+    value: "null"
+  - if: input.courseId
+    then:
+      - let: kr
+        request: { campus: zhixue, url: /api/course/course_kb_list, query: { course_id: '${input.courseId}' } }
+        as: response
+      - check: zxErr(kr) == null
+        error: ${zxErr(kr)}
+      - let: kbs
+        value: "listOf(json(kr.text, []), 'kb_info_list').map(kbIdOf).filter(x => x != null)"
+      - check: length(kbs) > 0
+        error: 这门课没有可用的资料库：先用 xiaobei__courses 确认已加入这门课
+      - let: tr
+        request:
+          campus: zhixue
+          url: /api/course/add_title_with_course_id
+          method: POST
+          json: "{ course_id: cid(input.courseId), title: title, type: 'kb' }"
+        as: response
+    else:
+      - let: tr
+        request:
+          campus: zhixue
+          url: /api/add_title
+          method: POST
+          json: "{ title: title, type: 'plain' }"
+        as: response
+  - check: zxErr(tr) == null
+    error: ${zxErr(tr)}
+  - let: uid
+    value: "str(path(json(tr.text, {}), 'unique_id') ?? path(json(tr.text, {}), 'data.unique_id') ?? '')"
+  - check: uid != ''
+    error: 小北智学没有创建对话
+  - let: out
+    value: "{ ok: false, error: '小北智学没有回应' }"
+  - try:
+      - let: events
+        request:
+          campus: zhixue
+          url: /api/chat
+          method: POST
+          headers: { Accept: text/event-stream }
+          json: "chatBody(input.question, uid, kbs, input.model)"
+          timeout: 110s
+        as: sse
+      - check: sseError(events) == null
+        error: 小北智学出错：${sseError(events)}
+      - let: answer
+        value: answerOf(events)
+      - check: answer != ''
+        error: 小北智学没有给出回答，换个问法再试
+      - let: refs
+        value: referencesOf(events)
+      - let: out
+        value: |
+          { ok: true, value: {
+            answer: answer,
+            ...(input.courseId ? { course: input.courseId } : {}),
+            model: input.model,
+            ...(length(refs) ? { references: refs } : {}),
+          } }
+    catch:
+      - let: out
+        value: "{ ok: false, error: error.message }"
+  - if: "!input.keep"
+    then:
+      - try:
+          - request: { campus: zhixue, url: /api/delete_title, method: POST, json: "{ unique_id: uid }" }
+            as: response
+        catch: []
+  - check: out.ok
+    error: ${out.error}
+return: "input.keep ? { ...out.value, conversationId: uid } : out.value"

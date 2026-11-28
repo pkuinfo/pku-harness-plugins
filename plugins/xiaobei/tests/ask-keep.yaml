@@ -1,0 +1,18 @@
+# keep: true leaves the conversation in the user's history (no DELETE recorded) and returns its id.
+tool: ask
+input: { question: 图书馆几点开门, keep: true }
+responses:
+  - match: /_api/chat/conversations
+    campus: xiaobei
+    file: conversation.json
+  - match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/turns
+    campus: xiaobei
+    file: turn.json
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-done.json }
+expect:
+  answer: "北大校内的打印、复印服务点主要有：\n\n- **图书馆**：东楼一层自助打印区\n- **计算中心**：理科一号楼 1 层"
+  sources:
+    - { title: 图书馆服务指南, url: 'https://www.lib.pku.edu.cn/example' }
+    - { title: 计算中心服务, url: 'https://its.pku.edu.cn/example' }
+  status: completed
+  conversationId: conv_mx0bpssp73n8pe

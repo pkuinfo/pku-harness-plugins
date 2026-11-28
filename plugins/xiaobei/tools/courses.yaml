@@ -1,0 +1,39 @@
+# GET /api/course/course_info_list (pkucli docs/portal-apps-api.md §2).
+title: 智学课程
+summary: 小北智学里我加入的、我助教的和可加入的公开课程
+description: >-
+  Courses in 小北智学 (AI tutors built on course material): { joined, assisting, public } where
+  public are courses the user has NOT joined yet. Each is { id, name, department, teacher, tags }.
+  `query` keeps courses whose name, teacher, department or tags contain the text. Use an id with
+  xiaobei__askTutor / joinCourse / leaveCourse.
+effect: read
+input:
+  query: { type: string, optional: true, trim: true, max: 30, description: 'filter by name, teacher, department or tag' }
+steps:
+  - let: q
+    value: "input.query ?? ''"
+  - let: mine
+    request: { campus: zhixue, url: /api/course/course_info_list, query: { permission_type: student } }
+    as: response
+  - check: zxErr(mine) == null
+    error: ${zxErr(mine)}
+  - let: assist
+    value: "{ status: 0, text: '[]' }"
+  - try:
+      - let: assist
+        request: { campus: zhixue, url: /api/course/course_info_list, query: { permission_type: assistant } }
+        as: response
+    catch: []
+  - let: open
+    request: { campus: zhixue, url: /api/course/course_info_list, query: { permission_type: forbidden, add_pm: 1 } }
+    as: response
+  - check: zxErr(open) == null
+    error: ${zxErr(open)}
+  - let: pick
+    value: "(r) => listOf(json(r.text, []), 'course_info_list').map(courseOf).filter(c => c.id && courseMatches(c, q))"
+return: |
+  {
+    joined: pick(mine),
+    assisting: zxErr(assist) == null ? pick(assist) : [],
+    public: pick(open),
+  }

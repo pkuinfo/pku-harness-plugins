@@ -829,6 +829,34 @@
       "verified": true
     },
     {
+      "id": "xiaobei",
+      "name": "小北",
+      "description": "校园问答助手小北（规定、办事流程、部门与地点）和小北智学（课程资料 AI 助教）：提问、查看和加入公开课程。",
+      "i18n": {
+        "en": {
+          "name": "Xiaobei",
+          "description": "Xiaobei, the campus Q&A assistant (handbooks, procedures, offices, places), and Xiaobei Zhixue, the course-material AI tutor: ask questions, browse and join public courses."
+        }
+      },
+      "author": "pkuinfo",
+      "source": "https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/xiaobei",
+      "kind": "builtin",
+      "icon": "help",
+      "requires": [
+        "campus-session"
+      ],
+      "scopes": [
+        "xb.pku.edu.cn",
+        "zx.pku.edu.cn"
+      ],
+      "tags": [
+        "official",
+        "campus",
+        "ai"
+      ],
+      "verified": true
+    },
+    {
       "id": "shuttle",
       "name": "校车",
       "description": "燕园—新燕园通勤班车和快速公交时刻表，算出下一班车。",

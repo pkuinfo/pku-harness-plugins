@@ -1,0 +1,16 @@
+tool: ask
+input: { question: 校医院在哪 }
+responses:
+  - match: /_api/chat/conversations
+    campus: xiaobei
+    file: conversation.json
+  - match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/turns
+    campus: xiaobei
+    file: turn.json
+  - match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history
+    campus: xiaobei
+    body:
+      turns: [{ id: 'turn:1', status: errored, assistantItemId: null, failure: 模型服务繁忙 }]
+      items: []
+  - { match: /_api/chat/conversations/conv_mx0bpssp73n8pe, campus: xiaobei, status: 204, body: '' }
+expectError: 小北没有答完（errored）模型服务繁忙

@@ -1,0 +1,90 @@
+# Constants and helpers every xiaobei tool sees (PLUGIN.md shared:). Protocol: pkucli
+# docs/portal-apps-api.md §1.3 (小北) and §2 (小北智学); parsing tolerance follows crates/zhixue.
+constants:
+  KB_ID: d3d6e2714e2f4ffeba49be20043ce93c
+  DOC_TYPES: [ 保卫部, 国际合作部, 图书馆, 学生手册, 房地产管理部, 招生简章, 教师手册, 文档, 新燕园校区, 档案办, 研究生手册, 计算中心, 财务部, 通用QA ]
+  SSE_SKIP: [ answer, end, question_timestamp, answer_timestamp ]
+functions:
+  # ── 小北 ──
+  turnBody: |
+    (q, id) => ({
+      prompt: q,
+      clientMessageId: id,
+      agentType: 'general',
+      knowledgeScopes: [{ knowledgeBaseId: KB_ID, documentTypes: DOC_TYPES }],
+      selectedDocuments: [],
+      selectedCommands: [],
+      uploadedFiles: [],
+      preferredDeployType: 'cloud',
+      thinkingControl: { mode: 'effort', effort: 'high' },
+      mode: 'default',
+    })
+  lastTurn: "(h) => length(h.turns ?? []) ? h.turns[length(h.turns) - 1] : null"
+  turnDone: "(h) => lastTurn(h) != null && lastTurn(h).status != 'running'"
+  sourcesOf: |
+    (item) => slice(unique(
+      (item.sourceLinks ?? []).filter(s => s.target).map(s => ({ title: s.title || s.target, url: s.target })),
+      s => s.url), 0, 8)
+  failureOf: "(t) => typeOf(t.failure) == 'string' ? t.failure : (t.failure?.message ?? '')"
+  # GET /_api/preset-questions has no captured sample: accept a list or { items|categories|data },
+  # groups with questions/items/children, flat { category, question } rows, or { category: [q] }.
+  questionText: |
+    (q) => typeOf(q) == 'string' ? trim(q) : trim(str(q?.question ?? q?.content ?? q?.text ?? q?.title ?? q?.prompt ?? ''))
+  groupName: "(g) => str(g.category ?? g.name ?? g.title ?? g.label ?? g.type ?? '')"
+  childrenOf: "(g) => typeOf(g) != 'object' ? null : [g.questions, g.items, g.list, g.children, g.presetQuestions].find(x => isList(x)) ?? null"
+  groupsRaw: |
+    (v) => isList(v) ? v
+      : typeOf(v) != 'object' ? []
+      : [v.items, v.categories, v.data, v.list, v.groups].find(x => isList(x)) ?? (typeOf(v.data) == 'object' ? groupsRaw(v.data)
+        : entries(v).filter(e => isList(e[1])).map(e => ({ category: e[0], questions: e[1] })))
+  presetGroups: |
+    (v) => groupsRaw(v).flatMap(g => childrenOf(g) != null
+        ? [{ category: groupName(g), questions: childrenOf(g).map(questionText).filter(q => q) }]
+        : [{ category: groupName(g), questions: [questionText(g)].filter(q => q) }])
+      .filter(g => length(g.questions))
+  mergeGroups: |
+    (gs) => unique(gs.map(g => g.category)).map(c => ({ category: c, questions: gs.filter(g => g.category == c).flatMap(g => g.questions) }))
+  # ── 小北智学 ──
+  zxErr: |
+    (r) => r.status == 401 ? '小北智学登录已失效，请重新登录校园账号'
+      : r.status >= 400 ? '小北智学返回 HTTP ' + r.status
+      : num(json(r.text, {})?.error_code, 0) != 0 ? str(json(r.text, {}).error_msg ?? '小北智学出错') + '（error_code ' + json(r.text, {}).error_code + '）'
+      : null
+  listOf: |
+    (v, key) => isList(v) ? v
+      : typeOf(v) != 'object' ? []
+      : [v[key], v.data, path(v, 'data.' + key), v.list, v.items].find(x => isList(x)) ?? []
+  tagsOf: |
+    (t) => isList(t) ? t.map(x => typeOf(x) == 'string' ? x : str(x?.name ?? '')).filter(x => x)
+      : typeOf(t) == 'string' ? split(replaceText(t, '，', ','), ',').map(trim).filter(x => x) : []
+  courseOf: |
+    (c) => ({
+      id: str(c.id ?? c.course_id),
+      name: trim(str(c.display_name ?? c.name ?? c.course_name ?? '')),
+      department: trim(str(c.owner_dept ?? '')),
+      teacher: trim(str(c.owner_name ?? '')),
+      tags: tagsOf(c.tags),
+    })
+  courseMatches: |
+    (c, q) => !q || includes(lower(c.name + ' ' + c.teacher + ' ' + c.department + ' ' + join(c.tags, ' ')), lower(q))
+  # Numeric course ids go out as numbers, as the web app sends them.
+  cid: "(id) => test(trim(str(id)), '^\\d+$') ? int(trim(str(id))) : trim(str(id))"
+  kbIdOf: "(k) => typeOf(k) == 'object' ? (k.kb_id ?? k.id ?? null) : k"
+  chatBody: |
+    (q, uid, kbs, model) => ({
+      messages: [
+        { role: 'user', content: q, timestamp: null, feedback: 0, answer_model: null, kb: {} },
+        { role: 'assistant', content: '', timestamp: null, feedback: 0, answer_model: model, kb: {} },
+      ],
+      unique_id: uid,
+      kb_ids: kbs,
+      model: model,
+      task: 'answer',
+    })
+  # The answer is every `answer` chunk after </think>; "@#" is a line break.
+  afterThink: "(s) => includes(s, '</think>') ? join(slice(split(s, '</think>'), 1), '</think>') : s"
+  answerOf: |
+    (events) => trim(replaceText(afterThink(join(events.map(e => typeOf(e.data) == 'object' ? e.data.answer : null).filter(a => typeOf(a) == 'string'), '')), '@#', '\n'))
+  referencesOf: |
+    (events) => slice(events.map(e => e.data).filter(d => typeOf(d) == 'object' && keys(d).some(k => !SSE_SKIP.includes(k) && k != 'error_msg')).map(d => omit(d, SSE_SKIP)), 0, 10)
+  sseError: "(events) => events.map(e => typeOf(e.data) == 'object' ? e.data.error_msg : null).find(m => typeOf(m) == 'string') ?? null"

@@ -1,0 +1,7 @@
+tool: joinCourse
+input: { courseId: '7' }
+responses:
+  - match: /api/course/join_course
+    campus: zhixue
+    body: { error_code: 2001, error_msg: 已加入该课程 }
+expectError: 已加入该课程（error_code 2001）

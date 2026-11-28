@@ -1,0 +1,10 @@
+tool: askTutor
+input: { question: 你好 }
+responses:
+  - { match: /api/add_title, campus: zhixue, body: { unique_id: u-1 } }
+  - match: /api/chat
+    campus: zhixue
+    body: |
+      data: {"error_code": 1006, "error_msg": "参数异常: task is invalid"}
+  - { match: /api/delete_title, campus: zhixue, body: { error_code: 0 } }
+expectError: '小北智学出错：参数异常: task is invalid'

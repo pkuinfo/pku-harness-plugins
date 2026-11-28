@@ -1,0 +1,7 @@
+tool: leaveCourse
+input: { courseId: '7' }
+responses:
+  - match: /api/course/exit_course
+    campus: zhixue
+    body: { error_code: 0 }
+expect: { ok: true, courseId: '7', joined: false }

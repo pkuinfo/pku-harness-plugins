@@ -1,0 +1,8 @@
+tool: ask
+input: { question: 校医院在哪 }
+responses:
+  - match: /_api/chat/conversations
+    campus: xiaobei
+    status: 401
+    body: { code: INVALID_TOKEN, data: { msg: Authentication required } }
+expectError: HTTP 401

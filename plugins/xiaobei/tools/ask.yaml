@@ -1,0 +1,69 @@
+# 小北 campus Q&A (pkucli docs/portal-apps-api.md §1.3): new conversation → turn → poll the history
+# until the turn is done. The conversation is deleted afterwards so the user's history stays clean.
+title: 问小北
+summary: 向小北提问学校规定、办事流程、部门和地点（约需半分钟）
+description: >-
+  Ask 小北, the campus Q&A assistant backed by the official knowledge base (student and graduate
+  handbooks, library, finance, computing center, security office, ...), a question in Chinese:
+  school rules, procedures, offices, locations. It takes 20-40 seconds; tell the user to wait.
+  Returns { answer (Markdown), sources: [{ title, url }], status }. Quote the sources; do not add
+  facts they do not support. The conversation is deleted afterwards unless keep is true.
+effect: read
+limits: { seconds: 120, requests: 80 }
+input:
+  question: { type: string, trim: true, min: 2, max: 500, description: 'the question, in Chinese' }
+  keep: { type: boolean, default: false, description: keep the conversation in the user's 小北 history }
+steps:
+  - let: conv
+    request:
+      campus: xiaobei
+      url: /_api/chat/conversations
+      method: POST
+      json: "{ initialName: slice(input.question, 0, 80) }"
+    as: json
+  - check: conv.item?.id && conv.item?.mainThreadId
+    error: 小北没有创建对话，请稍后再试
+  - let: cid
+    value: conv.item.id
+  - let: msgId
+    value: randomId(32)
+  - let: out
+    value: "{ ok: false, error: '小北没有回应' }"
+  - try:
+      - request:
+          campus: xiaobei
+          url: /_api/chat/threads/${conv.item.mainThreadId}/turns
+          method: POST
+          headers: { Idempotency-Key: '${msgId}' }
+          json: "turnBody(input.question, msgId)"
+        as: json
+      - let: h
+        poll:
+          request: { campus: xiaobei, url: '/_api/chat/threads/${conv.item.mainThreadId}/history' }
+          until: turnDone(result)
+          every: 2s
+          max: 55
+          error: 小北还没答完（已等 ${(attempt + 1) * 2} 秒），稍后再试或换个问法
+        as: json
+      - let: turn
+        value: lastTurn(h)
+      - check: turn.status == 'completed'
+        error: "小北没有答完（${turn.status}）${failureOf(turn)}"
+      - let: item
+        value: "(h.items ?? []).find(i => i.id == turn.assistantItemId) ?? null"
+      - check: item && trim(str(item.content ?? '')) != ''
+        error: 小北没有给出回答，换个问法再试
+      - let: out
+        value: "{ ok: true, value: { answer: trim(item.content), sources: sourcesOf(item), status: turn.status } }"
+    catch:
+      - let: out
+        value: "{ ok: false, error: error.message }"
+  - if: "!input.keep"
+    then:
+      - try:
+          - request: { campus: xiaobei, url: '/_api/chat/conversations/${cid}', method: DELETE }
+            as: response
+        catch: []
+  - check: out.ok
+    error: ${out.error}
+return: "input.keep ? { ...out.value, conversationId: cid } : out.value"

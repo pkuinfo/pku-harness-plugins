@@ -1,0 +1,25 @@
+tool: courses
+responses:
+  - match: permission_type=student
+    campus: zhixue
+    body:
+      error_code: 0
+      course_info_list:
+        - { id: 12, display_name: 线性代数, owner_dept: 数学科学学院, owner_name: 张老师, tags: [数学, 基础课], created_at: '2026-09-01' }
+  - match: permission_type=assistant
+    campus: zhixue
+    body: { error_code: 0, course_info_list: [] }
+  - match: permission_type=forbidden&add_pm=1
+    campus: zhixue
+    body:
+      error_code: 0
+      course_info_list:
+        - { id: 7, display_name: 计算概论, owner_dept: 信息科学技术学院, owner_name: 李老师, tags: [{ name: 编程 }] }
+        - { id: 9, display_name: 艺术史, owner_dept: 艺术学院, owner_name: 王老师, tags: '美术，历史' }
+expect:
+  joined:
+    - { id: '12', name: 线性代数, department: 数学科学学院, teacher: 张老师, tags: [数学, 基础课] }
+  assisting: []
+  public:
+    - { id: '7', name: 计算概论, department: 信息科学技术学院, teacher: 李老师, tags: [编程] }
+    - { id: '9', name: 艺术史, department: 艺术学院, teacher: 王老师, tags: [美术, 历史] }

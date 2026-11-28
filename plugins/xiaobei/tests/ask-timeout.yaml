@@ -1,0 +1,67 @@
+# 55 histories that all say running: the poll gives up and the conversation is still deleted.
+tool: ask
+input: { question: 校医院在哪 }
+responses:
+  - match: /_api/chat/conversations
+    campus: xiaobei
+    file: conversation.json
+  - match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/turns
+    campus: xiaobei
+    file: turn.json
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history, campus: xiaobei, file: history-running.json }
+  - { match: /_api/chat/conversations/conv_mx0bpssp73n8pe, campus: xiaobei, status: 204, body: '' }
+expectError: 小北还没答完（已等 110 秒），稍后再试或换个问法

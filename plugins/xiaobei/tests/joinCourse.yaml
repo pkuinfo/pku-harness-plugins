@@ -1,0 +1,7 @@
+tool: joinCourse
+input: { courseId: '7' }
+responses:
+  - match: /api/course/join_course
+    campus: zhixue
+    body: { error_code: 0, error_msg: ok }
+expect: { ok: true, courseId: '7', joined: true }

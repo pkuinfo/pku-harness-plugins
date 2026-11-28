@@ -1,0 +1,15 @@
+# Without a <think> block the whole stream is the answer; a failing delete is ignored.
+tool: askTutor
+input: { question: 你好, model: DeepSeek-R1 }
+responses:
+  - { match: /api/add_title, campus: zhixue, body: { unique_id: 55 } }
+  - match: /api/chat
+    campus: zhixue
+    body: |
+      data: {"answer": "你好，"}
+
+      data: {"answer": "有什么可以帮你？"}
+
+      data: {"end": "end"}
+  - { match: /api/delete_title, campus: zhixue, status: 500, body: boom }
+expect: { answer: '你好，有什么可以帮你？', model: DeepSeek-R1 }

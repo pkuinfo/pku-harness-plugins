@@ -1,0 +1,19 @@
+title: 加入课程
+summary: 加入小北智学的一门公开课程
+description: >-
+  Join a public course in 小北智学 so its tutor can answer from the course material. Only when the
+  user asks for it. courseId comes from xiaobei__courses (public).
+effect: write
+input:
+  courseId: { type: string, trim: true, min: 1, max: 40, description: course id from xiaobei__courses }
+steps:
+  - let: res
+    request:
+      campus: zhixue
+      url: /api/course/join_course
+      method: POST
+      json: "{ course_id: cid(input.courseId) }"
+    as: response
+  - check: zxErr(res) == null
+    error: ${zxErr(res)}
+return: "{ ok: true, courseId: input.courseId, joined: true }"

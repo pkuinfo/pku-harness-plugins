@@ -41,6 +41,7 @@ SDK, the plugin language, and the marketplace registry.
 |---|---|---|
 | [`classrooms`](plugins/classrooms) | Free classrooms per building and period | Document |
 | [`canteen`](plugins/canteen) | Live canteen crowding, opening hours, notices | Document |
+| [`xiaobei`](plugins/xiaobei) | Ask 小北 campus questions (handbooks, procedures, offices) and the 小北智学 course tutors | Document |
 | [`shuttle`](plugins/shuttle) | Next campus shuttle between Yanyuan and the new campus | Document |
 | [`notices`](plugins/notices) | Official notices from six university sites and WeChat | Document |
 | [`campus-events`](plugins/campus-events) | Academic talks and campus activities | Document |

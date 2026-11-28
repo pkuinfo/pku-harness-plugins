@@ -1,0 +1,25 @@
+# query matches name, teacher, department or tags (case-insensitive); the assistant call may fail.
+tool: courses
+input: { query: 历史 }
+responses:
+  - match: permission_type=student
+    campus: zhixue
+    body: { error_code: 0, course_info_list: [{ id: 12, display_name: 线性代数, owner_dept: 数学科学学院, owner_name: 张老师, tags: [数学] }] }
+  - match: permission_type=assistant
+    campus: zhixue
+    status: 403
+    body: { error_code: 1004, error_msg: 无权限 }
+  - match: permission_type=forbidden&add_pm=1
+    campus: zhixue
+    body:
+      error_code: 0
+      course_info_list:
+        - { id: 7, display_name: 计算概论, owner_dept: 信息科学技术学院, owner_name: 李老师, tags: [编程] }
+        - { id: 9, display_name: 艺术史, owner_dept: 艺术学院, owner_name: 王老师, tags: '美术，历史' }
+        - { id: 10, display_name: 中国古代史, owner_dept: 历史学系, owner_name: 赵老师, tags: [] }
+expect:
+  joined: []
+  assisting: []
+  public:
+    - { id: '9', name: 艺术史, department: 艺术学院, teacher: 王老师, tags: [美术, 历史] }
+    - { id: '10', name: 中国古代史, department: 历史学系, teacher: 赵老师, tags: [] }

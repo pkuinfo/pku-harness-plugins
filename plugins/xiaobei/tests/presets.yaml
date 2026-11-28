@@ -1,0 +1,13 @@
+tool: presets
+responses:
+  - match: /_api/preset-questions
+    campus: xiaobei
+    body:
+      items:
+        - { category: 学习, questions: [图书馆几点开门？, { question: 怎么借书？ }] }
+        - { name: 生活, questions: [{ content: 校园卡丢了怎么办？ }] }
+        - { category: 学习, questions: [自习室怎么预约？] }
+expect:
+  categories:
+    - { category: 学习, questions: [图书馆几点开门？, 怎么借书？, 自习室怎么预约？] }
+    - { category: 生活, questions: [校园卡丢了怎么办？] }

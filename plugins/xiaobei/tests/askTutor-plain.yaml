@@ -1,0 +1,28 @@
+# No course: add_title plain, then the SSE stream with <think> dropped and @# as line breaks.
+tool: askTutor
+input: { question: 什么是傅里叶变换？ }
+responses:
+  - { match: /api/add_title, campus: zhixue, body: { error_code: 0, unique_id: u-100 } }
+  - match: /api/chat
+    campus: zhixue
+    headers: { content-type: text/event-stream }
+    body: |
+      data: {"answer": "<think>"}
+
+      data: {"answer": "先想一想@#"}
+
+      data: {"answer": "</think>"}
+
+      data: {"answer": "傅里叶变换把信号"}
+
+      data: {"answer": "分解为频率@#成分。"}
+
+      data: {"question_timestamp": "2026-11-28 10:00:00"}
+
+      data: {"answer_timestamp": "2026-11-28 10:00:05"}
+
+      data: {"end": "end"}
+  - { match: /api/delete_title, campus: zhixue, body: { error_code: 0 } }
+expect:
+  answer: "傅里叶变换把信号分解为频率\n成分。"
+  model: DeepSeek-V4-Flash

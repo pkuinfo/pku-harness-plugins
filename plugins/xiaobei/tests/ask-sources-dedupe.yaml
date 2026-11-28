@@ -1,0 +1,42 @@
+# Sources are deduplicated by url and capped at 8.
+tool: ask
+input: { question: 怎么办 }
+responses:
+  - match: /_api/chat/conversations
+    campus: xiaobei
+    file: conversation.json
+  - match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/turns
+    campus: xiaobei
+    file: turn.json
+  - match: /threads/subagent_ff8b2851db61416a8c26266a8867ab67/history
+    campus: xiaobei
+    body:
+      turns: [{ id: 'turn:1', status: completed, assistantItemId: a }]
+      items:
+        - id: a
+          type: agentMessage
+          content: ' 见下 '
+          sourceLinks:
+            - { target: 'https://a.pku.edu.cn/1', title: A }
+            - { target: 'https://a.pku.edu.cn/1', title: A again }
+            - { target: 'https://a.pku.edu.cn/2' }
+            - { target: 'https://a.pku.edu.cn/3', title: C }
+            - { target: 'https://a.pku.edu.cn/4', title: D }
+            - { target: 'https://a.pku.edu.cn/5', title: E }
+            - { target: 'https://a.pku.edu.cn/6', title: F }
+            - { target: 'https://a.pku.edu.cn/7', title: G }
+            - { target: 'https://a.pku.edu.cn/8', title: H }
+            - { target: 'https://a.pku.edu.cn/9', title: I }
+  - { match: /_api/chat/conversations/conv_mx0bpssp73n8pe, campus: xiaobei, status: 204, body: '' }
+expect:
+  answer: 见下
+  sources:
+    - { title: A, url: 'https://a.pku.edu.cn/1' }
+    - { title: 'https://a.pku.edu.cn/2', url: 'https://a.pku.edu.cn/2' }
+    - { title: C, url: 'https://a.pku.edu.cn/3' }
+    - { title: D, url: 'https://a.pku.edu.cn/4' }
+    - { title: E, url: 'https://a.pku.edu.cn/5' }
+    - { title: F, url: 'https://a.pku.edu.cn/6' }
+    - { title: G, url: 'https://a.pku.edu.cn/7' }
+    - { title: H, url: 'https://a.pku.edu.cn/8' }
+  status: completed

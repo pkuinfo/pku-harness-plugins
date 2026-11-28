@@ -1,0 +1,7 @@
+tool: courses
+responses:
+  - match: permission_type=student
+    campus: zhixue
+    status: 401
+    body: { error_code: 1003, error_msg: 会话失效 }
+expectError: 小北智学登录已失效，请重新登录校园账号

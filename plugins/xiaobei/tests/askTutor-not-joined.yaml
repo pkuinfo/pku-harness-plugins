@@ -1,0 +1,7 @@
+tool: askTutor
+input: { question: 第三章讲什么, courseId: '7' }
+responses:
+  - match: /api/course/course_kb_list?course_id=7
+    campus: zhixue
+    body: { error_code: 0, kb_info_list: [] }
+expectError: 这门课没有可用的资料库：先用 xiaobei__courses 确认已加入这门课

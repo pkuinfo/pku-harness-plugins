@@ -1,0 +1,17 @@
+# GET /_api/preset-questions (no captured sample; shapes handled in shared.yaml presetGroups).
+title: 小北推荐问题
+summary: 小北按分类给出的推荐问题
+description: >-
+  The suggested questions 小北 shows on its home page, by category: { categories: [{ category,
+  questions }] }. Use them for inspiration when the user does not know what to ask, then pass one
+  to xiaobei__ask.
+effect: read
+steps:
+  - let: res
+    request: { campus: xiaobei, url: /_api/preset-questions }
+    as: response
+  - check: res.status != 401
+    error: 小北登录已失效，请重新登录校园账号
+  - check: res.status < 400
+    error: 小北返回 HTTP ${res.status}
+return: "{ categories: mergeGroups(presetGroups(json(res.text, []))) }"

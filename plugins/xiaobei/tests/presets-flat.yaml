@@ -1,0 +1,12 @@
+tool: presets
+responses:
+  - match: /_api/preset-questions
+    campus: xiaobei
+    body:
+      - { category: 学习, question: A }
+      - { category: 生活, question: B }
+      - { category: 学习, question: C }
+expect:
+  categories:
+    - { category: 学习, questions: [A, C] }
+    - { category: 生活, questions: [B] }
