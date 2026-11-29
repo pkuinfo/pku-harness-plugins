@@ -33,7 +33,7 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
       .then((r) => setAuto((r as { autoRemember: boolean }).autoRemember))
       .catch(() => setAuto(true));
     // Older hosts have no skills service: the group just stays hidden.
-    invoke('plugins.skills')
+    invoke('memory.skills')
       .then((r) => setSkills(Array.isArray(r) ? (r as SkillInfo[]) : []))
       .catch(() => setSkills([]));
   }, [invoke]);
@@ -78,7 +78,7 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
   const decideSkill = (k: SkillInfo, approve: boolean) => {
     if (approve) host.haptics.success();
     else host.haptics.warning();
-    void run('plugins.reviewSkill', { id: k.id, approve });
+    void run('memory.reviewSkill', { id: k.id, approve });
   };
   const deleteSkill = (k: SkillInfo) =>
     Alert.alert(s.deleteSkillTitle(k.name), s.deleteSkillBody, [
@@ -89,7 +89,7 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
         onPress: () => {
           host.haptics.warning();
           setSkills((cur) => cur.filter((x) => x.id !== k.id));
-          void run('plugins.forgetSkill', { id: k.id });
+          void run('memory.forgetSkill', { id: k.id });
         },
       },
     ]);
@@ -98,7 +98,7 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
     const body = k.pendingBody ?? k.body;
     Alert.alert(k.name, [k.description, '', body.length > 600 ? `${body.slice(0, 600)}…` : body, ...(k.note ? ['', s.skillNote(k.note)] : [])].join('\n'), [
       { text: s.cancel, style: 'cancel' },
-      ...(k.previousVersion ? [{ text: s.restoreSkill, onPress: () => void run('plugins.rollbackSkill', { id: k.id }) }] : []),
+      ...(k.previousVersion ? [{ text: s.restoreSkill, onPress: () => void run('memory.rollbackSkill', { id: k.id }) }] : []),
       { text: s.deleteSkill, style: 'destructive' as const, onPress: () => deleteSkill(k) },
     ]);
   };

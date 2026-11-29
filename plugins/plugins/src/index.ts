@@ -1,7 +1,6 @@
-import { definePlugin, defineTool, inputZod, LANGUAGE_REFERENCE, loadDocument, memoryKV, PluginDocError, runTool, SKILL_LIMITS, skillIdSchema, type PublicFetch } from '@pku-harness/sdk';
+import { definePlugin, defineTool, inputZod, LANGUAGE_REFERENCE, loadDocument, memoryKV, PluginDocError, runTool, type PublicFetch } from '@pku-harness/sdk';
 import { z } from 'zod';
 
-import { learnSkill, refineSkill, skillsService } from './skills';
 
 const filesSchema = z
   .record(z.string(), z.string())
@@ -53,12 +52,6 @@ export const pluginsPlugin = definePlugin({
         tryTool: { title: 'Try a plugin tool' },
         source: { title: 'Read a plugin’s source' },
         install: { title: 'Install a plugin' },
-        learnSkill: { title: 'Save a skill' },
-        refineSkill: { title: 'Improve a skill' },
-        forgetSkill: { title: 'Forget a skill' },
-        skills: { title: 'View skills' },
-        reviewSkill: { title: 'Approve a skill' },
-        rollbackSkill: { title: 'Restore a skill' },
       },
     },
   },
@@ -68,8 +61,7 @@ export const pluginsPlugin = definePlugin({
 - 用户要的事现有工具做不到时，先看 <可加载插件> 里有没有合适的，有就 plugins__use { ids } 加载，它会返回该插件的用法，之后它的工具就能用了；没有就 plugins__search { query } 搜索已安装插件和社区插件市场。
 - 搜到的社区插件用 plugins__install { link } 打开确认页，由用户决定是否安装；安装后再 plugins__use 加载。用户贴出插件链接（GitHub 文件夹或 PLUGIN.md 链接）时也用 plugins__install { link }。
 - 都没有时，可以和用户一起写一个新插件。写插件、改插件、卸载插件或安装远程（MCP）插件时，先 plugins__use { ids: ["plugins"] } 加载编写工具，再按 plugins__reference 的说明做。
-- 不要向用户罗列你有哪些插件或能力；用户问什么就做什么，需要时自己去找。
-- 技能：一件事用了好几个工具、中途用户纠正过你，或用户说以后还要这样做（「记住这个做法」「下次也这样」）时，做完后用 plugins__learnSkill 把做法存成技能（id 以 skill- 开头），它会出现在 <可加载插件> 里，下次 plugins__use 加载。写经验，不写流水账：工具的先后顺序、管用的输入、用户对结果的偏好；不写校园内容、价格、编号。用技能时发现步骤不对，先在本轮 plugins__use 读它的当前内容，再 plugins__refineSkill 改。返回 pending 时告诉用户去「设置 → AI 记忆」确认。`,
+- 不要向用户罗列你有哪些插件或能力；用户问什么就做什么，需要时自己去找。`,
   scopes: [],
   defaultModes: { write: 'ask' },
   tools: {
@@ -205,67 +197,6 @@ export const pluginsPlugin = definePlugin({
         await ctx.services.docs.review(input);
         return { opened: true, note: 'The permission sheet is open; the user installs from there.' };
       },
-    }),
-    learnSkill: defineTool({
-      title: '保存技能',
-      description: `Keep a way of doing a task as a skill: an instruction-only plugin document listed in <可加载插件> and loaded with plugins__use. For a multi-tool campus task the user will want again, or one the user corrected. Body (≤${SKILL_LIMITS.body} chars): lessons, not a log: which tools in which order, the inputs that worked, the user's preferences for the result; never campus content, prices, ids or secrets. Returns status saved | pending (waits for the user's approval).`,
-      input: z.object({
-        id: skillIdSchema.describe('skill-<short-english-words>, e.g. skill-gpa-compare'),
-        name: z.string().min(1).max(SKILL_LIMITS.name).describe('a short name, e.g. 成绩对比'),
-        description: z.string().min(4).max(SKILL_LIMITS.description).describe('one line: when to use it'),
-        body: z.string().min(10).max(SKILL_LIMITS.body).describe('the steps, Markdown'),
-      }),
-      effect: 'write',
-      execute: (input, ctx) => learnSkill(input, ctx),
-    }),
-    refineSkill: defineTool({
-      title: '改进技能',
-      description: 'Replace a skill’s steps after they proved wrong or the user corrected them. First read its current text in this turn (plugins__use with its id, or plugins__source). The previous version is kept for the user to restore.',
-      input: z.object({
-        id: skillIdSchema,
-        body: z.string().min(10).max(SKILL_LIMITS.body).describe('the whole new body'),
-        note: z.string().max(80).optional().describe('what changed, one line'),
-      }),
-      effect: 'write',
-      execute: (input, ctx) => refineSkill(input, ctx),
-    }),
-    forgetSkill: defineTool({
-      title: '删除技能',
-      description: 'Delete a learned skill (when the user asks, or it no longer applies).',
-      input: z.object({ id: skillIdSchema }),
-      effect: 'write',
-      execute: async ({ id }, ctx) => {
-        const skills = skillsService(ctx.services);
-        if (!skills.list().some((s) => s.id === id)) throw new Error(`No skill ${id}`);
-        await skills.remove(id);
-        return { forgotten: id };
-      },
-    }),
-    skills: defineTool({
-      title: '查看技能',
-      description: 'The learned skills: id, name, description, status (active | pending: waits for the user | stale: unused for 90 days, not in the index), uses, last use.',
-      input: z.object({}),
-      effect: 'read',
-      execute: async (_input, ctx) =>
-        skillsService(ctx.services)
-          .list()
-          .map((s) => (ctx.actor === 'user' ? s : { id: s.id, name: s.name, description: s.description, status: s.status, uses: s.uses, lastUsedAt: s.lastUsedAt, version: s.version })),
-    }),
-    reviewSkill: defineTool({
-      title: '确认技能',
-      description: 'Approve or reject what is pending for a skill: a new skill, or a change to one (the user only).',
-      input: z.object({ id: skillIdSchema, approve: z.boolean() }),
-      effect: 'write',
-      userOnly: true,
-      execute: async ({ id, approve }, ctx) => ({ skill: await skillsService(ctx.services).review(id, approve) }),
-    }),
-    rollbackSkill: defineTool({
-      title: '恢复技能',
-      description: 'Swap a skill back to its previous version (the user only).',
-      input: z.object({ id: skillIdSchema }),
-      effect: 'write',
-      userOnly: true,
-      execute: async ({ id }, ctx) => ({ skill: await skillsService(ctx.services).rollback(id) }),
     }),
     uninstall: defineTool({
       onDemand: true,

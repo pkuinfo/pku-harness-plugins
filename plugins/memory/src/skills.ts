@@ -34,7 +34,7 @@ export function readThisTurn(calls: readonly Call[] | undefined, id: string): bo
     const input = (c.input ?? {}) as { id?: unknown; ids?: unknown };
     if (c.tool === 'plugins.source' && input.id === id) read = true;
     else if (c.tool === 'plugins.use' && Array.isArray(input.ids) && input.ids.includes(id)) read = true;
-    else if (c.tool === 'plugins.refineSkill' && input.id === id) read = false;
+    else if (c.tool === 'memory.refineSkill' && input.id === id) read = false;
   }
   return read;
 }

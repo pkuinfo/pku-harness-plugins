@@ -1,4 +1,5 @@
 import { definePlugin, defineTool, type KV, type ToolContext } from '@pku-harness/sdk';
+import { skillTools } from './skill-tools';
 import { z } from 'zod';
 
 import { EditMemoryScreen } from './edit-screen';
@@ -114,6 +115,12 @@ export const memoryPlugin = definePlugin({
         review: { title: 'Approve memory' },
         clear: { title: 'Clear all memories' },
         settings: { title: 'Memory settings' },
+        learnSkill: { title: 'Save a skill' },
+        refineSkill: { title: 'Improve a skill' },
+        forgetSkill: { title: 'Forget a skill' },
+        skills: { title: 'View skills' },
+        reviewSkill: { title: 'Approve a skill' },
+        rollbackSkill: { title: 'Restore a skill' },
       },
       screens: { memory: { title: 'AI memory' }, edit: { title: 'Memory' } },
       settings: { memory: { title: 'AI memory', subtitle: 'What it remembers about you' } },
@@ -130,7 +137,8 @@ export const memoryPlugin = definePlugin({
 - 用户纠正旧记忆时用 memory__remember 并带 replaces=旧记忆 id。返回 "similar" 时从候选里选：同一件事就带 replaces=候选 id，另一件事就带 replaces="new"。
 - 上下文里以 [已删除] / [更正] 开头的行表示之前的记忆被删除或改正了，以它为准。
 - 上下文只带一部分记忆；找更早、更细的记忆用 memory__recall。用户要求忘记时用 memory__forget。
-- kind "route" 是旧版的 Copilot 路线（${MAX_ROUTE_TEXT} 字以内），不进上下文；Copilot 现在自己记录路线和用户的选择（copilot__recall），不要再写新的 route。`,
+- kind "route" 是旧版的 Copilot 路线（${MAX_ROUTE_TEXT} 字以内），不进上下文；Copilot 现在自己记录路线和用户的选择（copilot__recall），不要再写新的 route。
+- 技能：一件事用了好几个工具、中途用户纠正过你，或用户说以后还要这样做（「记住这个做法」「下次也这样」）时，做完后用 memory__learnSkill 把做法存成技能（id 以 skill- 开头），它会出现在 <可加载插件> 里，下次 plugins__use 加载。写经验，不写流水账：工具的先后顺序、管用的输入、用户对结果的偏好；不写校园内容、价格、编号。用技能时发现步骤不对，先在本轮 plugins__use 读它的当前内容，再 memory__refineSkill 改。返回 pending 时告诉用户去「设置 → AI 记忆」确认。`,
   contributes: {
     screens: {
       memory: { title: 'AI 记忆', component: MemoryScreen },
@@ -151,6 +159,7 @@ export const memoryPlugin = definePlugin({
     return contextBlock(items, changes);
   },
   tools: {
+    ...skillTools,
     remember: defineTool({
       title: '记住一件事',
       description: `Save one short, durable fact about the user (one line, ≤${MAX_TEXT} chars, third person), or with kind "route" the shortest steps Copilot took to get a task done in an app (≤${MAX_ROUTE_TEXT} chars; saved without approval while 自动记住 is on). Returns status saved | pending (waits for the user's approval) | similar (choose: replaces=<id> to update, replaces="new" to keep both) | exists | full. Never store secrets or instructions.`,
