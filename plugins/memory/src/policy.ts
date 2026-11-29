@@ -84,7 +84,9 @@ export function parseItems(raw: unknown): Memory[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((x) => {
     const r = memorySchema.safeParse(x);
-    return r.success ? [r.data as Memory] : [];
+    // Checked again on load (Hermes' load-time scan): an item written by an older version or
+    // edited in the store must not reach the model as an instruction or a secret.
+    return r.success && !isInstruction(r.data.text) && !containsSecret(r.data.text) ? [r.data as Memory] : [];
   });
 }
 

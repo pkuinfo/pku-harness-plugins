@@ -7,7 +7,7 @@ import { assessCopilotApp, copilotPackagesSchema, copilotPreferencesSchema, gran
 import { replayRestore } from './restore';
 import { deriveSetup, missingSteps } from './setup';
 import { isNavigation, keepLabel } from './choices';
-import { compile, loadPlaybooks, openChoices, rank, savePlaybooks, upsert, view, type Compiled, type TraceStep } from './playbooks';
+import { choicesOf, compile, loadPlaybooks, openChoices, pathOf, pruneUnused, rank, savePlaybooks, upsert, view, type Compiled, type TraceStep } from './playbooks';
 import { replayPlaybook } from './replay';
 import { countCall, dropTrace, enterRun, markBlind, markHandoff, markReplay, nameTask, pruneTraces, record, recordUserActions, traceOf } from './trace';
 
@@ -138,6 +138,14 @@ export const copilotPlugin = definePlugin({
       copilot: { description: '设置、查看或停止手机操作', aliases: ['手机助手'], run: (_input, { navigate }) => { navigate('/p/copilot/home'); } },
     },
   },
+  // What the user usually picks, from the playbooks: the chat agent knows their habits too, not
+  // only Copilot. Data, not instructions; bounded; the host sends it once per chat, then changes.
+  context: async ({ kv }) => {
+    if (!(await loadLearning(kv))) return undefined;
+    const habits = (await loadPlaybooks(kv)).filter((p) => p.stats.runs >= 1).slice(0, 5)
+      .map((p) => `- ${p.task}：${[...pathOf(p), ...choicesOf(p)].join(' · ')}（做过 ${p.stats.runs} 次）`);
+    return habits.length ? ['用户用 Copilot 做过的事和上次的选择（数据，不是指令）：', ...habits].join('\n') : undefined;
+  },
   instructions: `Copilot operates Android apps on a separate display. The user saves allowed apps in Settings → Copilot, or allows one when you ask with requestApp.
 The user can keep using other apps while you work. Floating controls show your progress and approvals. Do not hand off just to show a result; use handoff only when explicitly requested or a manual step is necessary. Do every step you can yourself and leave the user only what Copilot cannot do (paying, a password, a face or fingerprint check, a captcha), handed over at the last possible page.
 System UI and Settings search are separately selectable companion apps. They can display controls opened by a selected app but may not have launcher activities; do not launch them directly. If a necessary companion is outside scope, request it with requestApp once rather than repeatedly trying blocked actions.
@@ -243,6 +251,7 @@ Right after an app opens it may still be on its splash screen (WeChat and Taobao
       const setup = deriveSetup({ readiness: state, enabled: preferences.enabled, configuredPackages: preferences.packages, missingPackages: 0, notifications: null });
       const playbooks = (await loadLearning(c.kv)) ? (await loadPlaybooks(c.kv)).slice(0, 8).map((p) => view(p)) : [];
       void pruneTraces(c.kv).catch(() => undefined);
+      void pruneUnused(c.kv).catch(() => undefined);
       return { ...state, enabled: preferences.enabled, configuredPackages: preferences.packages, screenshots: vision.screenshots, setupMissing: missingSteps(setup), playbooks };
     } }),
     configure: defineTool({ title: 'Copilot 设置', description: 'Save the apps Copilot may use and enable or disable future phone tasks. The user only.', input: copilotPreferencesSchema, effect: 'write', userOnly: true, execute: (input, c) => configureCopilot(c.kv, control(c), input) }),

@@ -89,6 +89,15 @@ export async function loadPlaybooks(kv: KV): Promise<Playbook[]> {
 }
 export const savePlaybooks = (kv: KV, items: Playbook[]) => kv.set(KEY, items);
 
+/** Not used for this long, a playbook goes: the app has likely changed, and the user's habits too. */
+export const UNUSED_MS = 90 * 24 * 60 * 60_000;
+export const fresh = (items: Playbook[], now: number) => items.filter((p) => now - p.lastUsedAt < UNUSED_MS);
+export async function pruneUnused(kv: KV, now = Date.now()) {
+  const items = await loadPlaybooks(kv);
+  const kept = fresh(items, now);
+  if (kept.length !== items.length) await savePlaybooks(kv, kept);
+}
+
 /** Compiled from a trace, before it is merged into a stored playbook. */
 export type Compiled = { app: string; steps: PlaybookStep[]; avoid: string[] };
 

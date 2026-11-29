@@ -98,6 +98,15 @@ describe('recall', () => {
   });
 });
 
+describe('decay', () => {
+  test('a playbook unused for 90 days goes', async () => {
+    const { fresh, UNUSED_MS } = await import('./playbooks');
+    const { playbook } = upsert([], compile(order)!, { task: '点单', sessionId: 's1', calls: 1, ms: 1, now: 0 });
+    expect(fresh([playbook], UNUSED_MS - 1)).toHaveLength(1);
+    expect(fresh([playbook], UNUSED_MS + 1)).toHaveLength(0);
+  });
+});
+
 describe('runs', () => {
   test('a new chat turn on the same phone session starts a fresh trace', async () => {
     const { enterRun, record, traceOf, resetTraces } = await import('./trace');
