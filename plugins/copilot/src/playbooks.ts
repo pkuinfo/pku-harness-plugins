@@ -224,15 +224,26 @@ export function upsert(items: Playbook[], c: Compiled, o: { task: string; sessio
 
 const withoutChoices = (steps: PlaybookStep[]) => steps.map((s) => (s.op === 'tap' && s.choice ? { op: 'choice', group: s.choice.group.slice().sort() } : s));
 
-/** [base]'s path with [next]'s picks: a choice group picked again takes the new pick (and its source). */
+/**
+ * [base]'s path with [next]'s picks: a choice group picked again takes the new pick (and its
+ * source); a pick in a group the path doesn't have yet (pickup or delivery, chosen by the user on
+ * the order page) is added before the handoff.
+ */
 function mergeChoices(base: PlaybookStep[], next: PlaybookStep[]): PlaybookStep[] {
   const picks = next.flatMap((s) => (s.op === 'tap' && s.choice ? [s] : []));
-  return base.map((s) => {
+  const sameGroup = (a: Extract<PlaybookStep, { op: 'tap' }>, b: Extract<PlaybookStep, { op: 'tap' }>) =>
+    !!a.choice && !!b.choice && (a.choice.group.some((g) => b.choice!.group.includes(g)) || a.choice.group.includes(b.label) || b.choice.group.includes(a.label));
+  const used = new Set<PlaybookStep>();
+  const merged = base.map((s) => {
     if (s.op !== 'tap' || !s.choice) return s;
-    const group = new Set(s.choice.group);
-    const hit = picks.find((p) => p.op === 'tap' && p.choice && (p.choice.group.some((g) => group.has(g)) || group.has(p.label)));
+    const hit = picks.find((p) => p.op === 'tap' && sameGroup(p, s));
+    if (hit) used.add(hit);
     return hit ?? s;
   });
+  const added = picks.filter((p) => !used.has(p));
+  if (!added.length) return merged;
+  const end = merged.at(-1)?.op === 'handoff' ? merged.length - 1 : merged.length;
+  return [...merged.slice(0, end), ...added, ...merged.slice(end)];
 }
 
 /** Playbooks for a goal (and app): related ones first, then recently used. */

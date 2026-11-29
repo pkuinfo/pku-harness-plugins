@@ -71,6 +71,16 @@ describe('upsert', () => {
     expect(next.playbook.steps.find((s) => s.op === 'tap' && s.choice?.group.includes('中杯'))).toMatchObject({ label: '中杯' });
   });
 
+  test('a choice the user made on the order page during the handover joins the playbook', () => {
+    const { items, playbook } = first();
+    const user: TraceStep = { op: 'user', app: 'com.shop', label: '外送', before: '', after: null, ok: true, siblings: ['到店自取', '外送'] };
+    const withUser = compile({ ...order, sessionId: 's4', steps: [...order.steps.slice(0, -1), user, order.steps.at(-1)!] })!;
+    const next = upsert(items, withUser, { task: '点单', sessionId: 's4', calls: 2, ms: 9_000, replayed: { playbookId: playbook.id, reached: 7, of: 7 }, now: now + 4 });
+    const steps = next.playbook.steps;
+    expect(steps.at(-1)!.op).toBe('handoff');
+    expect(steps.at(-2)).toMatchObject({ op: 'tap', label: '外送', choice: { source: 'user' } });
+  });
+
   test('a replay that stopped and was finished another way becomes the next version, old steps kept', () => {
     const { items, playbook } = first();
     const moved = compile({ ...order, sessionId: 's3', steps: order.steps.map((s) => (s.label === '去结算' ? { ...s, label: '结算' } : s)) })!;
