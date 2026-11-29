@@ -38,26 +38,8 @@ export type MemoryView = Pick<Memory, 'id' | 'text' | 'kind' | 'pinned' | 'statu
 
 type Ordered = Pick<Memory, 'id' | 'kind' | 'pinned' | 'createdAt'>;
 
-/** Tokens: CJK bigrams (and single chars for 1-char runs) + lowercase words of 2+ chars. */
-export function tokens(text: string): Set<string> {
-  const out = new Set<string>();
-  const s = text.toLowerCase();
-  for (const run of s.match(/[㐀-鿿]+/g) ?? []) {
-    if (run.length === 1) out.add(run);
-    for (let i = 0; i < run.length - 1; i++) out.add(run.slice(i, i + 2));
-  }
-  for (const w of s.match(/[a-z0-9]{2,}/g) ?? []) out.add(w);
-  return out;
-}
-
-export function similarity(a: string, b: string): number {
-  const ta = tokens(a);
-  const tb = tokens(b);
-  if (!ta.size || !tb.size) return 0;
-  let inter = 0;
-  for (const t of ta) if (tb.has(t)) inter++;
-  return inter / (ta.size + tb.size - inter);
-}
+export { similarity, tokens } from '@pku-harness/sdk';
+import { similarity, tokens } from '@pku-harness/sdk';
 
 /** Score of a memory for a query; > 0 means related. */
 export function score(m: Memory, query: string, now: number): number {

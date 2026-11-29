@@ -103,7 +103,17 @@ export const strings = {
     "enableCopilot": "启用 Copilot",
     "screenshots": "允许 AI 查看截图",
     "screenshotsWhy": "默认开启，可随时关闭。用于淘宝、微信等不向 Copilot 显示内容的应用：截图只取 Copilot 正在操作的应用，会发送给你的 AI 服务商；不会截取你自己的屏幕，也不会截取密码、支付等受保护的画面。",
-    "refresh": "刷新状态"
+    "refresh": "刷新状态",
+    "learnedTitle": "学到的路线",
+    "learning": "记住常用路线和选择",
+    "learningWhy": "做过的任务怎么走、你选了什么（哪家店、杯型、甜度），下次 Copilot 直接去，不用重新找；付款仍然交给你。只存在这台手机上，可随时删除。",
+    "learnedEmpty": "还没有。让 Copilot 做完一次任务（比如点一杯奶茶），它就会记住怎么走。",
+    "learnedRuns": "{runs} 次",
+    "learnedFaster": "第一次 {first} 步，最近 {last} 步",
+    "forget": "忘掉",
+    "forgetTitle": "忘掉这条路线？",
+    "forgetBody": "下次做「{task}」时 Copilot 会重新找路。",
+    "cancel": "取消"
   },
   "en": {
     "setupTitle": "Before you start",
@@ -209,7 +219,17 @@ export const strings = {
     "enableCopilot": "Enable Copilot",
     "screenshots": "Let the AI see screenshots",
     "screenshotsWhy": "On by default; you can turn it off at any time. For apps like Taobao and WeChat that hide their contents from Copilot: screenshots of the app Copilot is operating are sent to your AI provider. Never of your own screen, and never of protected screens such as passwords or payments.",
-    "refresh": "Refresh status"
+    "refresh": "Refresh status",
+    "learnedTitle": "Learned routes",
+    "learning": "Remember routes and choices",
+    "learningWhy": "How tasks were done and what you picked (the shop, size, sugar), so next time Copilot goes straight there; payment stays yours. Stored only on this phone; delete any time.",
+    "learnedEmpty": "None yet. After Copilot finishes a task once (ordering a milk tea, say), it remembers the way.",
+    "learnedRuns": "{runs} runs",
+    "learnedFaster": "first {first} steps, latest {last}",
+    "forget": "Forget",
+    "forgetTitle": "Forget this route?",
+    "forgetBody": "Next time Copilot does “{task}” it finds the way again.",
+    "cancel": "Cancel"
   }
 } as const;
 

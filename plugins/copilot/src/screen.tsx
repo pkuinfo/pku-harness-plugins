@@ -7,6 +7,7 @@ import { LatestPhoneRead } from './latest-read';
 import { becameReady, canEnable, connectionMode, deriveSetup, helperHint, pairingProgress, parsePort, wirelessSteps, type CopilotSetup, type SetupStep as Step, type SetupStepId } from './setup';
 import { SetupStep } from './setup-step';
 import { restoreAccessibility } from './preferences';
+import { LearnedSection } from './learned-section';
 
 /** Height of one letter in the A–Z strip. */
 const INDEX_ROW = 18;
@@ -372,6 +373,7 @@ export function CopilotScreen({ host, services, invoke, focused = true }: Plugin
               <Switch label={s.screenshots} value={status.screenshots !== false} onValueChange={setScreenshots} />
             } />
           </ListGroup> : null}
+          {setup.phase === 'ready' || status.enabled ? <LearnedSection host={host} invoke={invoke} focused={focused} /> : null}
           {setup.phase === 'ready' ? <ListGroup variant="plain">
             <ListRow compact leading={<Icon name="shield" size={theme.spacing.lg} color={theme.colors.textMuted} />} title={s.permissions} subtitle={s.permissionsReady}
               chevron={false} onPress={() => setPermissionsOpen(!permissionsOpen)} accessory={<Icon name={permissionsOpen ? 'chevronDown' : 'chevronRight'} size={theme.spacing.lg} color={theme.colors.textMuted} />} />

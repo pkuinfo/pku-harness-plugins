@@ -343,6 +343,11 @@ export interface TurnInfo {
    * then may a tool return an image for the model (`withModelImage`).
    */
   acceptsImages?: boolean;
+  /**
+   * The user's own message of this turn. Learned things (a Copilot playbook's choices) count as
+   * the user's when they appear in it; third-party content can't write it.
+   */
+  userText?: string;
 }
 
 export interface ToolContext {

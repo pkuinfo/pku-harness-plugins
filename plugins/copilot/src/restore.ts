@@ -11,7 +11,8 @@ export function findLabel(screen: PhoneSnapshot, label: string): PhoneElement | 
   const want = normalize(label);
   if (!want) return undefined;
   const exact = screen.elements.filter((e) => normalize(e.text) === want);
-  const prefixed = screen.elements.filter((e) => normalize(e.text).startsWith(want));
+  // A few more characters only (「去结算(2)」): a longer text that starts with the label is another element (「冰鲜柠檬水 大杯 少冰 ×1」 on the order page).
+  const prefixed = screen.elements.filter((e) => { const t = normalize(e.text); return t.startsWith(want) && t.length - want.length <= 6; });
   for (const group of [exact, prefixed]) {
     const hit = group.find((e) => e.clickable) ?? group[0];
     if (hit) return hit;

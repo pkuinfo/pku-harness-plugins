@@ -139,7 +139,9 @@ export interface PhoneService {
    * screen (nothing waited): bring it back to its page there, then call this again to give the user control.
    * screen: the app stays on the user's screen (it would start over on its way back); this is its
    * screen when the user tapped Done, read before PKU harness came to the front.
+   * userActions: labels the user tapped in the session's apps while handed over, in order (up to
+   * the first payment button; never on protected screens). Missing on APKs that predate it.
    */
-  handoffAndWait?(sessionId: string, note: string, timeoutMs: number, signal?: AbortSignal): Promise<{ handedBack: boolean; ended: boolean; timedOut?: boolean; restarted?: boolean; screen?: PhoneSnapshot }>;
+  handoffAndWait?(sessionId: string, note: string, timeoutMs: number, signal?: AbortSignal): Promise<{ handedBack: boolean; ended: boolean; timedOut?: boolean; restarted?: boolean; screen?: PhoneSnapshot; userActions?: string[] }>;
   handback(sessionId: string): Promise<void>;
 }

@@ -23,3 +23,4 @@ export * from './todo';
 export * from './ui';
 export * from './lang';
 export * from './speech';
+export * from './learned-text';
