@@ -1,4 +1,4 @@
-import type { PluginScreenProps } from '@pku-harness/sdk';
+import type { PluginScreenProps, SkillInfo } from '@pku-harness/sdk';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Share } from 'react-native';
 
@@ -10,7 +10,9 @@ const SOURCE_TONE = { user_said: 'info', ui: 'neutral', inferred: 'warn' } as co
 
 /**
  * AI 记忆: approve or discard pending memories, then every memory grouped by kind with where it
- * came from; tap to edit, pin, add, export, clear all, and the 自动记住 switch.
+ * came from; tap to edit, pin, add, export, clear all, and the 自动记住 switch. Learned skills
+ * (core plugins plugin, plugins.skills) are listed here too: approve pending ones, read, restore
+ * or delete.
  */
 export function MemoryScreen({ host, invoke }: PluginScreenProps) {
   const { Screen, Text, ListGroup, ListRow, IconButton, Chip, EmptyState, Skeleton, FadeIn, Row, Column, Switch } = host.components;
@@ -18,6 +20,7 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [auto, setAuto] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [skills, setSkills] = useState<SkillInfo[]>([]);
 
   const load = useCallback(() => {
     invoke('memory.list')
@@ -29,6 +32,10 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
     invoke('memory.settings')
       .then((r) => setAuto((r as { autoRemember: boolean }).autoRemember))
       .catch(() => setAuto(true));
+    // Older hosts have no skills service: the group just stays hidden.
+    invoke('plugins.skills')
+      .then((r) => setSkills(Array.isArray(r) ? (r as SkillInfo[]) : []))
+      .catch(() => setSkills([]));
   }, [invoke]);
   useEffect(() => {
     const t = setTimeout(load, 0);
@@ -46,6 +53,9 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
   }, [items]);
   const byId = useMemo(() => new Map((items ?? []).map((m) => [m.id, m])), [items]);
   const activeCount = groups.reduce((n, g) => n + g.list.length, 0);
+  const pendingSkills = useMemo(() => skills.filter((k) => k.status === 'pending' || k.pendingBody != null), [skills]);
+  const savedSkills = useMemo(() => skills.filter((k) => k.status !== 'pending').sort((a, b) => (b.lastUsedAt ?? b.createdAt) - (a.lastUsedAt ?? a.createdAt)), [skills]);
+  const pendingCount = pending.length + pendingSkills.length;
 
   const run = async (tool: string, input: Record<string, unknown>) => {
     try {
@@ -65,6 +75,35 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
     setItems((cur) => cur?.map((x) => (x.id === m.id ? { ...x, pinned: !m.pinned } : x)) ?? null);
     void run('memory.update', { id: m.id, pinned: !m.pinned });
   };
+  const decideSkill = (k: SkillInfo, approve: boolean) => {
+    if (approve) host.haptics.success();
+    else host.haptics.warning();
+    void run('plugins.reviewSkill', { id: k.id, approve });
+  };
+  const deleteSkill = (k: SkillInfo) =>
+    Alert.alert(s.deleteSkillTitle(k.name), s.deleteSkillBody, [
+      { text: s.cancel, style: 'cancel' },
+      {
+        text: s.delete,
+        style: 'destructive',
+        onPress: () => {
+          host.haptics.warning();
+          setSkills((cur) => cur.filter((x) => x.id !== k.id));
+          void run('plugins.forgetSkill', { id: k.id });
+        },
+      },
+    ]);
+  const openSkill = (k: SkillInfo) => {
+    host.haptics.select();
+    const body = k.pendingBody ?? k.body;
+    Alert.alert(k.name, [k.description, '', body.length > 600 ? `${body.slice(0, 600)}…` : body, ...(k.note ? ['', s.skillNote(k.note)] : [])].join('\n'), [
+      { text: s.cancel, style: 'cancel' },
+      ...(k.previousVersion ? [{ text: s.restoreSkill, onPress: () => void run('plugins.rollbackSkill', { id: k.id }) }] : []),
+      { text: s.deleteSkill, style: 'destructive' as const, onPress: () => deleteSkill(k) },
+    ]);
+  };
+  const skillSubtitle = (k: SkillInfo) => [k.description, s.skillUses(k.uses), ...(k.status === 'stale' ? [s.skillStale] : [])].join(' · ');
+
   const toggleAuto = (v: boolean) => {
     host.haptics.select();
     setAuto(v);
@@ -129,9 +168,9 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
         </Column>
       ) : (
         <>
-          {pending.length ? (
+          {pendingCount ? (
             <FadeIn index={2}>
-              <ListGroup title={s.pendingTitle(pending.length)} footer={s.pendingFooter}>
+              <ListGroup title={s.pendingTitle(pendingCount)} footer={s.pendingFooter}>
                 {pending.map((m) => {
                   const old = m.replaces ? byId.get(m.replaces) : undefined;
                   return (
@@ -150,14 +189,37 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
                     />
                   );
                 })}
+                {pendingSkills.map((k) => (
+                  <ListRow
+                    key={k.id}
+                    title={k.name}
+                    subtitle={k.status === 'pending' ? s.skillPendingNew(k.description) : s.skillPendingChange(k.name)}
+                    onPress={() => openSkill(k)}
+                    accessory={
+                      <Row gap="xs" align="center">
+                        <IconButton icon="close" label={s.rejectSkill} variant="ghost" size={36} onPress={() => decideSkill(k, false)} />
+                        <IconButton icon="check" label={s.approveSkill} variant="primary" size={36} onPress={() => decideSkill(k, true)} />
+                      </Row>
+                    }
+                  />
+                ))}
               </ListGroup>
             </FadeIn>
           ) : null}
-          {activeCount === 0 && !pending.length ? (
+          {savedSkills.length ? (
+            <FadeIn index={3}>
+              <ListGroup title={s.skillsTitle(savedSkills.length)} footer={s.skillsFooter}>
+                {savedSkills.map((k) => (
+                  <ListRow key={k.id} title={k.name} subtitle={skillSubtitle(k)} onPress={() => openSkill(k)} chevron />
+                ))}
+              </ListGroup>
+            </FadeIn>
+          ) : null}
+          {activeCount === 0 && !pendingCount && !savedSkills.length ? (
             <EmptyState icon="sparkles" title={s.empty} message={s.emptyHint} />
           ) : (
             groups.map((g, i) => (
-              <FadeIn key={g.kind} index={3 + i}>
+              <FadeIn key={g.kind} index={4 + i}>
                 <ListGroup title={s.group(s.kinds[g.kind] ?? g.kind, g.list.length)}>
                   {g.list.map((m) => (
                     <ListRow
@@ -178,7 +240,7 @@ export function MemoryScreen({ host, invoke }: PluginScreenProps) {
               </FadeIn>
             ))
           )}
-          <FadeIn index={3 + groups.length}>
+          <FadeIn index={4 + groups.length}>
             <ListGroup title={s.manage}>
               <ListRow icon="plus" title={s.add} onPress={() => edit()} chevron />
               {items.length ? <ListRow icon="share" title={s.export} subtitle={s.exportHint} onPress={askExport} chevron /> : null}

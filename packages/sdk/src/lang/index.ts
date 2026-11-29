@@ -35,6 +35,7 @@ export {
   type ServerFunctionDoc,
   type ServerLimitsDoc,
 } from './server-schema';
+export { bumpPatch, gateSkill, isStaleSkill, SKILL_LIMITS, skillFiles, skillIdSchema, skillManifestIssues, type SkillText } from './skill';
 export { STDLIB_NAMES } from './stdlib';
 export { LANGUAGE_REFERENCE } from './reference';
 export { memoryKV } from './testing';

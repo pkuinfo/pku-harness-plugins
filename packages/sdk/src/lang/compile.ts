@@ -325,6 +325,7 @@ export function compilePlugin(doc: PluginDocument, opts: CompileOptions): Plugin
       ? Object.fromEntries(Object.entries(m.dataSources).map(([k, d]) => [k, { title: d.title ?? doc.tools[d.tool]?.title ?? k, tool: d.tool, args: d.args, ttlMs: durationMs(d.ttl) }]))
       : undefined,
     instructions: doc.instructions || undefined,
+    ...(m.skill ? { skill: true } : {}),
     // Taking over another plugin's ids moves the user's saved checks and widgets: official plugins only.
     ...(m.legacy && opts.verified ? { legacy: m.legacy } : {}),
     contributes: {
