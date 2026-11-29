@@ -101,6 +101,29 @@ export type PluginDetail = {
   unavailable: string | null;
   instructions?: string;
   tools: { name: string; title: string; effect: ToolEffect }[];
+  /** A learned skill: instructions only, no tools (PluginDef.skill). */
+  skill?: boolean;
+};
+
+/** A learned skill as the host lists it (`HostServices.skills`). */
+export type SkillInfo = {
+  id: string;
+  name: string;
+  description: string;
+  version: string;
+  body: string;
+  /** stale: active but unused for 90 days (no index line in the prompt; still loadable). */
+  status: 'active' | 'pending' | 'stale';
+  uses: number;
+  lastUsedAt?: number;
+  createdAt: number;
+  updatedAt: number;
+  /** Why the agent changed it last (`refineSkill` note). */
+  note?: string;
+  /** A change to an active skill waiting for the user's approval. */
+  pendingBody?: string;
+  /** The version kept for rollback. */
+  previousVersion?: string;
 };
 
 /** A plugin from the community marketplace (`registry.marketplace`). */
@@ -206,6 +229,23 @@ export interface HostServices {
     review(input: { link?: string; files?: Record<string, string> }): Promise<{ opened: true }>;
     /** Files of an installed document plugin (to read or fork it), null if it isn't one. */
     source(id: string): { link: string | null; version: string; files: Record<string, string> } | null;
+  };
+  /**
+   * Learned skills (pku-harness docs/SELF-EVOLVING.md §4.3), stored as local plugin documents.
+   * `save` writes a validated instruction-only document: `active` registers it (replacing the
+   * current version, which is kept as `previous`), `pending` waits for the user (a new skill is
+   * not loadable; a change to an active one leaves the active text in effect until approved).
+   */
+  skills?: {
+    list(): SkillInfo[];
+    save(input: { id: string; files: Record<string, string>; status: 'active' | 'pending'; note?: string }): Promise<SkillInfo>;
+    remove(id: string): Promise<boolean>;
+    /** Apply (approve) or drop (reject) what is pending: a new skill, or a change to one. */
+    review(id: string, approve: boolean): Promise<SkillInfo | null>;
+    /** Swap back to the previous version (one is kept). */
+    rollback(id: string): Promise<SkillInfo | null>;
+    /** `plugins.use` loaded it: count the use, refresh `lastUsedAt`. */
+    used(id: string): void;
   };
   /** Remote (MCP) plugin management. */
   remote: {
@@ -348,6 +388,12 @@ export interface TurnInfo {
    * the user's when they appear in it; third-party content can't write it.
    */
   userText?: string;
+  /**
+   * The agent's tool calls earlier in this turn that succeeded, oldest first (`<plugin>.<tool>`
+   * and the parsed input; the last 100). Lets a tool check what the agent read before it writes,
+   * e.g. `plugins.refineSkill` needs the skill's current text read in the same turn.
+   */
+  calls?: readonly { tool: string; input: unknown }[];
 }
 
 export interface ToolContext {
@@ -609,6 +655,11 @@ export interface PluginDef {
   icon?: string;
   /** Part of the harness experience: always on, can't be disabled. */
   core?: boolean;
+  /**
+   * A learned skill (pku-harness docs/SELF-EVOLVING.md §4.3): an instruction-only document the
+   * agent wrote. Listed in the loadable index without tools; `plugins.use` loads its instructions.
+   */
+  skill?: boolean;
   /** What the plugin needs from the device; unmet requirements hide it (see Capability). */
   requires?: Capability[];
   /**

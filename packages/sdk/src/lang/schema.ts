@@ -168,6 +168,15 @@ export const manifestSchema = z
       })
       .strict()
       .optional(),
+    /**
+     * A learned skill (pku-harness docs/SELF-EVOLVING.md §4.3): an instruction-only document the
+     * agent wrote (no tools, campus, network or abilities; see skill.ts). Counters are optional so
+     * an exported skill still validates; the app keeps the live ones beside the document.
+     */
+    skill: z
+      .object({ createdAt: z.number().int().nonnegative(), uses: z.number().int().nonnegative().optional(), lastUsedAt: z.number().int().nonnegative().optional() })
+      .strict()
+      .optional(),
     /** Server functions, schedules, collections (pku-harness docs/CLOUD-FUNCTIONS.md); see server-schema.ts. */
     server: z.lazy(() => serverSlot.schema).optional(),
   })
