@@ -106,7 +106,7 @@ export async function replayPlaybook(phone: PhoneService, sessionId: string, pla
             : stop('uiChanged', `Stopped before step ${n} (tap 「${label}」): not on this screen. Find your way from here; this run will be saved as the new way.`);
         }
         const assessment = await phone.assessTap(sessionId, screen.snapshotId, element.ref);
-        if (assessment.effect !== 'write') return stop('needsModel', `Stopped before step ${n} (tap 「${label}」): it is not an ordinary tap (${assessment.effect}). Decide yourself; payment stays the user's.`);
+        if (assessment.effect !== 'write' || assessment.payment) return stop('needsModel', `Stopped before step ${n} (tap 「${label}」): it is not an ordinary tap (${assessment.payment ? 'it may pay' : assessment.effect}). Decide yourself; payment stays the user's.`);
         const result = await act('tap', { snapshotId: screen.snapshotId, ref: element.ref, authorizedEffect: 'write' });
         if (failed(result)) return stop('error', `Step ${n} (tap 「${label}」) failed. Carry on from this screen.`);
         // Tapping text that only looks like the step (an order summary) changes nothing: the page is not the one from last time.

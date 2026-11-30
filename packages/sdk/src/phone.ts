@@ -47,7 +47,8 @@ export type PhoneBrightnessChange = {
   requestedPercent: number;
   verified: boolean;
 };
-export type PhoneTapAssessment = { effect: 'write' | 'public' | 'money'; target: { label: string; context?: string } };
+/** `payment`: the tap looks like the button that really pays. Not blocked; the replay stops before it. */
+export type PhoneTapAssessment = { effect: 'write' | 'public' | 'money'; payment?: boolean; target: { label: string; context?: string } };
 /**
  * Ephemeral, local UI image (the floating/in-app preview). Do not persist it or return it from a
  * model-facing tool. The one exception is Copilot's screenshots (`PhoneService.look`, on by

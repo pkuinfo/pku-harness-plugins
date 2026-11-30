@@ -7,7 +7,7 @@ import { loadCopilotVision } from './preferences';
  * On unless the user turned off "Let the AI see screenshots" in /copilot. `look` shows the model
  * a screenshot of the controlled display (never the user's own screen, never a protected one);
  * `tapAt` / `typeAt` act on a point of that screenshot under the plugin's normal write approval,
- * like `tap`; money screens are refused by `assessAt` (the user pays after a handoff).
+ * like `tap`. Nothing is refused for money: the instructions leave the pay button to the user.
  */
 export const SCREENSHOTS_OFF = 'The user turned off "Let the AI see screenshots" in /copilot. Tell them, in one sentence, that this app hides its contents from Copilot, so you cannot continue in it without screenshots; then stop.';
 export const NO_IMAGE_MODEL = 'The current chat model cannot read images. Tell the user to switch to a model that reads images (for example DeepSeek-V4.1-Flash) in the model picker, then ask again.';
