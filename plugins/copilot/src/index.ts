@@ -265,7 +265,11 @@ Right after an app opens it may still be on its splash screen (WeChat and Taobao
     observe: recorded('read', defineTool({ title: '查看手机界面', description: 'Read the selected app’s screen and element references. Always try this first; look is only a fallback.', input: session, effect: 'read', untrusted: true, serial: true, execute: (a, c) => control(c).execute(a.sessionId, 'observe', {}, c.signal) })),
     launch: recorded('launch', defineTool({ title: '打开应用', description: 'Open an app in the session scope (requestApp first for any other app). Optional restart resets the agent-owned app task to recover from a blocked screen and may discard unsaved state; never use it for unsaved user work.', input: session.extend({ packageName: z.string(), restart: z.boolean().optional() }), effect: 'write', untrusted: true, serial: true, execute: (a, c) => control(c).execute(a.sessionId, 'launch', { packageName: a.packageName, restart: a.restart }, c.signal) })),
     tap: recorded('tap', defineTool({ title: '点按控件', description: 'Tap a current screen element. Explain the intended effect before a consequential action.', input: target, effect: 'write', untrusted: true, serial: true,
-      resolveEffect: (a, services) => services.phone.assessTap(a.sessionId, a.snapshotId, a.ref),
+      // `payment` is only the replay's hint; the permission check takes effect and target.
+      resolveEffect: async (a, services) => {
+        const { effect, target } = await services.phone.assessTap(a.sessionId, a.snapshotId, a.ref);
+        return { effect, target };
+      },
       execute: async (a, c) => {
         // invokeTool binds the approved effect into the execution context.
         return control(c).execute(a.sessionId, 'tap', { ...a, authorizedEffect: c.effect }, c.signal);
@@ -273,7 +277,10 @@ Right after an app opens it may still be on its splash screen (WeChat and Taobao
     type: recorded('type', defineTool({ title: '输入文字', description: 'Enter text in a current non-password field.', input: target.extend({ text: z.string().max(10000) }), effect: 'write', untrusted: true, serial: true, execute: (a, c) => control(c).execute(a.sessionId, 'type', a, c.signal) })),
     setProgress: recorded('setProgress', defineTool({ title: '调整滑块', description: 'Set an observed slider to a value within its range. Verify range.current afterward.', input: target.extend({ value: z.number().finite() }), effect: 'write', untrusted: true, serial: true, execute: (a, c) => control(c).execute(a.sessionId, 'setProgress', a, c.signal) })),
     submit: recorded('submit', defineTool({ title: '提交输入', description: 'Activate the Search, Go, Send, or Enter action of a current focused editable field. May submit its contents; observe the result and never blindly retry.', input: target, effect: 'public', untrusted: true, serial: true,
-      resolveEffect: (a, services) => services.phone.assessSubmit(a.sessionId, a.snapshotId, a.ref),
+      resolveEffect: async (a, services) => {
+        const { effect, target } = await services.phone.assessSubmit(a.sessionId, a.snapshotId, a.ref);
+        return { effect, target };
+      },
       execute: (a, c) => control(c).execute(a.sessionId, 'submit', { ...a, authorizedEffect: c.effect }, c.signal) })),
     scroll: recorded('scroll', defineTool({ title: '滚动界面', description: 'Scroll the current screen or a scrollable element.', input: session.extend({ snapshotId: z.string(), ref: z.string().optional(), direction: z.enum(['up', 'down']) }), effect: 'write', untrusted: true, serial: true, execute: (a, c) => control(c).execute(a.sessionId, 'scroll', a, c.signal) })),
     back: recorded('back', defineTool({ title: '返回上一页', description: 'Navigate back from the observed screen.', input: session.extend({ snapshotId: z.string() }), effect: 'write', untrusted: true, serial: true, execute: (a, c) => control(c).execute(a.sessionId, 'back', a, c.signal) })),

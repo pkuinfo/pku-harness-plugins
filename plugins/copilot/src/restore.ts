@@ -66,7 +66,7 @@ export async function replayRestore(phone: PhoneService, sessionId: string, rout
     }
     if (hit.index < next) cartTried = true;
     const assessment = await phone.assessTap(sessionId, screen.snapshotId, hit.element.ref);
-    if (assessment.effect !== 'write') return null;
+    if (assessment.effect !== 'write' || assessment.payment) return null;
     const result = await phone.execute(sessionId, 'tap', { snapshotId: screen.snapshotId, ref: hit.element.ref, authorizedEffect: 'write' }, signal);
     if ('ok' in result && !result.ok) return null;
     screen = snapshotOf(result);
