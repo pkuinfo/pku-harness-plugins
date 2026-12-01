@@ -76,6 +76,8 @@ export const themePlugin = definePlugin({
     },
   },
   icon: 'palette',
+  // Always on: its reset is how a user gets out of a broken or ugly look with one sentence.
+  core: true,
   scopes: [],
   instructions: `用户想改 App 的外观（颜色、主题色、背景、「换个风格」「做个樱花主题」「用我的照片当背景」）时用这个插件。
 - 先 theme__look：当前外观、正在显示亮色还是暗色、每个颜色令牌管什么、内置默认值、现成主题。
@@ -83,9 +85,10 @@ export const themePlugin = definePlugin({
 - 文字必须看得清：App 会检查对比度，不够时拒绝并说明哪一对颜色不行，按提示调深或调浅再试。深色主题里 bg/surface 用深色、text 用浅色；浅色主题反过来。brand 是主按钮的底色，onBrand 是上面的字。
 - theme__preset 套用现成主题（未名湖、燕园松、博雅金、樱花、午夜），之后还能用 theme__apply 微调。
 - 用户自己的照片当背景用 theme__photo：会打开系统相册让用户自己选；dim 让文字更清楚（默认 0.35）。
-- 改完用一句话说明改了什么；用户不满意就 theme__reset 恢复原样。
+- 改完用一句话说明改了什么。
+- 用户说恢复默认外观、改回原样、样子坏了、看不清、太丑了时，直接调用 theme__reset，不用先确认也不用先 theme__look：颜色、背景和深浅色都回到默认。之后一句话告诉用户已恢复，以后也可以发 /恢复外观 自己恢复（不经过 AI）。
 - 现在还不能换桌面图标和字体，用户问到时如实说明。
-Use this plugin when the user wants to change how the app looks. Read theme__look first; set colours for both light and dark with theme__apply (the app refuses unreadable contrast and says which pair failed: adjust and retry); ready-made looks via theme__preset; the user's own photo as the backdrop via theme__photo (they pick it); theme__reset restores the original. The launcher icon and fonts can't be changed yet.`,
+Use this plugin when the user wants to change how the app looks. Read theme__look first; set colours for both light and dark with theme__apply (the app refuses unreadable contrast and says which pair failed: adjust and retry); ready-made looks via theme__preset; the user's own photo as the backdrop via theme__photo (they pick it); when the user asks for the default look back (or says it looks broken, unreadable or ugly), call theme__reset right away without asking or reading first: colours, backdrop and light/dark all return to default; /reset-look does the same without the AI. The launcher icon and fonts can't be changed yet.`,
   tools: {
     look: defineTool({
       title: '查看当前外观',
@@ -141,7 +144,7 @@ Use this plugin when the user wants to change how the app looks. Read theme__loo
     }),
     reset: defineTool({
       title: '恢复原始外观',
-      description: 'Back to the built-in colours and background.',
+      description: 'Back to the default look whatever was changed: built-in colours, no backdrop, light/dark following the system. Call it right away when the user asks for the default look back or says the app looks broken, unreadable or ugly.',
       input: inputs.reset,
       effect: 'write',
       execute: async (_input, ctx) => service(ctx).reset(),

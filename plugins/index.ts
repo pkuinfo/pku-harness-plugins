@@ -16,6 +16,7 @@ import { openAICompatiblePlugin } from './openai-compatible/src';
 import { pluginsPlugin } from './plugins/src';
 import { schedulePlugin } from './schedule/src';
 import { schedulerPlugin } from './scheduler/src';
+import { screenshotPlugin } from './screenshot/src';
 import { siliconflowPlugin } from './siliconflow/src';
 import { timetablePlugin } from './timetable/src';
 import { todoPlugin } from './todo/src';
@@ -44,6 +45,7 @@ export const builtinPlugins: PluginDef[] = [
   ledgerPlugin,
   memoryPlugin,
   filesPlugin,
+  screenshotPlugin,
   settingsPlugin,
   themePlugin,
   pluginsPlugin,

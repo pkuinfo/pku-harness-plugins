@@ -1,0 +1,15 @@
+{
+  "name": "@pku-harness/plugin-screenshot",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Screenshot of the current screen, saved to the gallery",
+  "type": "module",
+  "main": "src/index.ts",
+  "license": "MIT",
+  "pkuHarness": {
+    "builtin": true
+  },
+  "peerDependencies": {
+    "@pku-harness/sdk": "*"
+  }
+}

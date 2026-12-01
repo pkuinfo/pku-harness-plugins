@@ -41,7 +41,7 @@ export interface AppearanceService {
    * nothing changes then.
    */
   set(next: AppearanceValue): Promise<{ applied: true }>;
-  /** Back to the built-in look. */
+  /** Back to the default look: built-in colours, no backdrop, light/dark following the system. */
   reset(): Promise<{ reset: true }>;
   /**
    * Let the user pick a picture for the backdrop (the system photo picker; only the user chooses).

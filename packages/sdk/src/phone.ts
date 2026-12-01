@@ -95,6 +95,9 @@ export type PhoneResult = PhoneSnapshot | { ok: boolean; error?: string; hint?: 
  */
 export type PhoneLook = { screen: PhoneSnapshot; image: { data: string; mediaType: string; width: number; height: number } };
 
+/** A screenshot saved to the gallery: its MediaStore content URI, file name, album and size. */
+export type PhoneScreenshot = { uri: string; name: string; album: string; width: number; height: number };
+
 export interface PhoneService {
   readiness(signal?: AbortSignal): Promise<PhoneReadiness>;
   setup(kind: 'accessibility' | 'wireless' | 'appInfo'): Promise<void>;
@@ -115,6 +118,12 @@ export interface PhoneService {
    * `grant` tool's prompt); the session's other apps and state are kept.
    */
   allow(sessionId: string, packageName: string, signal?: AbortSignal): Promise<{ sessionId: string; packages: string[] }>;
+  /**
+   * Screenshot of what the user sees now (Copilot's panel left out) through the system screenshot
+   * API, saved to the gallery (Pictures/Screenshots). Needs Copilot's accessibility service, not a
+   * Copilot task. Rejects on screens that block screenshots. Optional: missing on older hosts.
+   */
+  saveScreenshot?(): Promise<PhoneScreenshot>;
   readBrightness(sessionId: string, signal?: AbortSignal): Promise<PhoneBrightness>;
   setBrightness(sessionId: string, percent: number, adaptive?: boolean, signal?: AbortSignal): Promise<PhoneBrightnessChange>;
   preview(sessionId: string): Promise<PhonePreview | null>;

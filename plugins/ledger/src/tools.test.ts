@@ -1,8 +1,10 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, setSystemTime, test } from 'bun:test';
 
 import { loadAll } from './store';
 import { ctxOf, memoryKV } from './test-kv';
 import { inputs, tools } from './tools';
+
+afterEach(() => setSystemTime());
 import { dayKey, monthKey } from './time';
 
 const run = (kv: ReturnType<typeof memoryKV>, name: string, input: unknown, actor: 'agent' | 'user' = 'agent') => tools[name].execute(tools[name].input.parse(input), ctxOf(kv, actor)) as Promise<any>;
@@ -98,6 +100,8 @@ describe('tools end to end', () => {
   });
 
   test('budgets and categories', async () => {
+    // Mid-month, so 81 of a 1000 budget is on pace (early in a month it would count as ahead).
+    setSystemTime(new Date('2026-06-20T12:00:00+08:00'));
     const kv = memoryKV();
     await run(kv, 'add', { amount: 80, category: '餐饮' });
     const set = await run(kv, 'budgetSet', { total: 1000 });
