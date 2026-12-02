@@ -17,6 +17,7 @@ import { pluginsPlugin } from './plugins/src';
 import { schedulePlugin } from './schedule/src';
 import { schedulerPlugin } from './scheduler/src';
 import { screenshotPlugin } from './screenshot/src';
+import { feedbackPlugin } from './feedback/src';
 import { siliconflowPlugin } from './siliconflow/src';
 import { timetablePlugin } from './timetable/src';
 import { todoPlugin } from './todo/src';
@@ -46,6 +47,7 @@ export const builtinPlugins: PluginDef[] = [
   memoryPlugin,
   filesPlugin,
   screenshotPlugin,
+  feedbackPlugin,
   settingsPlugin,
   themePlugin,
   pluginsPlugin,

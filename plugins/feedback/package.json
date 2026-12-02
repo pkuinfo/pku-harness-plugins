@@ -1,0 +1,15 @@
+{
+  "name": "@pku-harness/plugin-feedback",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Send feedback to the PKU harness maintainers",
+  "type": "module",
+  "main": "src/index.ts",
+  "license": "MIT",
+  "pkuHarness": {
+    "builtin": true
+  },
+  "peerDependencies": {
+    "@pku-harness/sdk": "*"
+  }
+}

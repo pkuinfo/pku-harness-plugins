@@ -203,6 +203,15 @@ export interface HostServices {
   files: FilesService & {
     pick(opts?: { /** MIME types, wildcards allowed (e.g. ['application/pdf', 'image/*']); default any. */ types?: string[]; multiple?: boolean }): Promise<PickedFile[]>;
   };
+  /**
+   * Feedback to the PKU harness maintainers (pkuharness.com). The host signs it with this install's
+   * attested device key, so only a genuine app install can send; the server limits how often.
+   * Rejects with a message to relay to the user (too frequent, unsupported phone, no network).
+   * Absent on hosts older than 1.0.38.
+   */
+  feedback?: {
+    send(input: { category: 'bug' | 'idea' | 'question' | 'other'; message: string; contact?: string }): Promise<{ id: string; receivedAt: number }>;
+  };
   /** Hashing for request signatures (plugins have no crypto of their own). */
   crypto: {
     /** SHA-256 of the UTF-8 text, lowercase hex. */
