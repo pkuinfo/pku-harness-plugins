@@ -21,17 +21,18 @@ const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 const ok = (data: unknown) => JSON.stringify({ code: 200, success: true, data });
 const CASHIER = 'https://pay.example.edu.cn/cashier?orderid=9&token=secret';
 
-function env(responses: Recorded[]) {
+function env(responses: Recorded[], via: 'wechat' | 'site' = 'site') {
   const opened: string[] = [];
   const signedIn: string[] = [];
+  const payOrders: (string | undefined)[] = [];
   const r = replayEnv(doc, responses, {
     now: NOW,
     services: {
       browser: { open: async (url: string) => (opened.push(url), { opened: true as const }) },
-      campus: { openSignedIn: async (s: string) => (signedIn.push(s), { opened: true as const }) },
+      campus: { openSignedIn: async (s: string, o?: { payOrder?: string }) => (signedIn.push(s), payOrders.push(o?.payOrder), { opened: true as const, via }) },
     } as never,
   });
-  return { ...r, opened, signedIn };
+  return { ...r, opened, signedIn, payOrders };
 }
 
 /** pkucli api.rs sign_params: sorted non-empty `k=v&` pairs (minus SIGN), then SECRET_KEY. */
@@ -97,14 +98,24 @@ describe('wallet: payment platform', () => {
     { match: 'pay/project/getAllProjectNoType', campus: 'cwpay', text: fixture('cwpay-projects.json') },
   ];
 
-  test('bathRecharge creates the order and opens the platform signed in; no URL in the result', async () => {
-    const r = env([
-      ...projects,
-      { match: 'getProjectIsAllowPayment', campus: 'cwpay', text: JSON.stringify({ messageCode: '0', data: true }) },
-      { match: 'bath/createOrder', campus: 'cwpay', text: fixture('cwpay-bath-order.json') },
-    ]);
+  const bathOrder: Recorded[] = [
+    ...projects,
+    { match: 'getProjectIsAllowPayment', campus: 'cwpay', text: JSON.stringify({ messageCode: '0', data: true }) },
+    { match: 'bath/createOrder', campus: 'cwpay', text: fixture('cwpay-bath-order.json') },
+  ];
+
+  test('bathRecharge creates the order and has the harness open WeChat Pay at it; no URL in the result', async () => {
+    const r = env(bathOrder, 'wechat');
     const out = await runTool(r.env, 'bathRecharge', { amount: 20.5 });
-    expect(out).toEqual({ amount: 20.5, orderCreated: true, platformOpened: true, next: '在收费平台「我的订单」里找到这笔待支付的浴卡订单，用微信或支付宝付款；付款后拿浴卡到浴卡转存机贴卡激活才到账' });
+    expect(out).toEqual({ amount: 20.5, orderCreated: true, wechatPayOpened: true, next: '微信已打开这笔浴卡充值的支付页，在微信里确认支付即可（订单 15 分钟内未付会自动关闭）；付款后拿浴卡到浴卡转存机贴卡激活才到账' });
+    const orderId = JSON.parse(fixture('cwpay-bath-order.json')).data.PayOrderTrade.id;
+    expect(r.payOrders).toEqual([orderId]);
+  });
+
+  test('bathRecharge falls back to the signed-in platform when WeChat can’t open', async () => {
+    const r = env(bathOrder, 'site');
+    const out = await runTool(r.env, 'bathRecharge', { amount: 20.5 });
+    expect(out).toEqual({ amount: 20.5, orderCreated: true, platformOpened: true, next: '没能直接打开微信支付，已打开收费平台：在「我的订单」里找到这笔待支付的浴卡订单，用微信或支付宝付款（15 分钟内未付会自动关闭）；付款后拿浴卡到浴卡转存机贴卡激活才到账' });
     expect(r.signedIn).toEqual(['cwpay']);
     expect(r.seen.map((s) => [s.url, s.method, s.body ?? null])).toEqual([
       ['pay/project/getAllProjectNoType', 'POST', '{}'],

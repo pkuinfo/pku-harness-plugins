@@ -44,7 +44,7 @@ export function replayEnv(doc: PluginDocument, responses: Recorded[], opts: { no
     ...opts.services,
     campus: {
       // Replays never open a signed-in page either.
-      openSignedIn: async () => ({ opened: true as const }),
+      openSignedIn: async () => ({ opened: true as const, via: 'site' as const }),
       ...(opts.services?.campus ?? {}),
       request: async (service: string, req: CampusRequest) => {
         // Like the app: authIn 'form' adds the session token to the form, then `sign` runs on it.

@@ -148,7 +148,11 @@ export const ABILITIES: Record<string, AbilityDef> = {
   'scheduler.update': { effect: 'write', description: 'Update a job { id, patch }', run: async (a, e) => e.services.scheduler.update(str(a.id), (a.patch ?? {}) as never) },
   'scheduler.remove': { effect: 'write', description: 'Remove a job { id }', run: async (a, e) => e.services.scheduler.remove(str(a.id)).then(() => ({ removed: true })) },
   'browser.open': { effect: 'read', description: 'Open an https URL outside the app { url }', run: async (a, e) => e.services.browser.open(str(a.url)) },
-  'campusPage.open': { effect: 'read', description: 'Open a campus site signed in { service }', run: async (a, e) => e.services.campus.openSignedIn(str(a.service)) },
+  'campusPage.open': {
+    effect: 'read',
+    description: 'Open a campus site signed in { service, payOrder? } (payOrder: an order just created there; opens its payment)',
+    run: async (a, e) => e.services.campus.openSignedIn(str(a.service), a.payOrder != null && a.payOrder !== '' ? { payOrder: str(a.payOrder) } : undefined),
+  },
   'sms.awaitCode': { effect: 'read', description: 'One-tap SMS code (user allows reading one SMS)', run: async (_a, e) => ({ code: await e.services.sms.awaitCode() }) },
   'files.pick': { effect: 'read', userOnly: true, waitsForUser: true, description: 'Let the user pick files { types?, multiple? } (userOnly tools)', run: async (a, e) => e.services.files.pick(a as never) },
   'cloud.call': {

@@ -343,8 +343,11 @@ export interface HostServices {
      * Open a campus site in the system browser already signed in (the service's own hand-off),
      * e.g. to pay an order the plugin created. The harness builds the URL; the plugin never sees
      * the session token. Rejects when the service has no hand-off.
+     * `payOrder`: an order the plugin just created on that service; where the service supports it
+     * (cwpay: WeChat Pay) the harness opens the payment app at that order instead of the site
+     * (`via: 'wechat'`), falling back to the signed-in site (`via: 'site'`).
      */
-    openSignedIn(service: CampusService): Promise<{ opened: true }>;
+    openSignedIn(service: CampusService, opts?: { payOrder?: string }): Promise<{ opened: true; via?: 'wechat' | 'site' }>;
   };
   /**
    * Keep the app alive while something long runs in the background (live sharing), shown as an

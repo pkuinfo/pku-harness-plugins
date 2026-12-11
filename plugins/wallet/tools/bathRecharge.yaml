@@ -1,10 +1,12 @@
 # utilities/api.ts createBathOrder: checks the project is open (getProjectIsAllowPayment), creates
-# the order (pay/web/bath/createOrder, the page's `next()`), then opens the signed-in mobile site
-# (我的订单 → 待支付) through the harness; the hand-off URL carries the platform session token and
-# never reaches the plugin or the result.
+# the order (pay/web/bath/createOrder, the page's `next()`), then has the harness open its payment:
+# campusPage.open with payOrder does the 支付 page's own step (toPayOrderTrade, WeChat Pay) and
+# opens WeChat at that order, or the signed-in site if it can't. Unpaid orders close after 15
+# minutes (seen live 2026-12-12), so payment must follow at once. Pay links and the session token
+# stay in the harness; they never reach the plugin or the result.
 title: 浴卡充值
-summary: 在收费平台创建浴卡充值订单并打开收费平台付款
-description: 'Top up the bath card: creates a 10–100 yuan bath-card order on the PKU payment platform and opens the platform (signed in) in the system browser, where the user pays the pending order with WeChat Pay or Alipay. Does not pay and cannot confirm payment. After paying, the user must tap the card on a 浴卡转存机 to load the money.'
+summary: 在收费平台创建浴卡充值订单并直接打开微信支付
+description: 'Top up the bath card: creates a 10–100 yuan bath-card order on the PKU payment platform and opens WeChat Pay at that order, so the user only confirms the payment in WeChat (if WeChat can''t be opened, the signed-in platform opens instead and the user pays the pending order there). Does not pay and cannot confirm payment. Unpaid orders close after 15 minutes. After paying, the user must tap the card on a 浴卡转存机 to load the money.'
 effect: money
 input:
   amount: { type: number, min: 10, max: 100, description: 'yuan, 10–100, at most 2 decimals' }
@@ -55,7 +57,10 @@ steps:
     value: payData(order)?.PayOrderTrade?.id
   - check: orderId != null && orderId != ''
     error: 收费平台没有返回订单号
-  - ability: campusPage.open
-    args: "{ service: 'cwpay' }"
-# The hand-off URL carries the platform session token: never part of the result.
-return: "{ amount: input.amount, orderCreated: true, platformOpened: true, next: '在收费平台「我的订单」里找到这笔待支付的浴卡订单，用微信或支付宝付款；付款后拿浴卡到浴卡转存机贴卡激活才到账' }"
+  - let: opened
+    ability: campusPage.open
+    args: "{ service: 'cwpay', payOrder: orderId }"
+return: |
+  opened?.via == 'wechat'
+    ? { amount: input.amount, orderCreated: true, wechatPayOpened: true, next: '微信已打开这笔浴卡充值的支付页，在微信里确认支付即可（订单 15 分钟内未付会自动关闭）；付款后拿浴卡到浴卡转存机贴卡激活才到账' }
+    : { amount: input.amount, orderCreated: true, platformOpened: true, next: '没能直接打开微信支付，已打开收费平台：在「我的订单」里找到这笔待支付的浴卡订单，用微信或支付宝付款（15 分钟内未付会自动关闭）；付款后拿浴卡到浴卡转存机贴卡激活才到账' }
