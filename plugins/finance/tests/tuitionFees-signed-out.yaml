@@ -5,10 +5,7 @@ account:
   signedIn: false
   username: null
 responses:
-  - match: pay/pay/cos/merchant/getProjectTypeAndProjectInfoListInit/10001
+  - match: pay/project/getAllProjectNoType
     campus: cwpay
     file: cwpay-projects.json
-  - match: pay/pay/cos/merchant/getProjectTypeAndProjectInfoList/f-more
-    campus: cwpay
-    body: '{"messageCode":"8100","message":"服务异常","data":""}'
 expectError: 还没有登录校园账号

@@ -1,13 +1,10 @@
-# tuitionFees-in-folder (recorded from the TypeScript plugin's behaviour)
+# A tuition project that only its name gives away (proModelUrl common). (expected: the TypeScript tool on the same responses)
 tool: tuitionFees
 now: 2026-10-20 12:00
 responses:
-  - match: pay/pay/cos/merchant/getProjectTypeAndProjectInfoListInit/10001
+  - match: pay/project/getAllProjectNoType
     campus: cwpay
-    body: '{"messageCode":"0","message":"成功","data":[{"id":"t","name":"缴费","children":[{"id":"f1","name":"其他","type":"1"},null]}]}'
-  - match: pay/pay/cos/merchant/getProjectTypeAndProjectInfoList/f1
-    campus: cwpay
-    body: '{"messageCode":"0","message":"成功","data":[{"id":"x","projectName":"研究生学费","proModelUrl":"common"}]}'
+    body: '{"messageCode":"0","message":"成功","data":[null,{"id":"x","projectName":"研究生学费","proModelUrl":"common","isParent":"NO"}]}'
   - match: pay/web/tuitionAndDorm/getTuitionAndDormList/2000000000/x
     campus: cwpay
     file: cwpay-tuition.json

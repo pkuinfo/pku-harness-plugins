@@ -2,7 +2,7 @@
 tool: tuitionFees
 now: 2026-10-20 12:00
 responses:
-  - match: pay/pay/cos/merchant/getProjectTypeAndProjectInfoListInit/10001
+  - match: pay/project/getAllProjectNoType
     campus: cwpay
     file: cwpay-error.json
 expectError: 收费平台：服务异常，请稍后再试（缴费项目）

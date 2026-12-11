@@ -1,15 +1,9 @@
 # The card info call fails with the platform’s message. (expected: the TypeScript tool on the same responses)
 tool: bathCard
 responses:
-  - match: getProjectTypeAndProjectInfoListInit/10001
+  - match: pay/project/getAllProjectNoType
     campus: cwpay
     file: cwpay-projects.json
-  - match: getProjectTypeAndProjectInfoList/f-more
-    campus: cwpay
-    body:
-      messageCode: "0"
-      message: 成功
-      data: []
   - match: queryBathFeeInfo
     campus: cwpay
     file: cwpay-error.json

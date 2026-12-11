@@ -1,0 +1,49 @@
+# The bath project found by name (no bathRecharge kind); orders fail → no top-ups. (expected: the TypeScript tool on the same responses)
+tool: bathCard
+responses:
+  - match: pay/project/getAllProjectNoType
+    campus: cwpay
+    body:
+      messageCode: "0"
+      message: 成功
+      data:
+        - id: p-tuition
+          projectName: 学费住宿费
+          proModelUrl: tuitionAndDorm
+          isParent: NO
+        - id: p-net
+          projectName: 网费充值
+          proModelUrl: net
+          isParent: NO
+        - id: 7
+          projectName: 供暖费
+          proModelUrl: heating
+          isParent: NO
+        - projectName: no id
+          isParent: NO
+        - id: p-bath2
+          projectName: 学生浴卡充值
+          proModelUrl: common
+          isParent: NO
+        - id: p-x
+          projectName: 会议费
+          proModelUrl: meeting
+          isParent: NO
+  - match: queryBathFeeInfo/2000000000/p-bath2
+    campus: cwpay
+    body:
+      messageCode: "0"
+      message: 成功
+      data:
+        idserial: "123456"
+        username: " <i>王五</i> "
+  - match: pageOrderlist
+    campus: cwpay
+    file: cwpay-error.json
+expect:
+  available: true
+  cardNo: 12**56
+  holder: 王五
+  recentTopUps: []
+  balance: null
+  balanceNote: 浴卡余额在卡片芯片里，线上查不到；在浴卡转存机或洗浴时可看到。

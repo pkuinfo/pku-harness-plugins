@@ -1,0 +1,33 @@
+# The card centre refuses the order with a 302 to /plat/notfound?msg=… (reason encoded twice).
+tool: cardRecharge
+input:
+  amount: 50
+now: 2026-10-19 21:30
+responses:
+  - match: ykt/tsm/queryCard
+    campus: card
+    body:
+      code: 200
+      success: true
+      data:
+        card:
+          - sno: "2000012345"
+            name: 张三
+            account: "123456"
+            lostflag: 0
+            freezeflag: 0
+            expdate: "20300701"
+            elec_accamt: 12345
+            accinfo:
+              - balance: 12345
+                name: 电子钱包
+                type: "001"
+                daycostamt: 1250
+                daycostlimit: 20000
+  - match: /charge/order/thirdOrder
+    campus: card
+    status: 302
+    headers:
+      location: https://bdcard.pku.edu.cn/plat/notfound?msg=%25E6%259C%25AA%25E8%258E%25B7%25E5%258F%2596%25E5%2588%25B0%25E7%2594%25A8%25E6%2588%25B7%25E4%25BF%25A1%25E6%2581%25AF
+    body: ""
+expectError: 校园卡中心拒绝了充值订单：未获取到用户信息

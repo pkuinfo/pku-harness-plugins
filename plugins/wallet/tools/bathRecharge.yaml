@@ -6,52 +6,27 @@ title: 浴卡充值
 summary: 在收费平台创建浴卡充值订单并打开收费平台付款
 description: 'Top up the bath card: creates a 10–100 yuan bath-card order on the PKU payment platform and opens the platform (signed in) in the system browser, where the user pays the pending order with WeChat Pay or Alipay. Does not pay and cannot confirm payment. After paying, the user must tap the card on a 浴卡转存机 to load the money.'
 effect: money
-limits: { requests: 70 }
 input:
   amount: { type: number, min: 10, max: 100, description: 'yuan, 10–100, at most 2 decimals' }
 steps:
   # parse.ts checkBathAmount (the input schema already enforces 10–100).
   - check: round(input.amount * 100) == input.amount * 100
     error: 金额最多两位小数
-  # utilities/api.ts listProjects: top-level projects plus one level of folders (the 更多应用
-  # page). Every folder (the platform has dozens; a cap hid 浴卡充值 when it sat in a later
-  # folder), up to 60; a folder that fails is skipped. Two `each` steps: one takes at most 50.
-  - let: init
+  # The 收费平台 home page's own list (pay/project/getAllProjectNoType, POST {}): every open project,
+  # flat. The old type tree (getProjectTypeAndProjectInfoListInit + folders) now returns its 充值
+  # folder empty, which hid 浴卡充值, 学费住宿费 and 网费充值 (seen live 2026-12-11).
+  - let: all
     request:
       campus: cwpay
-      url: "${'pay/pay/cos/merchant/getProjectTypeAndProjectInfoListInit/' + SCHOOL}"
-      method: GET
+      url: pay/project/getAllProjectNoType
+      method: POST
       contentType: '${JSON_CT}'
+      body: '{}'
     as: response
-  - check: payErr(init, '缴费项目') == null
-    error: ${payErr(init, '缴费项目')}
-  - let: folders
-    value: slice(foldersIn(payData(init) ?? []), 0, 60)
-  - let: nestedA
-    each: slice(folders, 0, 50)
-    concurrency: 4
-    steps: &folder
-      - let: got
-        value: "[]"
-      - try:
-          - let: r
-            request:
-              campus: cwpay
-              url: "${'pay/pay/cos/merchant/getProjectTypeAndProjectInfoList/' + item.id}"
-              method: GET
-              contentType: '${JSON_CT}'
-            as: response
-          - let: got
-            value: "payErr(r, '缴费项目') == null ? projectsIn([{ children: payData(r) ?? [] }], item.category) : []"
-        catch: []
-    return: got
-  - let: nestedB
-    each: slice(folders, 50, 60)
-    concurrency: 4
-    steps: *folder
-    return: got
+  - check: payErr(all, '缴费项目') == null
+    error: ${payErr(all, '缴费项目')}
   - let: projects
-    value: concat(projectsIn(payData(init) ?? [], ''), flat(nestedA), flat(nestedB))
+    value: flatProjects(payData(all))
   - let: project
     value: find(projects, (p) => isBath(p))
   - check: project != null

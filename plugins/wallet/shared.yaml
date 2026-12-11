@@ -141,17 +141,11 @@ functions:
     (s) => !s ? null : length(s) <= 4 ? padStart('', length(s), '*')
       : slice(s, 0, length(s) <= 8 ? 2 : 4) + padStart('', max(2, length(s) - (length(s) <= 8 ? 2 : 4) - 2), '*') + slice(s, -2)
 
-  # getProjectTypeAndProjectInfoList*: categories → children; type "1" = folder.
-  projectsIn: |
-    (cats, category) => flatMap(isList(cats) ? cats : [], (c) => projectRows(c, category || clean(c?.name ?? c?.projectName, 40)))
-  projectRows: |
-    (c, label) => map(filter(isList(c?.children) ? c.children : [], (p) => p?.id != null && p.type != '1'),
-      (p) => ({ id: str(p.id), name: clean(p.projectName ?? p.name, 60), kind: clean(p.proModelUrl, 40), category: label }))
-  foldersIn: |
-    (cats) => flatMap(isList(cats) ? cats : [], (c) => folderRows(c, clean(c?.name ?? c?.projectName, 40)))
-  folderRows: |
-    (c, label) => map(filter(isList(c?.children) ? c.children : [], (p) => p?.id != null && p.type == '1'),
-      (p) => ({ id: str(p.id), category: label + '>' + clean(p.name ?? p.projectName, 40) }))
+  # pay/project/getAllProjectNoType → [{id, projectName, proModelUrl, isParent, …}]; proModelUrl names
+  # the payment page (bathRecharge, tuitionAndDorm, net, eCardRecharge, common, …).
+  flatProjects: |
+    (list) => map(filter(isList(list) ? list : [], (p) => p?.id != null && p.isParent != 'YES'),
+      (p) => ({ id: str(p.id), name: clean(p.projectName ?? p.name, 60), kind: clean(p.proModelUrl, 40) }))
   # The 浴卡充值 project: route `/bathRechargePay` = proModelUrl "bathRecharge".
   isBath: "(p) => p.kind == 'bathRecharge' || test(p.name, '浴')"
   # Bath top-ups among /pay/web/order/pageOrderlist records, newest first as the server sends them.

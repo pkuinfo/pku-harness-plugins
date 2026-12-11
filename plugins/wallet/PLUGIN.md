@@ -3,7 +3,7 @@ spec: 1
 id: wallet
 name: 校园钱包
 description: 校园卡余额与付款码、充值，网费、电费、水费、浴卡。
-version: 1.3.0
+version: 1.3.1
 author: pkuinfo
 icon: wallet
 homepage: https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/wallet

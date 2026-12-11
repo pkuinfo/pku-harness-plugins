@@ -45,6 +45,10 @@ steps:
     value: res.headers.location ?? null
   - check: res.status >= 300 && res.status < 400 && location
     error: "创建充值订单失败（HTTP ${res.status}${res.text ? '：' + slice(res.text, 0, 80) : ''}）"
+  # A refused order is also a 302: to the card site's /plat/notfound?msg=<reason, encoded twice>
+  # (e.g. 未获取到用户信息 without a valid token, observed 2026-12-11). Say why, never open it.
+  - check: "location == null || !test(location, '/notfound')"
+    error: "校园卡中心拒绝了充值订单：${decode(query(location, 'msg') ?? '') || '没有说明原因'}"
   - check: test(location, '(?i)^https://')
     error: 充值订单返回的收银台地址无效
   - ability: browser.open

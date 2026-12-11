@@ -3,7 +3,7 @@ spec: 1
 id: finance
 name: 财务
 description: 个人酬金/收入（财务门户，仅校园网）、学费住宿费欠费和缴费记录（收费平台）。只读。
-version: 0.4.0
+version: 0.4.1
 author: pkuinfo
 icon: card
 homepage: https://github.com/pkuinfo/pku-harness-plugins/tree/main/plugins/finance

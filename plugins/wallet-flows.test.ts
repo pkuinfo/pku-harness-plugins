@@ -94,8 +94,7 @@ describe('wallet: cardRecharge', () => {
 
 describe('wallet: payment platform', () => {
   const projects: Recorded[] = [
-    { match: 'getProjectTypeAndProjectInfoListInit/10001', campus: 'cwpay', text: fixture('cwpay-projects.json') },
-    { match: 'getProjectTypeAndProjectInfoList/f-more', campus: 'cwpay', text: JSON.stringify({ messageCode: '0', data: [] }) },
+    { match: 'pay/project/getAllProjectNoType', campus: 'cwpay', text: fixture('cwpay-projects.json') },
   ];
 
   test('bathRecharge creates the order and opens the platform signed in; no URL in the result', async () => {
@@ -108,8 +107,7 @@ describe('wallet: payment platform', () => {
     expect(out).toEqual({ amount: 20.5, orderCreated: true, platformOpened: true, next: '在收费平台「我的订单」里找到这笔待支付的浴卡订单，用微信或支付宝付款；付款后拿浴卡到浴卡转存机贴卡激活才到账' });
     expect(r.signedIn).toEqual(['cwpay']);
     expect(r.seen.map((s) => [s.url, s.method, s.body ?? null])).toEqual([
-      ['pay/pay/cos/merchant/getProjectTypeAndProjectInfoListInit/10001', 'GET', null],
-      ['pay/pay/cos/merchant/getProjectTypeAndProjectInfoList/f-more', 'GET', null],
+      ['pay/project/getAllProjectNoType', 'POST', '{}'],
       ['pay/project/getProjectIsAllowPayment', 'POST', '{"projectId":"p-bath"}'],
       ['pay/web/bath/createOrder', 'POST', '{"schoolCode":"10001","projectId":"p-bath","payamtStr":20.5}'],
     ]);
@@ -118,8 +116,8 @@ describe('wallet: payment platform', () => {
   test('bathCard asks 我的订单 for the bath project’s orders', async () => {
     const r = env([...projects, { match: 'queryBathFeeInfo', campus: 'cwpay', text: fixture('cwpay-bath-info.json') }, { match: 'pageOrderlist', campus: 'cwpay', text: fixture('cwpay-orders.json') }]);
     await runTool(r.env, 'bathCard', {});
-    expect(r.seen[2]!.url).toBe('pay/web/bath/queryBathFeeInfo/2000000000/p-bath');
-    expect(JSON.parse(r.seen[3]!.body!)).toEqual({ pageCurrent: 1, pageSize: 20, projectName: '', projectId: 'p-bath', displayStatus: '', startCreateDate: '', endCreateDate: '', schoolCode: '10001' });
+    expect(r.seen[1]!.url).toBe('pay/web/bath/queryBathFeeInfo/2000000000/p-bath');
+    expect(JSON.parse(r.seen[2]!.body!)).toEqual({ pageCurrent: 1, pageSize: 20, projectName: '', projectId: 'p-bath', displayStatus: '', startCreateDate: '', endCreateDate: '', schoolCode: '10001' });
   });
 
   test('openPayCenter opens the signed-in platform', async () => {
