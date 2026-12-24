@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { PhoneReadiness } from '@pku-harness/sdk';
-import { becameReady, canEnable, connectionMode, deriveSetup, helperHint, missingSteps, pairingProgress, parsePort, wirelessSteps, type SetupInput } from './setup';
+import { anyNetworkNote, becameReady, canEnable, connectionMode, deriveSetup, helperHint, missingSteps, pairingProgress, parsePort, wirelessSteps, type SetupInput } from './setup';
 
 const readiness: PhoneReadiness = { supported: true, accessibility: false, helper: false, helperStatus: 'not-paired', locked: false, sessionId: null, packages: [], handedOver: false };
 const fresh: SetupInput = { readiness, enabled: false, configuredPackages: [], missingPackages: 0, notifications: 'undetermined' };
@@ -136,5 +136,19 @@ describe('parsePort', () => {
     expect(parsePort('70000')).toBeNull();
     expect(parsePort('0')).toBeNull();
     expect(parsePort('abc')).toBeNull();
+  });
+});
+
+describe('anyNetworkNote', () => {
+  test('offered only on a paired phone whose app has it', () => {
+    expect(anyNetworkNote({ paired: true }, false)).toBeNull();
+    expect(anyNetworkNote({ paired: false, anyNetwork: 'off' }, false)).toBeNull();
+    expect(anyNetworkNote({ paired: true, anyNetwork: 'off' }, false)).toBe('anyNetworkOff');
+  });
+  test('says when it takes effect, and that it is being set up', () => {
+    expect(anyNetworkNote({ paired: true, anyNetwork: 'waiting' }, false)).toBe('anyNetworkWaiting');
+    expect(anyNetworkNote({ paired: true, anyNetwork: 'ready' }, false)).toBe('anyNetworkReady');
+    expect(anyNetworkNote({ paired: true, anyNetwork: 'failed' }, false)).toBe('anyNetworkFailed');
+    expect(anyNetworkNote({ paired: true, anyNetwork: 'off' }, true)).toBe('anyNetworkWorking');
   });
 });

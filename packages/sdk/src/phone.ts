@@ -7,6 +7,14 @@ export type PhoneReadiness = {
   helperFailure?: string | null;
   /** This phone was paired through Wireless debugging (the helper can restart itself). */
   paired?: boolean;
+  /**
+   * "Works on any network" (the user's switch): the helper can restart without Wi-Fi. waiting = on,
+   * takes effect the next time the phone is on Wi-Fi (once after each phone restart); failed = this
+   * phone refused it. Missing on APKs before it existed.
+   */
+  anyNetwork?: 'off' | 'waiting' | 'ready' | 'failed';
+  /** The command that starts the helper from a computer over USB debugging. */
+  startCommand?: string;
   /** Settings' "Pair device with pairing code" dialog: looked for, found, or not looked for. */
   pairing?: 'idle' | 'searching' | 'found';
   /** A pairing is being followed: the notification with the code box is (or will be) posted. */
@@ -111,6 +119,11 @@ export interface PhoneService {
   stopPairing(): Promise<void>;
   connect(port?: number): Promise<PhoneReadiness>;
   disconnect(): Promise<void>;
+  /**
+   * Keep a debugging port open so the helper can restart on mobile data. Needs a paired phone; the
+   * user's own switch, never the agent's (USB debugging stays on). Optional: missing on older hosts.
+   */
+  setAnyNetwork?(on: boolean): Promise<PhoneReadiness>;
   apps(): Promise<PhoneApp[]>;
   begin(packages: string[], signal?: AbortSignal): Promise<{ sessionId: string; packages: string[] }>;
   /**

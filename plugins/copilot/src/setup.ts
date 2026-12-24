@@ -106,6 +106,18 @@ export function wirelessSteps(r: Pick<PhoneReadiness, 'developerOptions'>): ('de
   return r.developerOptions === false ? ['developerOptions', ...steps] : [...steps];
 }
 
+export type AnyNetworkNote = 'anyNetworkOff' | 'anyNetworkWorking' | 'anyNetworkWaiting' | 'anyNetworkReady' | 'anyNetworkFailed';
+
+/**
+ * The line under "Works on any network", or null when the switch isn't offered: an APK without it, or
+ * a phone never paired through Wireless debugging (nothing could restart the helper).
+ */
+export function anyNetworkNote(r: Pick<PhoneReadiness, 'anyNetwork' | 'paired'>, switching: boolean): AnyNetworkNote | null {
+  if (!r.anyNetwork || !r.paired) return null;
+  if (switching) return 'anyNetworkWorking';
+  return ({ off: 'anyNetworkOff', waiting: 'anyNetworkWaiting', ready: 'anyNetworkReady', failed: 'anyNetworkFailed' } as const)[r.anyNetwork];
+}
+
 export type HelperHint = 'pairingExpired' | 'wifiNeeded' | 'pairAgain' | 'usbStopped' | 'retryConnection';
 
 /** Recovery copy for a failed helper connection; null when there is no failure to explain. */

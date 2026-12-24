@@ -4,7 +4,7 @@ import { AppState, Image, StyleSheet, View } from 'react-native';
 import { fill, strings } from './strings';
 import { indexApps } from './app-index';
 import { LatestPhoneRead } from './latest-read';
-import { becameReady, canEnable, connectionMode, deriveSetup, helperHint, pairingProgress, parsePort, wirelessSteps, type CopilotSetup, type SetupStep as Step, type SetupStepId } from './setup';
+import { anyNetworkNote, becameReady, canEnable, connectionMode, deriveSetup, helperHint, pairingProgress, parsePort, wirelessSteps, type CopilotSetup, type SetupStep as Step, type SetupStepId } from './setup';
 import { SetupStep } from './setup-step';
 import { restoreAccessibility } from './preferences';
 import { LearnedSection } from './learned-section';
@@ -52,6 +52,9 @@ export function CopilotScreen({ host, services, invoke, focused = true }: Plugin
   // Fallbacks kept out of the main path: typing the code here, opening accessibility settings.
   const [manualCode, setManualCode] = useState(false);
   const [manualAccessibility, setManualAccessibility] = useState(false);
+  const [computerStart, setComputerStart] = useState(false);
+  // Opening the port restarts the helper, which takes a few seconds: the choice shows meanwhile.
+  const [anyNetworkChoice, setAnyNetworkChoice] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reads] = useState(() => new LatestPhoneRead());
@@ -128,6 +131,13 @@ export function CopilotScreen({ host, services, invoke, focused = true }: Plugin
   const setScreenshots = (screenshots: boolean) => {
     setStatus((prev) => (prev ? { ...prev, screenshots } : prev));
     void invoke('copilot.setScreenshots', { screenshots }).catch((e) => setError(e instanceof Error ? e.message : String(e))).then(() => refresh()).catch(() => {});
+  };
+  const setAnyNetwork = (on: boolean) => {
+    const change = services.phone.setAnyNetwork;
+    if (!change || anyNetworkChoice !== null) return;
+    setAnyNetworkChoice(on);
+    setError(null);
+    void change(on).catch((e) => setError(e instanceof Error ? e.message : String(e))).then(() => refresh()).catch(() => {}).finally(() => setAnyNetworkChoice(null));
   };
   const configure = async (enabled: boolean, packages: string[]) => {
     if (savingConfiguration.current) return;
@@ -207,6 +217,8 @@ export function CopilotScreen({ host, services, invoke, focused = true }: Plugin
   // A phone that never paired can only pair; the Reconnect tab appears once it has.
   const mode = status?.paired ? pickedMode ?? 'reconnect' : 'pair';
   const hint = helperHint(status?.helperFailure);
+  const networkNote = status ? anyNetworkNote(status, anyNetworkChoice !== null) : null;
+  const startCommand = status?.startCommand;
   const progress = status ? pairingProgress(status) : null;
   const manualOpen = manualCode || notifications === 'denied';
   const enableAllowed = !!setup && canEnable(setup);
@@ -264,6 +276,14 @@ export function CopilotScreen({ host, services, invoke, focused = true }: Plugin
               <Field label={s.connectionPort} value={connectPort} onChangeText={setConnectPort} placeholder="192.168.1.5:41234" autoCapitalize="none" />
               <Button title={s.reconnect} loading={busy} disabled={busy || (connectPort.trim() !== '' && !parsePort(connectPort))} onPress={() => void run(() => services.phone.connect(parsePort(connectPort) ?? undefined))} />
             </>}
+            {startCommand ? <>
+              {computerStart || hint === 'usbStopped' ? <>
+                <Text variant="callout">{s.computerWhy}</Text>
+                <Surface level={2} padded><Text variant="caption" selectable>{startCommand}</Text></Surface>
+                {host.clipboard ? <Button title={s.copyCommand} variant="secondary" size="sm" onPress={() => void host.clipboard?.setString(startCommand).then(() => host.haptics.success())} /> : null}
+              </> : null}
+              {hint !== 'usbStopped' ? <Button title={computerStart ? s.hideComputerStart : s.computerStart} variant="ghost" size="sm" onPress={() => setComputerStart(!computerStart)} /> : null}
+            </> : null}
           </> : null}
         </>;
       case 'accessibility':
@@ -371,6 +391,11 @@ export function CopilotScreen({ host, services, invoke, focused = true }: Plugin
             } />
             <ListRow compact title={s.screenshots} accessory={
               <Switch label={s.screenshots} value={status.screenshots !== false} onValueChange={setScreenshots} />
+            } />
+          </ListGroup> : null}
+          {networkNote && (setup.phase === 'ready' || status.enabled) ? <ListGroup variant="plain" footer={s.anyNetworkWhy}>
+            <ListRow compact title={s.anyNetwork} subtitle={s[networkNote]} accessory={
+              <Switch label={s.anyNetwork} value={anyNetworkChoice ?? status.anyNetwork !== 'off'} disabled={anyNetworkChoice !== null || (!!sessionId && status.anyNetwork === 'off')} onValueChange={setAnyNetwork} />
             } />
           </ListGroup> : null}
           {setup.phase === 'ready' || status.enabled ? <LearnedSection host={host} invoke={invoke} focused={focused} /> : null}
